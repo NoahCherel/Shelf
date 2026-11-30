@@ -183,6 +183,8 @@ pub fn run() {
             shell::displays::displays_list,
             system::media::album_accent_follow,
             system::media::album_accent_current,
+            system::media::media_info,
+            system::media::media_command,
             shell::keys::keynav_end,
             glass::glass_start,
             glass::glass_stop,

@@ -7,7 +7,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 - **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **37 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **66 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **42 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **61 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -281,15 +281,15 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.5. Catégorie : Media & Audio (5 widgets — 0 tuile faite, 1 carte faite)
+### 2.5. Catégorie : Media & Audio (5 widgets — 5 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-049** | P1 | **Now Playing** | ❌ **Manquant** | Tuile large (pochette, titre, artiste, précédent/play/suivant, barre de progression) via `GlobalSystemMediaTransportControls` + carte média |
-| **W-050** | P1 | **Audio Output** | ⚠️ **Carte `SoundCard` faite, tuile absente** | Créer la tuile large (icône, nom du périphérique, %, curseur bleu sur le dock) |
-| **W-051** | P2 | **Now Playing (compact)** | ❌ **Manquant** | Variante plus compacte (pochette, titre, artiste, bouton play/pause unique) |
-| **W-052** | P2 | **Now Playing Mini** | ❌ **Manquant** | Tuile carrée (1:1) avec anneau de progression autour du bouton play/pause |
-| **W-053** | P2 | **Now Playing Bar** | ❌ **Manquant** | Variante avec barre de progression centrale et boutons play + suivant |
+| **W-049** | P1 | **Now Playing** | ✅ **Fait** (`src/widgets/now-playing/`) | Tuile large (pochette, titre, artiste, précédent/play/suivant, barre de progression) via GSMTC (`media.rs`) + `MediaCard` |
+| **W-050** | P1 | **Audio Output** | ✅ **Fait** (`src/widgets/audio-output/`) | Tuile large (icône muet, nom du périphérique, %, curseur + molette) reliée à `SoundCard` |
+| **W-051** | P2 | **Now Playing (compact)** | ✅ **Fait** (`src/widgets/now-playing-compact/`) | Variante compacte (pochette, titre, artiste, bouton play/pause unique) |
+| **W-052** | P2 | **Now Playing Mini** | ✅ **Fait** (`src/widgets/now-playing-mini/`) | Tuile carrée (1:1) avec anneau de progression autour du bouton play/pause |
+| **W-053** | P2 | **Now Playing Bar** | ✅ **Fait** (`src/widgets/now-playing-bar/`) | Variante avec barre de progression centrale et boutons play + suivant |
 
 ---
 

@@ -5,9 +5,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
+use base64::Engine;
+use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapDecoder, BitmapPixelFormat, BitmapTransform, ColorManagementMode, ExifOrientationMode};
-use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager;
+use windows::Media::Control::{GlobalSystemMediaTransportControlsSessionManager, GlobalSystemMediaTransportControlsSessionPlaybackStatus};
 use windows::Storage::Streams::IRandomAccessStreamReference;
 use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
 
@@ -160,6 +162,147 @@ pub fn start(app: &AppHandle) {
     }
 }
 
+#[derive(Serialize, Clone)]
+pub struct MediaInfo {
+    title: String,
+    artist: String,
+    album: String,
+    playing: bool,
+    position_ms: u64,
+    duration_ms: u64,
+    cover: Option<String>,
+    app_id: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MediaAction {
+    Toggle,
+    Play,
+    Pause,
+    Next,
+    Prev,
+}
+
+pub fn parse_media_action(action: &str) -> Option<MediaAction> {
+    match action {
+        "toggle" => Some(MediaAction::Toggle),
+        "play" => Some(MediaAction::Play),
+        "pause" => Some(MediaAction::Pause),
+        "next" => Some(MediaAction::Next),
+        "prev" => Some(MediaAction::Prev),
+        _ => None,
+    }
+}
+
+/// WinRT `TimeSpan.Duration` is in 100-ns ticks.
+pub fn timeline_ms(pos_ticks: i64, start_ticks: i64, end_ticks: i64) -> (u64, u64) {
+    let dur = (end_ticks - start_ticks).max(0) as u64 / 10_000;
+    let pos = (pos_ticks - start_ticks).max(0) as u64 / 10_000;
+    (if dur > 0 { pos.min(dur) } else { pos }, dur)
+}
+
+static COVER_CACHE: Mutex<Option<(String, Option<String>)>> = Mutex::new(None);
+
+fn encode_cover_png(thumbnail: &IRandomAccessStreamReference) -> Option<String> {
+    const SIZE: u32 = 96;
+    let stream = thumbnail.OpenReadAsync().ok()?.get().ok()?;
+    let decoder = BitmapDecoder::CreateAsync(&stream).ok()?.get().ok()?;
+    let transform = BitmapTransform::new().ok()?;
+    transform.SetScaledWidth(SIZE).ok()?;
+    transform.SetScaledHeight(SIZE).ok()?;
+    let data = decoder
+        .GetPixelDataTransformedAsync(
+            BitmapPixelFormat::Rgba8,
+            BitmapAlphaMode::Straight,
+            &transform,
+            ExifOrientationMode::IgnoreExifOrientation,
+            ColorManagementMode::DoNotColorManage,
+        )
+        .ok()?
+        .get()
+        .ok()?;
+    let pixels = data.DetachPixelData().ok()?;
+    let mut png_bytes = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut png_bytes, SIZE, SIZE);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().ok()?;
+        writer.write_image_data(&pixels).ok()?;
+    }
+    Some(format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png_bytes)))
+}
+
+#[tauri::command(async)]
+pub fn media_info() -> Option<MediaInfo> {
+    unsafe {
+        let _ = RoInitialize(RO_INIT_MULTITHREADED);
+    }
+    let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync().ok()?.get().ok()?;
+    let session = manager.GetCurrentSession().ok()?;
+    let props = session.TryGetMediaPropertiesAsync().ok()?.get().ok()?;
+    let title = props.Title().map(|s| s.to_string_lossy()).unwrap_or_default();
+    let artist = props.Artist().map(|s| s.to_string_lossy()).unwrap_or_default();
+    let album = props.AlbumTitle().map(|s| s.to_string_lossy()).unwrap_or_default();
+    if title.is_empty() && artist.is_empty() {
+        return None;
+    }
+    let playing = session
+        .GetPlaybackInfo()
+        .and_then(|p| p.PlaybackStatus())
+        .is_ok_and(|s| s == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing);
+    let (position_ms, duration_ms) = session
+        .GetTimelineProperties()
+        .map(|tl| {
+            let pos = tl.Position().map(|t| t.Duration).unwrap_or(0);
+            let start = tl.StartTime().map(|t| t.Duration).unwrap_or(0);
+            let end = tl.EndTime().map(|t| t.Duration).unwrap_or(0);
+            timeline_ms(pos, start, end)
+        })
+        .unwrap_or((0, 0));
+    let app_id = session.SourceAppUserModelId().map(|s| s.to_string_lossy()).unwrap_or_default();
+    let key = format!("{title}|{artist}|{album}");
+    let cover = {
+        let mut cache = lock(&COVER_CACHE);
+        if let Some((cached_key, cached_cover)) = cache.as_ref() {
+            if cached_key == &key {
+                cached_cover.clone()
+            } else {
+                let fresh = props.Thumbnail().ok().and_then(|t| encode_cover_png(&t));
+                *cache = Some((key, fresh.clone()));
+                fresh
+            }
+        } else {
+            let fresh = props.Thumbnail().ok().and_then(|t| encode_cover_png(&t));
+            *cache = Some((key, fresh.clone()));
+            fresh
+        }
+    };
+    Some(MediaInfo { title, artist, album, playing, position_ms, duration_ms, cover, app_id })
+}
+
+#[tauri::command(async)]
+pub fn media_command(action: String) -> Result<(), String> {
+    crate::preview::guard()?;
+    let parsed = parse_media_action(&action).ok_or_else(|| "unknown media action".to_string())?;
+    unsafe {
+        let _ = RoInitialize(RO_INIT_MULTITHREADED);
+    }
+    let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
+        .and_then(|op| op.get())
+        .map_err(|e| e.to_string())?;
+    let session = manager.GetCurrentSession().map_err(|e| e.to_string())?;
+    let ok = match parsed {
+        MediaAction::Toggle => session.TryTogglePlayPauseAsync().and_then(|op| op.get()),
+        MediaAction::Play => session.TryPlayAsync().and_then(|op| op.get()),
+        MediaAction::Pause => session.TryPauseAsync().and_then(|op| op.get()),
+        MediaAction::Next => session.TrySkipNextAsync().and_then(|op| op.get()),
+        MediaAction::Prev => session.TrySkipPreviousAsync().and_then(|op| op.get()),
+    }
+    .map_err(|e| e.to_string())?;
+    if ok { Ok(()) } else { Err("Media player declined the command.".into()) }
+}
+
 /// Hue in degrees, saturation and value from 0 to 1, from channels from 0 to 255.
 fn to_hsv([r, g, b]: [f64; 3]) -> (f64, f64, f64) {
     let (max, min) = (r.max(g).max(b), r.min(g).min(b));
@@ -265,5 +408,22 @@ mod tests {
     #[test]
     fn an_empty_picture_has_no_accent() {
         assert_eq!(accent_from_pixels(&[]), None);
+    }
+
+    #[test]
+    fn media_action_parses_known_commands_only() {
+        assert_eq!(parse_media_action("toggle"), Some(MediaAction::Toggle));
+        assert_eq!(parse_media_action("play"), Some(MediaAction::Play));
+        assert_eq!(parse_media_action("pause"), Some(MediaAction::Pause));
+        assert_eq!(parse_media_action("next"), Some(MediaAction::Next));
+        assert_eq!(parse_media_action("prev"), Some(MediaAction::Prev));
+        assert_eq!(parse_media_action("eject"), None);
+    }
+
+    #[test]
+    fn timeline_converts_ticks_to_clamped_ms() {
+        assert_eq!(timeline_ms(50_000_000, 0, 120_000_000), (5_000, 12_000));
+        assert_eq!(timeline_ms(200_000_000, 0, 120_000_000), (12_000, 12_000));
+        assert_eq!(timeline_ms(-5, 0, 100_000), (0, 10));
     }
 }

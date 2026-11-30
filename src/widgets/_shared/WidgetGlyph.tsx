@@ -194,6 +194,29 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "now-playing" || id === "now-playing-compact" || id === "now-playing-mini" || id === "now-playing-bar") {
+    return (
+      <span className="wglyph" style={{ background: "#ff375f" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 17.5V6l9-2v11.5" />
+          <circle cx="6.5" cy="17.5" r="2.2" fill="#ffffff" />
+          <circle cx="15.5" cy="15.5" r="2.2" fill="#ffffff" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "audio-output") {
+    return (
+      <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="10 6 6 9.5 3 9.5 3 14.5 6 14.5 10 18 10 6" fill="#ffffff" />
+          <path d="M14.5 9a4.5 4.5 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">
