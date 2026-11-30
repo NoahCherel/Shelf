@@ -105,7 +105,7 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
-  if (id === "clock") {
+  if (id === "clock" || id === "flip-clock" || id === "segment-clock") {
     return (
       <span className="wglyph" style={{ background: "#1c1c1e" }} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round">
@@ -116,7 +116,31 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
-  if (id === "today") {
+  if (id === "analog-classic" || id === "analog-classic-dark" || id === "analog-minimal") {
+    const dark = id !== "analog-classic";
+    return (
+      <span className="wglyph" style={{ background: dark ? "#1c1c1e" : "#f5f5f7" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke={dark ? "#ffffff" : "#1c1c1e"} strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 7v5l3 2" stroke="#0a84ff" />
+          <circle cx="12" cy="12" r="1.3" fill="#ff453a" stroke="none" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "world-clocks" || id === "world-clock" || id === "world-time") {
+    return (
+      <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M4.5 12h15M12 4a11 11 0 0 1 0 16M12 4a11 11 0 0 0 0 16" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "today" || id === "date" || id === "day-number" || id === "seven-days") {
     return (
       <span className="wglyph" style={{ background: "#ff453a" }} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">

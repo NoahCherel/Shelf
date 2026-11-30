@@ -7,7 +7,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 - **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **19 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **84 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **30 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **73 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -380,23 +380,23 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.13. Catégorie : Clocks (14 widgets — 3 faits, 11 manquants)
+### 2.13. Catégorie : Clocks (14 widgets — 14 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
 | **W-090** | P1 | **Clock** | ✅ **Fait** (`src/widgets/clock/`) | — |
-| **W-091** | P2 | **Flip Clock** | ❌ **Manquant** | Horloge à volets basculants (*flip clock*) |
-| **W-092** | P2 | **World Clocks** | ❌ **Manquant** | **3 petits cadrans analogiques** côte à côte avec codes de villes (cadran sombre la nuit) |
-| **W-093** | P2 | **Analog Classic** | ❌ **Manquant** | Horloge analogique carrée à cadran clair |
-| **W-094** | P2 | **Analog Classic Dark** | ❌ **Manquant** | Horloge analogique carrée à cadran sombre |
-| **W-095** | P2 | **7 Days** | ❌ **Manquant** | Bandeau des 7 jours de la semaine avec le jour actif mis en avant **et la température actuelle en haut à droite** |
-| **W-096** | P2 | **World Clock** | ❌ **Manquant** | **Liste de 3 villes** avec icône jour/nuit, décalage horaire et heure |
-| **W-097** | P2 | **World Time** | ❌ **Manquant** | **Une ville en grands chiffres** avec son décalage horaire (`Today, -3h`) |
+| **W-091** | P2 | **Flip Clock** | ✅ **Fait** (`src/widgets/flip-clock/`) | Cartes à volets 12/24h |
+| **W-092** | P2 | **World Clocks** | ✅ **Fait** (`src/widgets/world-clocks/`) | 3 cadrans analogiques côte à côte avec codes de villes (cadran sombre la nuit) et sélection dans `WorldClocksCard` |
+| **W-093** | P2 | **Analog Classic** | ✅ **Fait** (`src/widgets/analog-classic/`) | Horloge analogique carrée à cadran clair |
+| **W-094** | P2 | **Analog Classic Dark** | ✅ **Fait** (`src/widgets/analog-classic-dark/`) | Horloge analogique carrée à cadran sombre |
+| **W-095** | P2 | **7 Days** | ✅ **Fait** (`src/widgets/seven-days/`) | Bandeau des 7 jours de la semaine avec le jour actif mis en avant et température actuelle |
+| **W-096** | P2 | **World Clock** | ✅ **Fait** (`src/widgets/world-clock/`) | Liste de 3 villes avec icône jour/nuit, décalage horaire et heure |
+| **W-097** | P2 | **World Time** | ✅ **Fait** (`src/widgets/world-time/`) | Une ville en grands chiffres avec son décalage horaire (`Today, −3h`) et rotation au clic droit |
 | **W-098** | P1 | **Today** | ✅ **Fait** (`src/widgets/today/`) | *(Choix design Shelf : jour de la semaine en couleur neutre au lieu du rouge Lumabar, cf. `12-gaps.md`)* |
-| **W-099** | P2 | **Date** | ❌ **Manquant** | Tuile date sur une ligne (`SAT · 18`) |
-| **W-100** | P2 | **Day Number** | ❌ **Manquant** | Tuile carrée style calendrier affichant le numéro du jour en grand |
-| **W-101** | P2 | **Analog Minimal** | ❌ **Manquant** | Horloge analogique minimaliste sans chiffres |
-| **W-102** | P2 | **Segment Clock** | ❌ **Manquant** | Horloge digitale à 7 segments |
+| **W-099** | P2 | **Date** | ✅ **Fait** (`src/widgets/date/`) | Jour de la semaine et date en grand format |
+| **W-100** | P2 | **Day Number** | ✅ **Fait** (`src/widgets/day-number/`) | Tuile carrée style calendrier affichant le numéro du jour en grand |
+| **W-101** | P2 | **Analog Minimal** | ✅ **Fait** (`src/widgets/analog-minimal/`) | Horloge analogique minimaliste sans chiffres |
+| **W-102** | P2 | **Segment Clock** | ✅ **Fait** (`src/widgets/segment-clock/`) | Horloge digitale à 7 segments avec pastille jour et date |
 | **W-103** | P1 | **Clock & Weather** | ✅ **Fait** (`src/widgets/clock-and-weather/`) | *(Choix design Shelf : suppression de l'aplat rouge derrière la date pour un rendu plus sobre, cf. `12-gaps.md`)* |
 
 ---

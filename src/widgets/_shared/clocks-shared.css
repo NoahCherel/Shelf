@@ -1,0 +1,391 @@
+/* Shared styles for the Clocks widget suite. */
+
+.analog-tile {
+  padding: calc(var(--T) * 0.06);
+  display: grid;
+  place-items: center;
+}
+
+.analog-tile__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Flip Clock */
+.flip-clock {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--T) * 0.08);
+  padding: calc(var(--T) * 0.1);
+}
+
+.flip-clock__card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--T) * 0.78);
+  height: calc(var(--T) * 0.78);
+  padding: 0 calc(var(--T) * 0.08);
+  border-radius: calc(var(--T) * 0.14);
+  background: rgba(20, 20, 22, 0.9);
+  color: #f5f5f7;
+  font-size: calc(var(--T) * 0.44);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] .flip-clock__card {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1c1c1e;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.flip-clock__card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.flip-clock__sep {
+  font-size: calc(var(--T) * 0.34);
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.flip-clock__suffix {
+  align-self: flex-end;
+  margin-bottom: calc(var(--T) * 0.06);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* World Clocks (3 analog dials) */
+.world-clocks {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  padding: calc(var(--T) * 0.08) calc(var(--T) * 0.12);
+}
+
+.world-clocks__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--T) * 0.04);
+}
+
+.world-clocks__dial {
+  width: calc(var(--T) * 0.58);
+  height: calc(var(--T) * 0.58);
+}
+
+.world-clocks__code {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* 7 Days */
+.seven-days {
+  justify-content: space-between;
+  padding: calc(var(--T) * 0.11) calc(var(--T) * 0.16);
+}
+
+.seven-days__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1;
+}
+
+.seven-days__month {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.seven-days__weather {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--T) * 0.05);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.seven-days__wglyph {
+  width: calc(var(--T) * 0.2);
+  height: calc(var(--T) * 0.2);
+}
+
+.seven-days__row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: calc(var(--T) * 0.04);
+}
+
+.seven-days__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--T) * 0.02);
+  padding: calc(var(--T) * 0.04) 0;
+  border-radius: calc(var(--T) * 0.12);
+  line-height: 1;
+}
+
+.seven-days__day--today {
+  background: var(--accent);
+  color: #fff;
+}
+
+.seven-days__wd {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.seven-days__num {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* World Clock (3 rows) */
+.world-clock {
+  justify-content: center;
+  gap: calc(var(--T) * 0.04);
+  padding: calc(var(--T) * 0.09) calc(var(--T) * 0.16);
+}
+
+.world-clock__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--T) * 0.08);
+  font-size: var(--fs-micro);
+  line-height: 1.1;
+}
+
+.world-clock__icon {
+  width: calc(var(--T) * 0.17);
+  height: calc(var(--T) * 0.17);
+  flex: none;
+}
+
+.world-clock__city {
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-clock__offset {
+  color: var(--muted);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.world-clock__time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: calc(var(--T) * 0.72);
+  text-align: right;
+}
+
+/* World Time (1 city large) */
+.world-time {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(var(--T) * 0.22);
+  gap: calc(var(--T) * 0.14);
+}
+
+.world-time__left {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--T) * 0.05);
+  min-width: 0;
+}
+
+.world-time__city-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--T) * 0.08);
+}
+
+.world-time__city {
+  font-size: var(--fs-value);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-time__offset {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+
+.world-time__right {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--T) * 0.04);
+  flex: none;
+}
+
+.world-time__clock {
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.world-time__suffix {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Date */
+.date-tile {
+  justify-content: center;
+  gap: calc(var(--T) * 0.04);
+  padding: 0 calc(var(--T) * 0.22);
+}
+
+.date-tile__weekday {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.date-tile__date {
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Day Number */
+.day-number {
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--T) * 0.04);
+  padding: calc(var(--T) * 0.08);
+}
+
+.day-number__wd {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--error);
+  line-height: 1;
+}
+
+.day-number__day {
+  font-size: calc(var(--T) * 0.48);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+/* Segment Clock */
+.segment-clock {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.18);
+}
+
+.segment-clock__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--T) * 0.08);
+}
+
+.segment-clock__pill {
+  padding: calc(var(--T) * 0.03) calc(var(--T) * 0.09);
+  border-radius: 999px;
+  border: 1.5px solid var(--error);
+  color: var(--error);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
+
+.segment-clock__date {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.segment-clock__svg {
+  height: calc(var(--T) * 0.56);
+  width: auto;
+  flex: none;
+}
+
+/* World Clocks Card */
+.worldcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.worldcard__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.worldcard__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.worldcard__select {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--track);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.worldcard__time {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  min-width: 58px;
+  text-align: right;
+}

@@ -5,6 +5,18 @@ import { STYLES, type ClearMaterial, type StyleName } from "../design/theme";
 
 const VERSION = 1;
 
+export interface WorldCity {
+  label: string;
+  code: string;
+  timeZone: string;
+}
+
+export const DEFAULT_WORLD_CITIES: WorldCity[] = [
+  { label: "New York", code: "NYC", timeZone: "America/New_York" },
+  { label: "London", code: "LON", timeZone: "Europe/London" },
+  { label: "Tokyo", code: "TYO", timeZone: "Asia/Tokyo" },
+];
+
 export interface SettingsData {
   style: StyleName;
   /** What Clear's widgets are made of, with no bar behind them. */
@@ -46,6 +58,7 @@ export interface SettingsData {
   narrowWidth: number | null;
   weather: { city: string };
   github: { user: string };
+  worldClocks: { cities: WorldCity[] };
   /** Every alert waits out these hours, "HH:MM" in local time; they can run past midnight. */
   quietHours: { on: boolean; from: string; to: string };
   /** The sound alerts play, one of Windows' own, or none. */
@@ -91,6 +104,7 @@ export function defaults(): SettingsData {
     previews: true,
     weather: { city: "" },
     github: { user: "" },
+    worldClocks: { cities: DEFAULT_WORLD_CITIES.map((c) => ({ ...c })) },
     quietHours: { on: false, from: "22:00", to: "08:00" },
     alertTone: "notify",
     automations: { aiLimits: true },
@@ -104,12 +118,34 @@ const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fa
 const text = (v: unknown, fallback: string) => (typeof v === "string" ? v : fallback);
 const clock = (v: unknown, fallback: string) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : fallback);
 
+function validTimeZone(tz: string): boolean {
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeCities(raw: unknown): WorldCity[] {
+  if (!Array.isArray(raw)) return DEFAULT_WORLD_CITIES.map((c) => ({ ...c }));
+  const valid: WorldCity[] = [];
+  for (const item of raw) {
+    if (!isObject(item)) continue;
+    if (typeof item.label !== "string" || typeof item.code !== "string" || typeof item.timeZone !== "string") continue;
+    if (!item.label.trim() || !item.code.trim() || !validTimeZone(item.timeZone)) continue;
+    valid.push({ label: item.label.trim(), code: item.code.trim().slice(0, 4).toUpperCase(), timeZone: item.timeZone });
+  }
+  return valid.length > 0 ? valid.slice(0, 3) : DEFAULT_WORLD_CITIES.map((c) => ({ ...c }));
+}
+
 /** Each key falls back on its own, so one bad value can't cost the others. */
 export function sanitize(raw: unknown): SettingsData {
   const d = defaults();
   if (!isObject(raw)) return d;
   const weather = isObject(raw.weather) ? raw.weather : {};
   const github = isObject(raw.github) ? raw.github : {};
+  const worldClocks = isObject(raw.worldClocks) ? raw.worldClocks : {};
   const quiet = isObject(raw.quietHours) ? raw.quietHours : {};
   const automations = isObject(raw.automations) ? raw.automations : {};
   return {
@@ -138,6 +174,7 @@ export function sanitize(raw: unknown): SettingsData {
     narrowWidth: typeof raw.narrowWidth === "number" && Number.isFinite(raw.narrowWidth) ? Math.max(SIZE_MIN, raw.narrowWidth) : null,
     weather: { city: text(weather.city, d.weather.city) },
     github: { user: text(github.user, d.github.user) },
+    worldClocks: { cities: sanitizeCities(worldClocks.cities) },
     quietHours: { on: bool(quiet.on, d.quietHours.on), from: clock(quiet.from, d.quietHours.from), to: clock(quiet.to, d.quietHours.to) },
     alertTone: oneOf(raw.alertTone, ALERT_TONES, d.alertTone),
     automations: { aiLimits: bool(automations.aiLimits, d.automations.aiLimits) },
