@@ -406,3 +406,19 @@ Ces tuiles sont mentionnées dans les notes de version ou la documentation de Lu
 3. **Show Desktop** (*Apps & Files* / *System*) : tuile bouton pour afficher le bureau (`Win+D`).
 4. **Trash (distinct)** : variante de la corbeille.
 5. **Minimal Theme** (*System*) : ✅ **Fait** (`src/widgets/minimal-theme/`).
+
+---
+
+## 3. Revue et refonte du 30/11/2026
+
+Les widgets ajoutés le 30/11 ont été relus puis corrigés (commits `2155e6d` et `3f26641`) :
+
+- **Démarrage :** Shelf plantait au lancement (`RPC_E_CHANGED_MODE`). La lecture des capteurs de température initialisait COM en multithread sur le thread principal, avant la création des fenêtres.
+- **Vie privée :** Screen Time n'enregistre plus les titres de pages. Les sites sont désactivés par défaut et, une fois activés, réduits à leur nom, jamais en navigation privée. Les rapports de feedback n'incluent plus les liens iCal.
+- **Données :** un fichier que la corbeille ne peut pas prendre (clé USB, réseau, trop gros) demande confirmation au lieu d'être supprimé définitivement. La seconde zone de dépôt, décalée à 125 %, a disparu.
+- **Exactitude :** calendrier (fuseaux `TZID`, `EXDATE`, occurrences déplacées, séries de plus de 400 jours), revenus sur 30 jours au-delà de 100 ventes, Total Revenue qui n'additionne plus des devises différentes, semaine Screen Time sur 7 jours calendaires, Keep awake qui se désactive, timers qui ne sonnent qu'une fois.
+- **Design :** les tuiles reprennent la forme des widgets d'origine (tuile Stripe pour les nombres, jauge de System Stats, logos redessinés `BrandLogo`) et n'utilisent que les tokens du thème. Les règles sont dans le README, section « Fitting in ». Le bench couvre les nouveaux docks, 21 cartes et deux pages de Settings.
+
+**À vérifier sur la machine :** la section « Widgets added on 30 November » de `docs/manual-checks.md`.
+
+**Limites connues :** un titre de fenêtre ne donne pas le domaine, donc le nom du profil Edge peut passer pour un site et la navigation privée de Chrome ne se distingue pas. Les fuseaux Windows des flux Outlook (« Romance Standard Time ») sont lus à l'heure du PC. Dix-neuf scènes d'origine du bench ne passent plus : `menu` à cause de l'item *Logout* ajouté le 30/11, les autres pour quelques centaines de pixels (bord du dock, icônes). La même différence apparaît sur le code d'avant la revue, donc leurs images de référence n'ont pas été remplacées : à accepter ou à expliquer.

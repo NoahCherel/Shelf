@@ -35,7 +35,7 @@ A taskbar is basic infrastructure. Everyone has one, all day, and nobody should 
 > [!IMPORTANT]
 > Shelf is an independent project. It isn't affiliated with, endorsed by or connected to Lumabar or its author, and it contains none of Lumabar's code, images or text. It was written from scratch, from Lumabar's public pages. "Lumabar" is used here only to name the product Shelf is an alternative to; the name belongs to its owner. If you like what Lumabar does and want to support its author, [buy it](https://lumabar.xyz).
 >
-> Claude, ChatGPT, Gemini, GitHub, Stripe and Windows are trademarks of their respective owners. Their names and marks appear only to show which service a widget connects to.
+> Claude, ChatGPT, Gemini, GitHub, Stripe, Windows and the other services named by widgets are trademarks of their respective owners. Their names and simplified marks appear only to show which service a widget connects to.
 
 ## Contents
 
@@ -54,9 +54,12 @@ A taskbar is basic infrastructure. Everyone has one, all day, and nobody should 
 ## Features
 
 - **Liquid Glass.** A real refraction shader over what's behind the dock, plus Black, White, Midnight, iOS Glass and Clear styles, in light and dark.
+- **109 widgets.** Clocks, weather, AI usage limits, revenue, analytics, GitHub, Gmail, calendar, to-dos, timers, media and system sensors. [The full list](#widgets).
 - **Apps and windows.** Pinned apps, open windows, jump lists, and live window previews on hover.
 - **Native-feeling cards.** Sound, Wi-Fi, Bluetooth, Quick Settings, Search and Notifications open right above the tile you clicked.
-- **Drag to arrange.** Add widgets from a searchable picker, reorder them along the dock, lock the layout.
+- **Drag to arrange.** Add widgets from a searchable picker, reorder them along the dock, group them into folders, lock the layout.
+- **Automations.** A toast when an AI limit gets close, music paused a minute before a meeting, reminders before a subscription renews, GitHub review requests turned into to-dos, a daily Screen Time summary. Quiet hours hold them all.
+- **Screen Time, kept on your PC.** Which apps you used and when, by the hour and over the week.
 - **Top or bottom, any monitor.** The dock reserves its space like a real appbar, and steps aside for fullscreen apps.
 - **Light at rest.** Widgets only run while they're on the dock; nothing redraws when nothing moves.
 - **The taskbar always comes back.** On quit, after a crash, and within seconds if the process is killed.
@@ -69,14 +72,25 @@ A taskbar is basic infrastructure. Everyone has one, all day, and nobody should 
 
 | Category | Widgets |
 | --- | --- |
-| Apps | Apps (pins and open windows) |
-| System | Status (Wi-Fi, sound, battery, notifications), System Stats, Battery |
-| Time | Clock, Clock & Weather, Today |
-| Developer | GitHub Activity |
-| Business | Stripe, Stripe Chart |
-| AI | Claude Usage, Claude Plan Usage, ChatGPT Usage, Gemini (Antigravity) |
+| Clocks (14) | Clock, Clock & Weather, Today, Date, Day Number, 7 Days, Flip Clock, Segment Clock, three analog faces, World Clock, World Clocks, World Time |
+| Productivity (9) | Calendar (your iCal feeds), Day Timeline, To-dos, Notes, Pomodoro, Timer, Stopwatch, Screen Time, Currency |
+| System (17) | Status (Wi-Fi, sound, battery, notifications), System Stats, CPU, RAM, Temperature, Network, Battery, Brightness, Quick Toggles, Microphone, Language, Theme Toggle, Minimal Theme, Tray, Day, Month and Year Progress |
+| Apps & Files (11) | Apps (pins and open windows), Search, Commands, Downloads, Recently Opened, Recent Screenshots (with text recognition), Screenshot Capture, Storage, Recycle Bin, Trash, Show Desktop |
+| Media & Audio (5) | Now Playing in four sizes, Audio Output |
+| Weather (7) | Weather, Weather Status, Weather Details, Hourly, Today & Forecast, Weather Forecast, Sunrise & Sunset |
+| AI (10) | Claude Usage, Claude Plan Usage, ChatGPT Usage, Gemini (Antigravity), Cursor Usage, Grok Usage, GLM Usage, DeepSeek Balance, OpenCode Usage, OpenCode Plan Usage |
+| Finance (15) | Stripe, Polar, Dodo Payments, Shopify, Lemon Squeezy, Paddle and Gumroad, each as a number or a chart, and Total Revenue across them |
+| Analytics (4) | DataFast, Plausible, Dub, Google Search Console |
+| Developer (3) | Linear, Resend, Supabase |
+| Online & Mail (7) | GitHub Activity, GitHub, GitHub Overview, Gmail, LeetCode Stats, Metric (a price such as BTC), Wallpaper Gallery |
+| Social (4) | Instagram, TikTok, X, YouTube |
+| Stocks (3) | Stock, Stock Chart, Stock Watchlist |
 
 Each widget lives in its own folder under [`src/widgets/`](src/widgets), so adding one is a single folder. See [Writing a widget](#writing-a-widget).
+
+<div align="center">
+<img src="src/test/baselines/picker.png" alt="The widget picker, with every widget sorted by category" width="900" />
+</div>
 
 <table>
   <tr>
@@ -129,17 +143,20 @@ npm run dev
 - **Drag** widgets along the dock to reorder them. **Click** a tile to open its card.
 - **The chevron** opens Windows' own hidden-icons grid above the dock.
 - **Rest on an app** to see live previews of its windows; rest on a preview to bring that window forward until the pointer leaves.
+- **Win+T** walks the open apps on the dock with the arrow keys, as on the Windows taskbar. **Alt+T** opens your to-dos from any app.
 
 > [!NOTE]
 > While Liquid Glass is on, the dock is hidden from screenshots and screen recordings: that's how it avoids seeing itself in the glass. The other styles don't do this.
 
 > [!NOTE]
-> Win+A, Win+S and Win+N still open Windows' own panels. Taking them over would need a system-wide keyboard hook, which Shelf deliberately doesn't install.
+> Win+A, Win+S and Win+N still open Windows' own panels. Shelf's keyboard hook only acts on Win+T and Alt+T; every other key goes to Windows untouched.
 
 ## Privacy and security
 
 - **No telemetry, no account.** Everything stays on your machine, under `%APPDATA%\Shelf`.
-- **Keys are encrypted** with Windows DPAPI and attached to requests in Rust. They never reach a web page.
+- **Keys are encrypted** with Windows DPAPI and attached to requests in Rust, only ever over HTTPS. They never reach a web page.
+- **Screen Time stays on this PC.** It notes which app is in front every five seconds and keeps 90 days. Websites are off by default; turned on, only a site's name is kept (YouTube, not the video), never the page or its address, and never from a private window.
+- **Feedback reports go nowhere on their own.** Shelf copies or saves them for you to send. They hold your settings and a log tail, never a key and never your calendar links.
 - **AI usage widgets don't touch your logins.**
   - Claude limits come only from Claude Code's status line feed. Claude's OAuth tokens are never read.
   - ChatGPT limits come from the Codex CLI's local session logs.
@@ -155,16 +172,20 @@ src-tauri/src/
   apps/             pins, open windows, icons, window previews
   search/           apps and files for the Search card
   glass/            screen capture for Liquid Glass
-  system/           CPU, memory, battery, sound, Wi-Fi, Bluetooth, radios, brightness, toggles
+  system/           CPU, memory, sensors, battery, sound, Wi-Fi, Bluetooth, radios, brightness,
+                    toggles, media, files and storage, recycle bin, screenshots and text
+                    recognition, Screen Time, wallpaper, theme, keyboard layouts
   secrets.rs        keys, encrypted with DPAPI
   store.rs          JSON files under %APPDATA%\Shelf\data
   net.rs            HTTP, where keys get attached so they never reach a page
-  *_usage.rs        Claude, ChatGPT and Gemini usage sources
+  *_usage.rs        usage sources for the AI widgets
 src/
-  core/             widget contract, registry, layout, providers, settings
+  core/             widget contract, registry, layout, providers, settings, timers, to-dos
+  providers/        what widgets show: APIs, iCal feeds, weather, revenue, analytics
+  automations/      limit alerts, meeting pause, renewals, review to-dos, summaries
   design/           tokens, shared parts, the glass shader
   panels/           Sound, Wi-Fi, Bluetooth, Quick Settings, Search, Notifications
-  widgets/          one folder per widget
+  widgets/          one folder per widget; shared parts in widgets/_shared
   windows/          dock, card, previews, picker, settings, menu, gallery, bench
 ```
 
@@ -192,6 +213,16 @@ export default defineWidget<string>({
 That's it. It shows up in the picker with search and categories, and nothing else needs to change. To remove a widget, delete its folder; saved layouts that still name it drop it on load.
 
 Open `?w=gallery&all=1` in a regular browser to see every widget with its sample data.
+
+### Fitting in
+
+New widgets should look like they were always there. The measured values are in the [design system](docs/lumabar/03-design-system.md).
+
+- **Size everything from `--T`**, the tile height, and use the type scale (`--fs-hero` down to `--fs-micro`).
+- **Colours come from tokens:** `--fg`, `--muted`, `--accent`, `--good`, `--warn`, `--error`, `--track`, `--hairline`. A hard-coded `#30d158` won't follow light mode or the user's accent, and a variable that isn't defined in [`tokens.css`](src/design/tokens.css) silently turns transparent.
+- **Reuse before you draw.** `Tile`, `Card`, `Row`, `Bar`, `Ring`, `Sparkline` and `ConnectCard` are in [`src/design/parts/`](src/design/parts). A number with a logo in the corner is the Stripe tile's form (`stat-tiles.css`, `RevenueTile`); a ring with a value inside is `Gauge`; a provider's logo is `BrandLogo`; a text field in a card is `card-field`.
+- **A tile is a column.** `.tile` lays its children out vertically; a row needs `flex-direction: row`.
+- **Show it on the bench.** Add a scene to [`scenes.tsx`](src/windows/bench/scenes.tsx) with the tile in a dock and its card open, look at it, then store its picture.
 
 ## Testing
 

@@ -1,6 +1,8 @@
 # Shelf: handoff
 
-**Current state, 2026-11-05:** Shelf's own panels and window previews are done on branch `panels`: see the [panels plan](docs/superpowers/plans/2026-11-05-shelf-panels.md) and [what Windows allows](docs/lumabar/16-panels-spike.md). Still open: tray icons, a notifications card, and the keyboard shortcuts.
+**Current state, 2026-11-30:** everything is on `main`. Shelf has 109 widgets in 13 categories, the automations, Screen Time and widget folders. Start from [README.md](README.md), then [what's left](docs/lumabar/17-what-is-left.md) (in French), whose section 3 covers the review of the 30 November widgets, and [the checks only the owner can do](docs/manual-checks.md). New widgets follow the "Fitting in" rules in the README.
+
+**2026-11-05:** Shelf's own panels and window previews are done on branch `panels`: see the [panels plan](docs/superpowers/plans/2026-11-05-shelf-panels.md) and [what Windows allows](docs/lumabar/16-panels-spike.md). Still open: tray icons, a notifications card, and the keyboard shortcuts.
 
 **2026-11-04:** Milestone 1 of the rebuild is done on branch `rebuild`. Start from [README.md](README.md), then the [Milestone 1 plan](docs/superpowers/plans/2026-11-04-shelf-rebuild-m1-the-bar.md) and the [study](docs/lumabar/README.md). Next is a plan for Milestone 2, written after the owner has used it and worked through [docs/manual-checks.md](docs/manual-checks.md).
 

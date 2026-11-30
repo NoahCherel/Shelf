@@ -282,6 +282,20 @@ Only in your own build: the preview can't change what starts with Windows.
 - [ ] **Resting on a widget:** after about half a second, its name shows above it in the same bubble as the apps' names. It goes when the pointer leaves or the tile is clicked.
 - [ ] **Not twice:** the Apps and Status widgets show only their own names, and an app pinned on its own shows the name on its tile, with no Windows tooltip as well.
 
+## Widgets added on 30 November
+
+Things the bench and the tests can't show.
+
+- [ ] **Keep awake:** turn it on in Quick Toggles and leave the PC past its sleep delay: the screen stays on. Turn it off: the PC sleeps again as usual.
+- [ ] **Recycle Bin, real drop:** drag a file from a USB stick onto the Recycle Bin widget: Windows asks before deleting it for good. At 125 % scaling, drag a file onto the tile just left of the bin: it's pinned, nothing goes to the bin.
+- [ ] **Recent Screenshots:** Win+PrtScn. Within 15 seconds the shot shows as a sharp thumbnail; clicking it opens the file, and its text can be recognised.
+- [ ] **Screen Time sites:** with websites off (the default), browse a while: no site shows. Turn it on: only names like YouTube or Gmail appear, never a page title, and nothing from an InPrivate or private window.
+- [ ] **Your calendar:** with your real iCal link, a weekly meeting created long ago shows, a cancelled one doesn't, a moved one shows once at its new time, and a meeting set in another time zone shows at your local time.
+- [ ] **Revenue with a real key:** for each service you use, the 30-day total matches its dashboard, also past 100 sales a month. Total Revenue converts other currencies, or lists a source apart when it can't.
+- [ ] **Timer with its card open:** it rings once, not twice.
+- [ ] **Alt+T:** opens the to-dos from any app. Check it doesn't take a shortcut you rely on, such as an app's Tools or Terminal menu.
+- [ ] **Wallpaper link that's gone:** setting it shows an error, and your wallpaper stays as it was.
+
 ## A day of use
 
 - [ ] Does the Claude tile stay right while Claude Code runs?
