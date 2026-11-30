@@ -35,6 +35,8 @@ pub struct DayRecord {
     pub total_secs: u64,
     pub hourly_secs: Vec<u64>,
     pub apps: HashMap<String, AppUsage>,
+    /// Saved as "sites": the old "websites" held whole page titles, and renaming drops them on load.
+    #[serde(rename = "sites", default)]
     pub websites: HashMap<String, u64>,
     pub longest_focus_secs: u64,
     pub app_switches: u32,
@@ -164,15 +166,20 @@ fn is_browser(exe_stem: &str) -> bool {
     )
 }
 
-/// Extracts a clean page/site label from a browser window title without storing URLs.
+/// The site's short name from a browser title ("Rust Book - YouTube" gives "YouTube"), never the
+/// page's own title, which can hold a mail subject or an address. Private windows give nothing.
+/// shortcut: titles carry no domain, so a page without a " - Site" end is skipped, Edge's profile
+/// name can pass for a site, and Chrome's Incognito looks like any window; read the address bar
+/// through UI Automation if sites must be exact.
 pub fn extract_website(exe_stem: &str, title: &str) -> Option<String> {
     if !is_browser(exe_stem) {
         return None;
     }
-    let trimmed = title.trim();
-    if trimmed.is_empty() {
+    let lower = title.to_lowercase();
+    if ["inprivate", "private browsing", "incognito"].iter().any(|p| lower.contains(p)) {
         return None;
     }
+    let trimmed = title.trim();
     // Strip trailing browser suffix (" - Google Chrome", " — Mozilla Firefox", " - Microsoft Edge", etc.)
     let suffixes = [
         " - Google Chrome",
@@ -191,18 +198,17 @@ pub fn extract_website(exe_stem: &str, title: &str) -> Option<String> {
             break;
         }
     }
-    // Strip profile suffix like " - Personal" or " - Work" if present after another " - "
-    if let Some((left, right)) = core.rsplit_once(" - ") {
-        if right.len() <= 16 && !left.is_empty() {
-            core = left.trim();
-        }
-    }
-    if core.is_empty() || core.eq_ignore_ascii_case("new tab") {
+    let (_, site) = core.rsplit_once(" - ").or_else(|| core.rsplit_once(" | ")).or_else(|| core.rsplit_once(" — "))?;
+    let site = site.trim();
+    if site.is_empty() || site.chars().count() > 24 || site.contains('@') {
         return None;
     }
-    // Keep concise label (max 42 chars)
-    let label: String = core.chars().take(42).collect();
-    Some(label)
+    Some(site.to_string())
+}
+
+/// Sites are only looked at when Settings > Screen Time says so; off unless turned on.
+fn tracks_websites() -> bool {
+    crate::store::load(crate::store::SETTINGS).is_some_and(|s| s["screenTime"]["trackWebsites"].as_bool() == Some(true))
 }
 
 pub fn is_ignored_window(exe_stem: &str, class_name: &str, title: &str) -> bool {
@@ -309,6 +315,25 @@ fn previous_date(y: u16, m: u16, d: u16) -> String {
     } else {
         format!("{:04}-12-31", y.saturating_sub(1))
     }
+}
+
+/// The day before a "YYYY-MM-DD" key.
+fn previous_key(key: &str) -> String {
+    let part = |r: std::ops::Range<usize>| key.get(r).and_then(|p| p.parse().ok()).unwrap_or(1);
+    previous_date(part(0..4), part(5..7), part(8..10))
+}
+
+/// The seven calendar days ending today, oldest first; a day without use counts 0.
+pub fn last_seven_days(days: &BTreeMap<String, DayRecord>, today_key: &str) -> Vec<WeekDayPoint> {
+    let mut keys = vec![today_key.to_string()];
+    while keys.len() < 7 {
+        let before = previous_key(keys.last().unwrap());
+        keys.push(before);
+    }
+    keys.into_iter()
+        .rev()
+        .map(|date| WeekDayPoint { total_secs: days.get(&date).map_or(0, |d| d.total_secs), date })
+        .collect()
 }
 
 fn idle_ms() -> u64 {
@@ -418,7 +443,11 @@ pub fn start(app: &AppHandle) {
             let (date_key, hour, minute_of_day, _) = local_now();
             let app_name = friendly_app_name(&sample.exe_stem);
             let category = classify_app(&sample.exe_stem);
-            let website = extract_website(&sample.exe_stem, &sample.title);
+            let website = if is_browser(&sample.exe_stem) && tracks_websites() {
+                extract_website(&sample.exe_stem, &sample.title)
+            } else {
+                None
+            };
 
             let mut guard = crate::util::lock(state());
             let TrackerState {
@@ -527,20 +556,7 @@ pub fn screentime_snapshot(track_websites: bool) -> ScreenTimeSnapshot {
         Vec::new()
     };
 
-    let week: Vec<WeekDayPoint> = guard
-        .store
-        .days
-        .iter()
-        .rev()
-        .take(7)
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev()
-        .map(|(date, d)| WeekDayPoint {
-            date: date.clone(),
-            total_secs: d.total_secs,
-        })
-        .collect();
+    let week = last_seven_days(&guard.store.days, &today_key);
     let week_total_secs = week.iter().map(|d| d.total_secs).sum();
 
     ScreenTimeSnapshot {
@@ -586,17 +602,26 @@ mod tests {
     }
 
     #[test]
-    fn website_extraction_strips_browser_and_profile() {
-        assert_eq!(
-            extract_website("chrome", "GitHub - Personal - Google Chrome").as_deref(),
-            Some("GitHub")
-        );
-        assert_eq!(
-            extract_website("firefox", "Rust Docs — Mozilla Firefox").as_deref(),
-            Some("Rust Docs")
-        );
+    fn website_extraction_keeps_the_site_never_the_page() {
+        assert_eq!(extract_website("chrome", "Rust Book - YouTube - Google Chrome").as_deref(), Some("YouTube"));
+        assert_eq!(extract_website("firefox", "Inbox (3) - me@mail.com - Gmail — Mozilla Firefox").as_deref(), Some("Gmail"));
+        assert_eq!(extract_website("firefox", "Rust Docs — Mozilla Firefox"), None, "no site name, so nothing");
+        assert_eq!(extract_website("firefox", "Bank — Mozilla Firefox Private Browsing"), None);
+        assert_eq!(extract_website("msedge", "Bank - Login - [InPrivate] - Microsoft Edge"), None);
         assert_eq!(extract_website("chrome", "New Tab - Google Chrome"), None);
         assert_eq!(extract_website("code", "main.rs - Visual Studio Code"), None);
+    }
+
+    #[test]
+    fn week_is_the_last_seven_calendar_days() {
+        let mut days = BTreeMap::new();
+        for (key, secs) in [("2026-11-10", 999), ("2026-11-25", 60), ("2026-12-01", 30)] {
+            days.insert(key.to_string(), DayRecord { total_secs: secs, ..DayRecord::default() });
+        }
+        let week = last_seven_days(&days, "2026-12-01");
+        let dates: Vec<&str> = week.iter().map(|d| d.date.as_str()).collect();
+        assert_eq!(dates, ["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"]);
+        assert_eq!(week.iter().map(|d| d.total_secs).sum::<u64>(), 90, "a day two weeks old stays out");
     }
 
     #[test]

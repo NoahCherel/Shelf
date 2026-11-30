@@ -204,12 +204,20 @@ pub fn timeline_ms(pos_ticks: i64, start_ticks: i64, end_ticks: i64) -> (u64, u6
 static COVER_CACHE: Mutex<Option<(String, Option<String>)>> = Mutex::new(None);
 
 fn encode_cover_png(thumbnail: &IRandomAccessStreamReference) -> Option<String> {
-    const SIZE: u32 = 96;
+    use windows::core::Interface;
     let stream = thumbnail.OpenReadAsync().ok()?.get().ok()?;
-    let decoder = BitmapDecoder::CreateAsync(&stream).ok()?.get().ok()?;
+    thumbnail_png(&stream.cast().ok()?, 96)
+}
+
+/// The picture in `stream`, shrunk to fit `max`×`max` with its shape kept, as a PNG data URL.
+pub fn thumbnail_png(stream: &windows::Storage::Streams::IRandomAccessStream, max: u32) -> Option<String> {
+    let decoder = BitmapDecoder::CreateAsync(stream).ok()?.get().ok()?;
+    let (w, h) = (decoder.PixelWidth().ok()?.max(1), decoder.PixelHeight().ok()?.max(1));
+    let scale = (max as f64 / w.max(h) as f64).min(1.0);
+    let (tw, th) = (((w as f64 * scale).round() as u32).max(1), ((h as f64 * scale).round() as u32).max(1));
     let transform = BitmapTransform::new().ok()?;
-    transform.SetScaledWidth(SIZE).ok()?;
-    transform.SetScaledHeight(SIZE).ok()?;
+    transform.SetScaledWidth(tw).ok()?;
+    transform.SetScaledHeight(th).ok()?;
     let data = decoder
         .GetPixelDataTransformedAsync(
             BitmapPixelFormat::Rgba8,
@@ -224,7 +232,7 @@ fn encode_cover_png(thumbnail: &IRandomAccessStreamReference) -> Option<String> 
     let pixels = data.DetachPixelData().ok()?;
     let mut png_bytes = Vec::new();
     {
-        let mut encoder = png::Encoder::new(&mut png_bytes, SIZE, SIZE);
+        let mut encoder = png::Encoder::new(&mut png_bytes, tw, th);
         encoder.set_color(png::ColorType::Rgba);
         encoder.set_depth(png::BitDepth::Eight);
         let mut writer = encoder.write_header().ok()?;

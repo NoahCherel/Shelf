@@ -248,15 +248,21 @@ fn keep_awake_read() -> Option<bool> {
     Some(KEEP_AWAKE.load(Ordering::Relaxed))
 }
 
+/// Windows ties the awake request to the thread that made it, so one thread of our own makes
+/// every request: a command lands on any pool thread, and its OFF would not undo another's ON.
 fn keep_awake_set(on: bool) -> Result<(), String> {
-    let flags = if on {
-        ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
-    } else {
-        ES_CONTINUOUS
-    };
-    unsafe {
-        SetThreadExecutionState(flags);
-    }
+    static AWAKE: std::sync::OnceLock<std::sync::Mutex<std::sync::mpsc::Sender<bool>>> = std::sync::OnceLock::new();
+    let sender = AWAKE.get_or_init(|| {
+        let (tx, rx) = std::sync::mpsc::channel::<bool>();
+        std::thread::spawn(move || {
+            for on in rx {
+                let flags = if on { ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED } else { ES_CONTINUOUS };
+                unsafe { SetThreadExecutionState(flags) };
+            }
+        });
+        std::sync::Mutex::new(tx)
+    });
+    crate::util::lock(sender).send(on).map_err(|_| "Keep awake stopped working.".to_string())?;
     KEEP_AWAKE.store(on, Ordering::Relaxed);
     Ok(())
 }

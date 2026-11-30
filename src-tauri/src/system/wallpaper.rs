@@ -20,15 +20,20 @@ pub fn is_allowed_wallpaper_url(url: &str) -> bool {
     url.starts_with("https://")
 }
 
-pub fn detect_image_ext(bytes: &[u8]) -> &'static str {
+/// The image type from its first bytes; None for anything else, such as an error page.
+pub fn detect_image_ext(bytes: &[u8]) -> Option<&'static str> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        "png"
+        Some("png")
     } else if bytes.starts_with(b"BM") {
-        "bmp"
+        Some("bmp")
+    } else if bytes.starts_with(b"\xff\xd8\xff") {
+        Some("jpg")
     } else {
-        "jpg"
+        None
     }
 }
+
+const MAX_WALLPAPER_BYTES: usize = 40 * 1024 * 1024;
 
 fn mime_for(path: &Path) -> &'static str {
     match path
@@ -90,14 +95,18 @@ pub async fn wallpaper_set_url(url: String) -> Result<String, String> {
         .get(&url)
         .send()
         .await
+        .and_then(|r| r.error_for_status())
         .map_err(|e| e.to_string())?
         .bytes()
         .await
         .map_err(|e| e.to_string())?;
+    if bytes.len() > MAX_WALLPAPER_BYTES {
+        return Err("That image is too large for a wallpaper.".into());
+    }
+    let ext = detect_image_ext(&bytes).ok_or("That link isn't a PNG, JPEG or BMP image.")?;
 
     let dir = crate::store::app_dir().join("wallpapers");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let ext = detect_image_ext(&bytes);
     let out = dir.join(format!("current.{ext}"));
     std::fs::write(&out, &bytes).map_err(|e| e.to_string())?;
 
@@ -124,8 +133,9 @@ mod tests {
         assert!(is_allowed_wallpaper_url("https://images.unsplash.com/photo-1.jpg"));
         assert!(!is_allowed_wallpaper_url("http://example.com/a.jpg"));
         assert!(!is_allowed_wallpaper_url("file:///c:/a.jpg"));
-        assert_eq!(detect_image_ext(b"\x89PNG\r\n\x1a\n"), "png");
-        assert_eq!(detect_image_ext(b"BM123"), "bmp");
-        assert_eq!(detect_image_ext(b"\xff\xd8\xff"), "jpg");
+        assert_eq!(detect_image_ext(b"\x89PNG\r\n\x1a\n"), Some("png"));
+        assert_eq!(detect_image_ext(b"BM123"), Some("bmp"));
+        assert_eq!(detect_image_ext(b"\xff\xd8\xff"), Some("jpg"));
+        assert_eq!(detect_image_ext(b"<!DOCTYPE html>"), None, "an error page is never set as the wallpaper");
     }
 }

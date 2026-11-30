@@ -20,7 +20,9 @@ impl HwMonitor {
     pub fn new() -> Mutex<Self> {
         Mutex::new(Self {
             networks: Networks::new_with_refreshed_list(),
-            components: Components::new_with_refreshed_list(),
+            // Empty on purpose: listing sensors starts COM as multithreaded (WMI), and on the main
+            // thread that breaks the windows' drag-and-drop (OleInitialize -> RPC_E_CHANGED_MODE panic).
+            components: Components::new(),
             net_at: Instant::now(),
             temp_at: Instant::now(),
         })
@@ -102,7 +104,7 @@ pub fn network_stats(hw: State<'_, Mutex<HwMonitor>>) -> NetworkStats {
 #[tauri::command(async)]
 pub fn temperature_stats(hw: State<'_, Mutex<HwMonitor>>) -> TemperatureStats {
     let mut hw = lock(&hw);
-    if hw.temp_at.elapsed().as_secs_f64() >= 1.5 {
+    if hw.components.list().is_empty() || hw.temp_at.elapsed().as_secs_f64() >= 1.5 {
         hw.components.refresh(true);
         hw.temp_at = Instant::now();
     }

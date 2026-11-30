@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Mutex;
 use std::time::UNIX_EPOCH;
 
-use base64::Engine;
 use serde::Serialize;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, RECT};
@@ -37,19 +37,6 @@ pub fn is_image_file(path: &Path) -> bool {
             .as_deref(),
         Some("png" | "jpg" | "jpeg" | "webp")
     )
-}
-
-pub fn mime_for_ext(path: &Path) -> &'static str {
-    match path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|e| e.to_ascii_lowercase())
-        .as_deref()
-    {
-        Some("jpg" | "jpeg") => "image/jpeg",
-        Some("webp") => "image/webp",
-        _ => "image/png",
-    }
 }
 
 pub fn bgra_to_rgba(buf: &mut [u8]) {
@@ -239,15 +226,14 @@ pub fn screenshots_recent(limit: Option<usize>) -> Vec<ScreenshotEntry> {
     found.sort_by(|a, b| b.0.cmp(&a.0));
     found.truncate(max);
 
-    found
+    // Thumbnails are made once per file version: the widget asks every 15 s.
+    static THUMBS: Mutex<Vec<(PathBuf, u64, String)>> = Mutex::new(Vec::new());
+    let mut cache = crate::util::lock(&THUMBS);
+    let entries: Vec<ScreenshotEntry> = found
         .into_iter()
         .filter_map(|(modified_ms, path)| {
-            let bytes = std::fs::read(&path).ok()?;
-            if bytes.len() > 6 * 1024 * 1024 {
-                return None;
-            }
-            let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
-            let mime = mime_for_ext(&path);
+            let cached = cache.iter().find(|(p, m, _)| *p == path && *m == modified_ms).map(|(_, _, d)| d.clone());
+            let data_url = cached.or_else(|| thumbnail_of(&path))?;
             let name = path
                 .file_name()
                 .and_then(|s| s.to_str())
@@ -259,10 +245,28 @@ pub fn screenshots_recent(limit: Option<usize>) -> Vec<ScreenshotEntry> {
                 name,
                 path: path_str,
                 modified_ms,
-                data_url: format!("data:{mime};base64,{b64}"),
+                data_url,
             })
         })
-        .collect()
+        .collect();
+    *cache = entries.iter().map(|e| (PathBuf::from(&e.path), e.modified_ms, e.data_url.clone())).collect();
+    entries
+}
+
+/// A small copy of the screenshot for the widget; the file itself is opened by its path.
+fn thumbnail_of(path: &Path) -> Option<String> {
+    use windows::Storage::Streams::{DataWriter, InMemoryRandomAccessStream};
+    let bytes = std::fs::read(path).ok().filter(|b| b.len() <= 32 * 1024 * 1024)?;
+    unsafe {
+        let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED);
+    }
+    let stream = InMemoryRandomAccessStream::new().ok()?;
+    let writer = DataWriter::CreateDataWriter(&stream).ok()?;
+    writer.WriteBytes(&bytes).ok()?;
+    writer.StoreAsync().ok()?.get().ok()?;
+    writer.DetachStream().ok()?;
+    stream.Seek(0).ok()?;
+    crate::system::media::thumbnail_png(&windows::core::Interface::cast(&stream).ok()?, 320)
 }
 
 #[tauri::command(async)]
@@ -324,6 +328,5 @@ mod tests {
         assert_eq!(px, [30, 20, 10, 255]);
         assert!(is_image_file(Path::new("shot.PNG")));
         assert!(!is_image_file(Path::new("notes.txt")));
-        assert_eq!(mime_for_ext(Path::new("a.jpg")), "image/jpeg");
     }
 }

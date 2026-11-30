@@ -43,6 +43,8 @@ pub struct FolderSize {
     pub name: String,
     pub path: String,
     pub size_bytes: u64,
+    /// The count stopped early (too many files or too deep), so the real size is larger.
+    pub partial: bool,
 }
 
 pub fn is_temp_download(name: &str) -> bool {
@@ -251,16 +253,16 @@ pub fn storage_volumes() -> Vec<StorageVolume> {
     volumes
 }
 
-fn dir_size_bounded(path: &Path, depth: usize, budget: &mut usize) -> u64 {
-    if depth == 0 || *budget == 0 {
-        return 0;
-    }
+/// Adds up the files under `path`, `depth` levels down and `budget` entries at most.
+/// `cut` turns true when either limit left files uncounted.
+fn dir_size_bounded(path: &Path, depth: usize, budget: &mut usize, cut: &mut bool) -> u64 {
     let Ok(entries) = std::fs::read_dir(path) else {
         return 0;
     };
     let mut sum = 0u64;
     for entry in entries.flatten() {
         if *budget == 0 {
+            *cut = true;
             break;
         }
         *budget -= 1;
@@ -269,8 +271,12 @@ fn dir_size_bounded(path: &Path, depth: usize, budget: &mut usize) -> u64 {
         };
         if meta.is_file() {
             sum += meta.len();
-        } else if meta.is_dir() && depth > 1 {
-            sum += dir_size_bounded(&entry.path(), depth - 1, budget);
+        } else if meta.is_dir() {
+            if depth > 1 {
+                sum += dir_size_bounded(&entry.path(), depth - 1, budget, cut);
+            } else {
+                *cut = true;
+            }
         }
     }
     sum
@@ -294,12 +300,13 @@ pub fn storage_top_folders(mount: String) -> Vec<FolderSize> {
         if name.starts_with('$') || name.eq_ignore_ascii_case("System Volume Information") {
             continue;
         }
-        let mut budget = 3000usize;
-        let size_bytes = dir_size_bounded(&entry.path(), 3, &mut budget);
+        let (mut budget, mut partial) = (3000usize, false);
+        let size_bytes = dir_size_bounded(&entry.path(), 3, &mut budget, &mut partial);
         folders.push(FolderSize {
             name,
             path: entry.path().to_string_lossy().into_owned(),
             size_bytes,
+            partial,
         });
     }
     folders.sort_by(|a, b| b.size_bytes.cmp(&a.size_bytes));
@@ -368,6 +375,22 @@ mod tests {
         assert!(!is_allowed_local_path(r"C:\Windows\System32\cmd.exe"));
         remember_path(r"C:\Users\demo\Downloads\report.pdf");
         assert!(is_allowed_local_path(r"C:\Users\demo\Downloads\report.pdf"));
+    }
+
+    #[test]
+    fn folder_size_says_when_it_stopped_early() {
+        let root = std::env::temp_dir().join(format!("shelf-size-test-{}", std::process::id()));
+        let deep = root.join("a").join("b").join("c");
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(root.join("top.bin"), [0u8; 10]).unwrap();
+        std::fs::write(deep.join("deep.bin"), [0u8; 10]).unwrap();
+        let (mut budget, mut cut) = (100, false);
+        assert_eq!(dir_size_bounded(&root, 2, &mut budget, &mut cut), 10);
+        assert!(cut, "a folder below the depth limit was skipped");
+        let (mut budget, mut cut) = (100, false);
+        assert_eq!(dir_size_bounded(&root, 4, &mut budget, &mut cut), 20);
+        assert!(!cut);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
