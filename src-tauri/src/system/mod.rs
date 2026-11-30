@@ -9,6 +9,7 @@ pub mod language;
 pub mod media;
 pub mod notifications;
 pub mod radios;
+pub mod recycle;
 pub mod screentime;
 pub mod settings_link;
 pub mod status;

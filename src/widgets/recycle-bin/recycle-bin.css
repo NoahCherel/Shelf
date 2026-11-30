@@ -1,0 +1,126 @@
+.rb-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-tile--full {
+  background: rgba(255, 69, 58, 0.22);
+  border-color: rgba(255, 69, 58, 0.55);
+}
+
+.rb-tile__icon {
+  width: calc(var(--t) * 0.44);
+  height: calc(var(--t) * 0.44);
+  color: var(--ink);
+}
+
+.rb-tile--full .rb-tile__icon {
+  color: #ff453a;
+}
+
+.rb-tile__badge {
+  position: absolute;
+  top: calc(var(--t) * 0.12);
+  right: calc(var(--t) * 0.12);
+  min-width: calc(var(--t) * 0.28);
+  height: calc(var(--t) * 0.28);
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #ff453a;
+  color: #fff;
+  font-size: calc(var(--t) * 0.16);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.rb-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rb-card__stats {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.rb-card__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.rb-card__btn {
+  border: 0;
+  background: var(--hover);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rb-card__btn:hover {
+  background: var(--pill);
+}
+
+.rb-card__btn--danger {
+  background: #ff453a;
+  color: #fff;
+}
+
+.rb-card__btn--danger:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rb-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.rb-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--hover);
+  font-size: 12px;
+}
+
+.rb-card__name {
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-card__size {
+  color: var(--ink-mute);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.rb-card__empty {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-mute);
+  padding: 16px 0;
+}

@@ -331,13 +331,13 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.10. Catégorie : Apps & Files (9 widgets — 4 faits + Show Desktop, 1 intégré, 4 manquants)
+### 2.10. Catégorie : Apps & Files (9 widgets — 5 faits + Show Desktop + Trash, 1 intégré, 3 manquants)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
 | **W-071** | P1 | **Apps** | ✅ **Fait** (`src/widgets/apps/`) | — |
 | **W-072** | P2 | **Recently Opened** | ✅ **Fait** (`src/widgets/recently-opened/`) | Tuile des 3 derniers fichiers ouverts dans Windows (clic pour ouvrir) + carte avec oubli |
-| **W-073** | P2 | **Recycle Bin** | ❌ **Manquant** | Corbeille Windows (icône carrée qui devient rouge avec badge quand elle est pleine, carte listant le contenu avec bouton *Empty*, glisser-déposer de fichiers dessus pour les supprimer) |
+| **W-073** | P2 | **Recycle Bin** | ✅ **Fait** (`src/widgets/recycle-bin/`, `src-tauri/src/system/recycle.rs`) | Corbeille Windows (rouge + badge quand pleine, carte listant le contenu avec bouton *Empty*, glisser-déposer pour supprimer) |
 | **W-074** | P2 | **Search** | ⚠️ **Intégré à `apps`** | Dans Lumabar, tuile champ de saisie (`Search or open` — recherche web ou chemin de dossier) ; dans Shelf, la loupe d'`apps` ouvre `SearchCard` |
 | **W-075** | P2 | **Commands** | ❌ **Manquant** | Tuile champ de saisie (`Type a word to launch an app or an action`) pour lancer une application ou une action au clavier |
 | **W-076** | P2 | **Storage** | ✅ **Fait** (`src/widgets/storage/`) | Jauge d'espace disque (`C:` libre/utilisé + estimation *Full in N days*) + carte avec sélecteur de lecteur et dossiers principaux |
@@ -345,6 +345,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 | **W-078** | P2 | **Downloads** | ✅ **Fait** (`src/widgets/downloads/`) | Tuile affichant le **dernier fichier téléchargé** (nom, date, taille) pour l'ouvrir en un clic + carte de la liste |
 | **W-079** | P2 | **Screenshot Capture** | ❌ **Manquant** | Tuile à **3 boutons ronds** (fenêtre bleue, zone verte, plein écran violet) |
 | **G-14** | P2 | **Show Desktop** | ✅ **Fait** (`src/widgets/show-desktop/`) | Tuile carrée 1:1 minimisant/restaurant les fenêtres (`Win+D`) |
+| **G-14** | P2 | **Trash** | ✅ **Fait** (`src/widgets/trash/`) | Variante compacte distincte de Recycle Bin affichant nombre et taille totale |
 
 ---
 

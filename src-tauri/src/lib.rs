@@ -222,6 +222,10 @@ pub fn run() {
             system::bluetooth::bluetooth_devices,
             system::radios::radios_state,
             system::radios::radio_set,
+            system::recycle::recycle_info,
+            system::recycle::recycle_empty,
+            system::recycle::recycle_open,
+            system::recycle::recycle_delete_paths,
             system::screentime::screentime_snapshot,
             system::screentime::screentime_clear,
             system::brightness::brightness_get,
@@ -313,10 +317,16 @@ pub fn run() {
                 shell::dock::os_drag(false);
                 let _ = tauri::Emitter::emit(window, "os-drag", serde_json::Value::Null);
             }
-            (WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }), label) if shell::dock::many::is_dock(label) => {
+            (WindowEvent::DragDrop(DragDropEvent::Drop { paths, position }), label) if shell::dock::many::is_dock(label) => {
                 diag::note(&format!("{} dropped on the dock", paths.len()));
                 shell::dock::os_drag(false);
                 apps::pin_dropped(window.app_handle().clone(), paths.clone());
+                let drop_payload = serde_json::json!({
+                    "x": position.x,
+                    "y": position.y,
+                    "paths": paths.iter().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>(),
+                });
+                let _ = tauri::Emitter::emit(window, "os-drop-files", drop_payload);
                 let _ = tauri::Emitter::emit(window, "os-drag", serde_json::Value::Null);
             }
             (WindowEvent::Destroyed, _) => shell::windows::on_destroyed(window),
