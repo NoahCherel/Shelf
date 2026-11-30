@@ -12,9 +12,9 @@ pub fn put(window: &WebviewWindow, r: Rect) -> tauri::Result<()> {
 }
 
 /// Must match every window in tauri.conf.json: windows with different options can't share WebView2.
-/// One renderer between them keeps memory down, as they only ever show Shelf's own pages.
-pub(crate) const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,SpareRendererForSitePerProcess --disable-background-timer-throttling --disable-renderer-backgrounding --renderer-process-limit=1";
-
+/// One renderer between them keeps memory down, as they only ever show Shelf's own pages. The limit
+/// alone still gave the previews a renderer of their own (28 MB); one process per site doesn't.
+pub(crate) const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,SpareRendererForSitePerProcess --disable-background-timer-throttling --disable-renderer-backgrounding --renderer-process-limit=1 --process-per-site";
 fn size_of(kind: &str) -> Option<(f64, f64, &'static str)> {
     match kind {
         "picker" => Some((980.0, 660.0, "Shelf widgets")),
