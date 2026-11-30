@@ -183,6 +183,52 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "recently-opened") {
+    return (
+      <span className="wglyph" style={{ background: "#636366" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "downloads") {
+    return (
+      <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 4v12" />
+          <path d="m7 11 5 5 5-5" />
+          <path d="M5 20h14" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "storage") {
+    return (
+      <span className="wglyph" style={{ background: "#ff453a" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="6" width="16" height="12" rx="2.5" />
+          <path d="M4 14h16" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "show-desktop") {
+    return (
+      <span className="wglyph" style={{ background: "#32ade6" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3.5" y="4.5" width="17" height="12" rx="2" />
+          <path d="M8 19.5h8M12 16.5v3" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "screen-time") {
     return (
       <span className="wglyph" style={{ background: "#3898ff" }} aria-hidden="true">

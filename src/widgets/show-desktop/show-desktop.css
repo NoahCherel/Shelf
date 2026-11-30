@@ -1,0 +1,11 @@
+.sd-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-tile__icon {
+  width: calc(var(--t) * 0.44);
+  height: calc(var(--t) * 0.44);
+  color: var(--ink);
+}

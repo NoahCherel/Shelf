@@ -1,0 +1,95 @@
+.dl-tile {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * 0.14);
+  padding: 0 calc(var(--t) * 0.2);
+}
+
+.dl-tile__badge {
+  width: calc(var(--t) * 0.44);
+  height: calc(var(--t) * 0.44);
+  border-radius: 50%;
+  background: rgba(10, 132, 255, 0.16);
+  color: #0a84ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dl-tile__badge svg {
+  width: calc(var(--t) * 0.24);
+  height: calc(var(--t) * 0.24);
+}
+
+.dl-tile__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.dl-tile__kicker {
+  font-size: calc(var(--t) * 0.15);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #0a84ff;
+}
+
+.dl-tile__name {
+  font-size: calc(var(--t) * 0.22);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-tile__sub {
+  font-size: calc(var(--t) * 0.17);
+  color: var(--ink-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.dl-card__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  background: var(--hover);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dl-card__item:hover {
+  background: var(--pill);
+}
+
+.dl-card__name {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-card__size {
+  font-size: 11px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}

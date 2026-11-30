@@ -3,6 +3,7 @@
 pub mod audio;
 pub mod bluetooth;
 pub mod brightness;
+pub mod files;
 pub mod hardware;
 pub mod language;
 pub mod media;
