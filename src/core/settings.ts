@@ -69,6 +69,8 @@ export interface SettingsData {
   dismissedUpdate: string | null;
   /** Temperature unit for Temperature widget and card. */
   tempUnit: "C" | "F";
+  /** Currency converter pair and amount. */
+  currency: { from: string; to: string; amount: number };
 }
 
 export const ALERT_TONES = ["none", "notify", "calendar", "chimes", "ding", "tada", "alarm"] as const;
@@ -112,6 +114,7 @@ export function defaults(): SettingsData {
     automations: { aiLimits: true },
     dismissedUpdate: null,
     tempUnit: "C",
+    currency: { from: "USD", to: "EUR", amount: 100 },
   };
 }
 
@@ -149,6 +152,7 @@ export function sanitize(raw: unknown): SettingsData {
   const weather = isObject(raw.weather) ? raw.weather : {};
   const github = isObject(raw.github) ? raw.github : {};
   const worldClocks = isObject(raw.worldClocks) ? raw.worldClocks : {};
+  const currency = isObject(raw.currency) ? raw.currency : {};
   const quiet = isObject(raw.quietHours) ? raw.quietHours : {};
   const automations = isObject(raw.automations) ? raw.automations : {};
   return {
@@ -183,6 +187,11 @@ export function sanitize(raw: unknown): SettingsData {
     automations: { aiLimits: bool(automations.aiLimits, d.automations.aiLimits) },
     dismissedUpdate: typeof raw.dismissedUpdate === "string" && raw.dismissedUpdate.trim() ? raw.dismissedUpdate.trim() : null,
     tempUnit: oneOf(raw.tempUnit, ["C", "F"] as const, d.tempUnit),
+    currency: {
+      from: typeof currency.from === "string" && /^[A-Z]{3}$/.test(currency.from) ? currency.from : d.currency.from,
+      to: typeof currency.to === "string" && /^[A-Z]{3}$/.test(currency.to) ? currency.to : d.currency.to,
+      amount: typeof currency.amount === "number" && Number.isFinite(currency.amount) && currency.amount >= 0 ? currency.amount : d.currency.amount,
+    },
   };
 }
 

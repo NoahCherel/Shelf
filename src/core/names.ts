@@ -18,4 +18,5 @@ export const STORE = {
   glmHistory: "glm-history",
   seen: "seen",
   timers: "timers",
+  notes: "notes",
 } as const;

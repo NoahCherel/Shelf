@@ -4,6 +4,7 @@ import "./design";
 import { syncLayout } from "./core/layout";
 import { followLook } from "./core/look";
 import { syncSeen } from "./core/seen";
+import { syncNotes } from "./core/notes";
 import { syncSettings } from "./core/settings";
 import { syncTimers } from "./core/timers";
 
@@ -45,6 +46,7 @@ ready
   .then(() => {
     void syncSeen();
     void syncTimers();
+    void syncNotes();
     // The picker's tiles stay one size whatever size the dock is.
     followLook(name === "picker" ? PICKER_T : undefined);
     return (views[name] ?? views.dock)();

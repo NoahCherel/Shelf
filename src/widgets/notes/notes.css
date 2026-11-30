@@ -1,0 +1,118 @@
+.notes-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.16);
+}
+
+.notes-tile__icon {
+  width: calc(var(--T) * 0.56);
+  height: calc(var(--T) * 0.56);
+  flex: none;
+}
+
+.notes-tile__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.notes-tile__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--T) * 0.03);
+}
+
+.notes-tile__title {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notes-tile__preview {
+  font-size: var(--fs-micro);
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.notes-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-card__tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.notes-card__tab {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--track);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.notes-card__tab--on {
+  background: var(--accent);
+  color: #fff;
+}
+
+.notes-card__editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notes-card__head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.notes-card__title,
+.notes-card__body {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  background: var(--track);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  user-select: text;
+}
+
+.notes-card__title {
+  height: 28px;
+  padding: 0 10px;
+  font-weight: 700;
+}
+
+.notes-card__body {
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.notes-card__del {
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--track);
+  color: var(--error);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}

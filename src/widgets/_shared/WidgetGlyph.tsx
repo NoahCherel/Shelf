@@ -317,6 +317,27 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "notes") {
+    return (
+      <span className="wglyph" style={{ background: "#ffd60a" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1c1c1e" strokeWidth="2.1" strokeLinecap="round">
+          <rect x="5" y="4" width="14" height="16" rx="2.5" />
+          <path d="M8.5 9.5h7M8.5 13.5h5" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "currency") {
+    return (
+      <span className="wglyph" style={{ background: "#30d158" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M12 4v16M16 7.5c0-1.6-1.8-2.5-4-2.5s-4 .9-4 2.5 1.8 2.4 4 2.8 4 1.2 4 3-1.8 2.7-4 2.7-4-.9-4-2.7" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">

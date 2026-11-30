@@ -1,0 +1,103 @@
+.cur-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--T) * 0.12);
+  padding: 0 calc(var(--T) * 0.16);
+}
+
+.cur-tile__vals {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--T) * 0.02);
+  min-width: 0;
+}
+
+.cur-tile__from {
+  font-size: var(--fs-micro);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cur-tile__to {
+  font-size: var(--fs-value);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cur-tile__pills {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--T) * 0.05);
+  flex: none;
+}
+
+.cur-tile__pill {
+  padding: calc(var(--T) * 0.04) calc(var(--T) * 0.08);
+  border-radius: 999px;
+  background: var(--track);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}
+
+.cur-tile__swap {
+  padding: calc(var(--T) * 0.03) calc(var(--T) * 0.06);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cur-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cur-card__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cur-card__amount,
+.cur-card__search,
+.cur-card__select {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  background: var(--track);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.cur-card__amount {
+  width: 96px;
+  font-weight: 700;
+}
+
+.cur-card__swap {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--track);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cur-card__result {
+  margin-left: auto;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cur-card__selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
