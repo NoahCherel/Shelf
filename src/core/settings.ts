@@ -69,6 +69,9 @@ export interface SettingsData {
   screenTime: { pinnedApp: string | null; trackWebsites: boolean; dailySummaryTime: string };
   /** Finance widgets preferences. */
   finance: { monthlyGoal: number; shopifyStore: string };
+  /** Analytics widgets preferences. */
+  plausible: { domain: string; host: string };
+  gsc: { siteUrl: string };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -120,6 +123,8 @@ export function defaults(): SettingsData {
     automations: { aiLimits: true, reviewTodos: false, meetingPause: true, renewals: true, screenTimeSummary: true },
     screenTime: { pinnedApp: null, trackWebsites: true, dailySummaryTime: "18:00" },
     finance: { monthlyGoal: 15000, shopifyStore: "" },
+    plausible: { domain: "", host: "https://plausible.io" },
+    gsc: { siteUrl: "" },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -167,6 +172,8 @@ export function sanitize(raw: unknown): SettingsData {
   const automations = isObject(raw.automations) ? raw.automations : {};
   const screenTime = isObject(raw.screenTime) ? raw.screenTime : {};
   const finance = isObject(raw.finance) ? raw.finance : {};
+  const plausible = isObject(raw.plausible) ? raw.plausible : {};
+  const gsc = isObject(raw.gsc) ? raw.gsc : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -214,6 +221,13 @@ export function sanitize(raw: unknown): SettingsData {
           ? finance.monthlyGoal
           : d.finance.monthlyGoal,
       shopifyStore: text(finance.shopifyStore, d.finance.shopifyStore).trim(),
+    },
+    plausible: {
+      domain: text(plausible.domain, d.plausible.domain).trim(),
+      host: text(plausible.host, d.plausible.host).trim() || d.plausible.host,
+    },
+    gsc: {
+      siteUrl: text(gsc.siteUrl, d.gsc.siteUrl).trim(),
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)

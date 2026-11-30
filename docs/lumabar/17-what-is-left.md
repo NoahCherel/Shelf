@@ -286,13 +286,14 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.6. Catégorie : Analytics (3 widgets — 0 fait)
+### 2.6. Catégorie : Analytics (3 widgets — 3 faits + Google Search Console, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-054** | P3 | **DataFast Chart** | ❌ **Manquant** | Visiteurs sur 7 jours + variation + courbe sur 14 jours (clé `df_`) |
-| **W-055** | P3 | **Plausible** | ❌ **Manquant** | Visiteurs sur 7 jours + temps réel dans la carte |
-| **W-056** | P3 | **Dub** | ❌ **Manquant** | Clics sur 7 jours, leads et ventes (clé `dub_`) |
+| **W-054** | P3 | **DataFast Chart** | ✅ **Fait** (`src/widgets/datafast-chart/`) | Visiteurs sur 7 jours + variation + courbe sur 14 jours (clé `df_`) |
+| **W-055** | P3 | **Plausible** | ✅ **Fait** (`src/widgets/plausible/`) | Visiteurs sur 7 jours + courbe et métriques dans la carte (domaine + hôte optionnel) |
+| **W-056** | P3 | **Dub** | ✅ **Fait** (`src/widgets/dub/`) | Clics sur 7 jours, leads et ventes (clé `dub_`) |
+| **G-14** | P3 | **Google Search Console** | ✅ **Fait** (`src/widgets/google-search-console/`) | Clics 7 jours, impressions, CTR et position moyenne |
 
 ---
 

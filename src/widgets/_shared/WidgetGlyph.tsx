@@ -35,6 +35,38 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "datafast-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#ff6b2c", color: "#fff", fontWeight: 800, fontSize: 11 }} aria-hidden="true">
+        DF
+      </span>
+    );
+  }
+
+  if (id === "plausible") {
+    return (
+      <span className="wglyph" style={{ background: "#5850ec", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        Pl
+      </span>
+    );
+  }
+
+  if (id === "dub") {
+    return (
+      <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        d
+      </span>
+    );
+  }
+
+  if (id === "google-search-console") {
+    return (
+      <span className="wglyph" style={{ background: "#4285f4", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        G
+      </span>
+    );
+  }
+
   if (id === "total-revenue") {
     return (
       <span className="wglyph" style={{ background: "#30d158" }} aria-hidden="true">

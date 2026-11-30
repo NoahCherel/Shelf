@@ -1,0 +1,54 @@
+.ana-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--t) * 0.13) calc(var(--t) * 0.2);
+}
+
+.ana-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ana-tile__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--t) * 0.09);
+}
+
+.ana-tile__sub {
+  font-size: calc(var(--t) * 0.17);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.ana-tile__delta {
+  font-size: calc(var(--t) * 0.17);
+  font-weight: 700;
+  color: #30d158;
+}
+
+.ana-tile__delta--neg {
+  color: #ff453a;
+}
+
+.ana-tile__body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ana-tile__num {
+  font-size: calc(var(--t) * 0.34);
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ana-tile__spark {
+  width: calc(var(--t) * 1.2);
+  height: calc(var(--t) * 0.36);
+}
