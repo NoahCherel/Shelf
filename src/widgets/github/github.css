@@ -1,0 +1,55 @@
+.ghn-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--t) * 0.14);
+  padding: 0 calc(var(--t) * 0.22);
+}
+
+.ghn-tile__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ghn-tile__count {
+  font-size: calc(var(--t) * 0.38);
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ghn-tile__sub {
+  font-size: calc(var(--t) * 0.17);
+  color: var(--ink-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gho-tile {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * 0.14);
+  padding: 0 calc(var(--t) * 0.18);
+}
+
+.gho-tile__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.gho-tile__row {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--t) * 0.16);
+  color: var(--ink-soft);
+}
+
+.gho-tile__row strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}

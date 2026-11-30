@@ -35,6 +35,25 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "gmail") {
+    return (
+      <span className="wglyph" style={{ background: "#ea4335" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="6" width="16" height="12" rx="2" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "github" || id === "github-overview") {
+    return (
+      <span className="wglyph" style={{ background: "#24292f", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        GH
+      </span>
+    );
+  }
+
   if (id === "metric") {
     return (
       <span className="wglyph" style={{ background: "#ff9f0a", color: "#111", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
