@@ -222,6 +222,8 @@ pub fn run() {
             system::bluetooth::bluetooth_devices,
             system::radios::radios_state,
             system::radios::radio_set,
+            system::screentime::screentime_snapshot,
+            system::screentime::screentime_clear,
             system::brightness::brightness_get,
             system::brightness::brightness_set,
             system::wifi::wifi_networks,
@@ -323,6 +325,7 @@ pub fn run() {
             shell::dock::start(app.handle(), keeps_dock_up)?;
             apps::watch_foreground(app.handle());
             system::media::start(app.handle());
+            system::screentime::start(app.handle());
             shell::keys::start(app.handle());
             shell::toast::start(app.handle());
             build_tray(app.handle())?;

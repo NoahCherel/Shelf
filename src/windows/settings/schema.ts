@@ -273,6 +273,21 @@ export const SCHEMA: PageDef[] = [
           tip: "Reminds you 3 days before a tracked subscription renews.",
           isNew: true,
         }),
+        toggle("automations.screenTimeSummary", {
+          label: "Screen Time summaries",
+          tip: "Shows a daily summary at your chosen time and a weekly summary on Mondays.",
+          isNew: true,
+        }),
+        time("screenTime.dailySummaryTime", {
+          label: "Daily summary time",
+          tip: "Local time when the daily Screen Time summary toast appears.",
+          disabledWhen: (s) => !s.automations.screenTimeSummary,
+        }),
+        toggle("screenTime.trackWebsites", {
+          label: "Track browser page names",
+          tip: "Records page/site names from browser window titles locally without storing URLs.",
+          isNew: true,
+        }),
         select("alertTone", {
           label: "Alert sound",
           tip: "Played with each alert. Picking one plays it.",

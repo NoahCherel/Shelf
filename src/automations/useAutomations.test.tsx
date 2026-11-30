@@ -48,7 +48,7 @@ beforeEach(() => {
   vi.mocked(windowLabel).mockReturnValue("dock");
   vi.mocked(useProvider).mockReturnValue(reading(85) as never);
   const base = defaults();
-  useSettings.setState({ ...base, automations: { ...base.automations, meetingPause: false, renewals: false } });
+  useSettings.setState({ ...base, automations: { ...base.automations, meetingPause: false, renewals: false, screenTimeSummary: false } });
   useLayout.setState({ ids: ["claude-usage", "apps"] });
 });
 

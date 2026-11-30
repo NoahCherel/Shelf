@@ -1,8 +1,10 @@
 import { useTimers } from "../../core/timers";
+import { useProvider } from "../../core/useProvider";
 import { defineWidget, type TileProps } from "../../core/widget";
 import { Tile } from "../../design/parts/Tile";
 import { dateParts } from "../../providers/clock";
 import { calendarProvider, SAMPLE_EVENTS, type CalendarEvent } from "../../providers/calendar";
+import { formatDuration, SAMPLE_SCREENTIME, screentimeProvider } from "../../providers/screentime";
 import { CalendarCard } from "../calendar";
 import { dateKeyOf } from "../_shared/unifiedCalendar";
 import "./day-timeline.css";
@@ -12,6 +14,8 @@ function DayTimelineTile({ data, preview }: TileProps<CalendarEvent[]>) {
   const d = dateParts(now.getTime());
   const pomo = useTimers((s) => s.pomodoro.completedToday);
   const rounds = preview ? 4 : pomo.date === dateKeyOf(now.getTime()) ? pomo.count : 0;
+  const st = useProvider(preview ? undefined : screentimeProvider);
+  const stSecs = preview ? SAMPLE_SCREENTIME.totalSecs : (st.data?.totalSecs ?? 0);
   const events = (data ?? (preview ? SAMPLE_EVENTS : [])).filter((e) => dateKeyOf(e.startMs) === dateKeyOf(now.getTime()));
 
   const minHour = 6;
@@ -26,7 +30,10 @@ function DayTimelineTile({ data, preview }: TileProps<CalendarEvent[]>) {
         <span className="dt-tile__date">
           {d.weekdayShort} {d.day} {d.month}
         </span>
-        <span className="dt-tile__summary">{rounds} focus rounds · {events.length} events</span>
+        <span className="dt-tile__summary">
+          {stSecs > 0 ? `${formatDuration(stSecs)} · ` : ""}
+          {rounds} rounds · {events.length} events
+        </span>
       </div>
       <div className="dt-tile__bar">
         {Array.from({ length: span }, (_, i) => (

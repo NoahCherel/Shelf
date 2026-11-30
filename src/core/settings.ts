@@ -64,7 +64,9 @@ export interface SettingsData {
   /** The sound alerts play, one of Windows' own, or none. */
   alertTone: AlertTone;
   /** One switch per automation. */
-  automations: { aiLimits: boolean; reviewTodos: boolean; meetingPause: boolean; renewals: boolean };
+  automations: { aiLimits: boolean; reviewTodos: boolean; meetingPause: boolean; renewals: boolean; screenTimeSummary: boolean };
+  /** Screen Time widget preferences. */
+  screenTime: { pinnedApp: string | null; trackWebsites: boolean; dailySummaryTime: string };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -113,7 +115,8 @@ export function defaults(): SettingsData {
     worldClocks: { cities: DEFAULT_WORLD_CITIES.map((c) => ({ ...c })) },
     quietHours: { on: false, from: "22:00", to: "08:00" },
     alertTone: "notify",
-    automations: { aiLimits: true, reviewTodos: false, meetingPause: true, renewals: true },
+    automations: { aiLimits: true, reviewTodos: false, meetingPause: true, renewals: true, screenTimeSummary: true },
+    screenTime: { pinnedApp: null, trackWebsites: true, dailySummaryTime: "18:00" },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -159,6 +162,7 @@ export function sanitize(raw: unknown): SettingsData {
   const calendar = isObject(raw.calendar) ? raw.calendar : {};
   const quiet = isObject(raw.quietHours) ? raw.quietHours : {};
   const automations = isObject(raw.automations) ? raw.automations : {};
+  const screenTime = isObject(raw.screenTime) ? raw.screenTime : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -193,6 +197,12 @@ export function sanitize(raw: unknown): SettingsData {
       reviewTodos: bool(automations.reviewTodos, d.automations.reviewTodos),
       meetingPause: bool(automations.meetingPause, d.automations.meetingPause),
       renewals: bool(automations.renewals, d.automations.renewals),
+      screenTimeSummary: bool(automations.screenTimeSummary, d.automations.screenTimeSummary),
+    },
+    screenTime: {
+      pinnedApp: typeof screenTime.pinnedApp === "string" && screenTime.pinnedApp.trim() ? screenTime.pinnedApp.trim() : null,
+      trackWebsites: bool(screenTime.trackWebsites, d.screenTime.trackWebsites),
+      dailySummaryTime: clock(screenTime.dailySummaryTime, d.screenTime.dailySummaryTime),
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)

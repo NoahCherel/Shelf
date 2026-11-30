@@ -56,6 +56,10 @@ pub fn load(name: &str) -> Option<Value> {
     load_in(&data_dir(), name)
 }
 
+pub fn save(name: &str, value: &Value) -> Result<(), String> {
+    save_in(&data_dir(), name, value)
+}
+
 #[tauri::command(async)]
 pub fn store_load(name: String) -> Option<Value> {
     load(&name)

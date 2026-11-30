@@ -9,6 +9,7 @@ import { useTodos } from "../core/todos";
 import { useProvider } from "../core/useProvider";
 import { windowLabel } from "../core/windowLabel";
 import { calendarProvider } from "../providers/calendar";
+import { formatDuration, type ScreenTimeSnapshot } from "../providers/screentime";
 import { fetchReviewRequests } from "./githubReviews";
 import { chatgptProvider } from "../providers/chatgpt";
 import { claudeProvider } from "../providers/claude";
@@ -38,7 +39,10 @@ export function useAutomations(): void {
   const reviewTodos = useSettings((s) => s.automations.reviewTodos) && main;
   const meetingPause = useSettings((s) => s.automations.meetingPause) && main;
   const renewalsOn = useSettings((s) => s.automations.renewals) && main;
+  const screenTimeSummary = useSettings((s) => s.automations.screenTimeSummary) && main;
+  const dailySummaryTime = useSettings((s) => s.screenTime.dailySummaryTime);
   const pausedMeetings = useRef(new Set<string>());
+  const sentSummaries = useRef(new Set<string>());
   const dockIds = useLayout((s) => s.ids);
   const folders = useLayout((s) => s.folders);
   const activeIds = allWidgetIds(dockIds, folders);
@@ -276,4 +280,45 @@ export function useAutomations(): void {
     const id = setInterval(checkRenewals, 60 * 60_000);
     return () => clearInterval(id);
   }, [renewalsOn]);
+
+  useEffect(() => {
+    if (!screenTimeSummary) return;
+    const checkSummary = async () => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (hhmm < dailySummaryTime) return;
+      const snap = await invoke<ScreenTimeSnapshot | null>("screentime_snapshot", { trackWebsites: false }).catch(() => null);
+      if (!snap || snap.totalSecs <= 0) return;
+
+      const dailyKey = `daily-${snap.date}`;
+      if (!sentSummaries.current.has(dailyKey)) {
+        sentSummaries.current.add(dailyKey);
+        const top = snap.topApps[0];
+        showToast({
+          id: `screentime-${dailyKey}`,
+          title: `Daily Screen Time: ${formatDuration(snap.totalSecs)}`,
+          body: top ? `Most used: ${top.name} (${formatDuration(top.secs)})` : "Today's activity summary",
+          sound: true,
+          action: { label: "Details", target: "widget:screen-time" },
+        });
+      }
+
+      if (now.getDay() === 1 && snap.weekTotalSecs > 0) {
+        const weeklyKey = `weekly-${snap.date}`;
+        if (!sentSummaries.current.has(weeklyKey)) {
+          sentSummaries.current.add(weeklyKey);
+          showToast({
+            id: `screentime-${weeklyKey}`,
+            title: `Weekly Screen Time: ${formatDuration(snap.weekTotalSecs)}`,
+            body: "Your 7-day Screen Time summary is ready.",
+            sound: true,
+            action: { label: "Details", target: "widget:screen-time" },
+          });
+        }
+      }
+    };
+    void checkSummary();
+    const id = setInterval(() => void checkSummary(), 60_000);
+    return () => clearInterval(id);
+  }, [screenTimeSummary, dailySummaryTime]);
 }

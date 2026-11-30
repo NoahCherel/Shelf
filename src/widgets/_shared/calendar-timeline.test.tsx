@@ -74,5 +74,5 @@ it("renders Calendar tile, CalendarCard quick-add, and Day Timeline", () => {
   expect(useLocalEvents.getState().events).toHaveLength(1);
 
   render(<dayTimelineWidget.Tile data={SAMPLE_EVENTS} status="ready" preview />);
-  expect(screen.getByText(/4 focus rounds/)).toBeTruthy();
+  expect(screen.getByText(/4h 28m · 4 rounds/)).toBeTruthy();
 });

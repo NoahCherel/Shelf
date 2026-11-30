@@ -148,7 +148,7 @@ Dans `src/windows/card/CardWindow.tsx`, `src/design/parts/Card.tsx`, `src-tauri/
 
 ---
 
-### 1.8. Automatisations (`F-076` à `F-083`) — 7 / 8 faits
+### 1.8. Automatisations (`F-076` à `F-083`) — 8 / 8 faits
 
 Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system/tone.rs`, réglées dans la page *Automations* de Settings :
 - ✅ `F-076` : Pause musique avant les réunions (`useAutomations.ts`, `media_command` Pause ~1 min avant un événement iCal)
@@ -158,12 +158,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 - ✅ `F-080` : Heures calmes, 22:00–08:00 par défaut, désactivées au départ. Elles retiennent chaque toast, qui sort à leur fin ; un toast devenu faux entre-temps (limite remise à zéro) est jeté
 - ✅ `F-081` *(pour les alertes, minuteurs et tâches)* : Son d'alerte choisi parmi ceux de `%WINDIR%\Media` (*None*, *Notify*, *Calendar*, *Chimes*, *Ding*, *Tada*, *Alarm*), joué avec chaque toast qui le demande, les minuteurs (`Pomodoro`, `Timer`) et les échéances `Todos` (`play_tone`)
 - ✅ `F-082` : Calendrier unifié (`src/widgets/_shared/unifiedCalendar.ts`, `src/widgets/calendar/`, `src/widgets/day-timeline/`) : regroupe sur la même grille événements iCal, renouvellements d'abonnements, échéances To-Dos et heures de reset IA
-
-**Ce qui attend son widget.** Il trouvera prêts `showToast` (prévenir), `play_tone` (sonner), `open-request` (ouvrir sa carte depuis un toast ou un raccourci) et la page *Automations* (son interrupteur) :
-
-| ID | Priorité | Fonctionnalité Lumabar | État dans Shelf |
-| --- | --- | --- | --- |
-| **F-083** | P3 | **Résumés quotidiens et hebdomadaires Screen Time** : notification au-dessus du dock chaque jour (et bilan de la semaine le lundi) avec bouton *Details* | ⏳ en attente de **W-012 Screen Time** |
+- ✅ `F-083` : Résumés quotidiens et hebdomadaires Screen Time (`useAutomations.ts`, toast quotidien à l'heure choisie et hebdomadaire le lundi avec bouton *Details*)
 
 **À vérifier à la main :** `docs/manual-checks.md`, « Quiet hours and alert sound » et « AI limits ».
 
@@ -220,12 +215,12 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.2. Catégorie : Productivity (9 widgets — 8 faits, 1 manquant)
+### 2.2. Catégorie : Productivity (9 widgets — 9 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-011** | P2 | **Day Timeline** | ✅ **Fait** (`src/widgets/day-timeline/`) | Frise horaire de la journée avec rounds Pomodoro, événements et curseur `now` |
-| **W-012** | P1 | **Screen Time** | ❌ **Manquant** | Débloque `F-083` (résumés quotidiens et hebdomadaires, par `showToast`). Suivi du temps passé par app active (et sites web), tuile résumé + grande carte à 2 colonnes (graphique horaire Jour/Semaine, focus le plus long, changements d'apps, liste des apps les plus utilisées, épinglage d'app) |
+| **W-011** | P2 | **Day Timeline** | ✅ **Fait** (`src/widgets/day-timeline/`) | Frise horaire de la journée avec temps d'écran, rounds Pomodoro, événements et curseur `now` |
+| **W-012** | P1 | **Screen Time** | ✅ **Fait** (`src/widgets/screen-time/`, `src-tauri/src/system/screentime.rs`) | Suivi local 90 jours, graphique Jour/Semaine, apps & sites web, focus, épinglage d'app et résumés `F-083` |
 | **W-013** | P2 | **Pomodoro** | ✅ **Fait** (`src/widgets/pomodoro/`) | Son de fin de session par `play_tone` (`F-081`), toast et enregistrement des sessions (`timers.ts`) |
 | **W-014** | P2 | **Timer** | ✅ **Fait** (`src/widgets/timer/`) | Son de fin par `play_tone` (`F-081`), préréglages et saisie libre |
 | **W-015** | P2 | **Stopwatch** | ✅ **Fait** (`src/widgets/stopwatch/`) | Chronomètre avec tours (*laps*) |
