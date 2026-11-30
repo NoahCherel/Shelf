@@ -17,7 +17,7 @@ Your apps, your system controls and the things you'd otherwise open an app to ch
 
 <br />
 
-<img src="src/test/baselines/card-quick.png" alt="Shelf docked at the bottom of the screen with the Quick settings card open" width="900" />
+<img src="src/test/baselines/showcase-dark.png" alt="Shelf at the bottom of the screen with Claude usage, apps, Stripe, GitHub activity, status icons and the clock, and the Screen Time card open" width="900" />
 
 </div>
 
@@ -65,7 +65,7 @@ A taskbar is basic infrastructure. Everyone has one, all day, and nobody should 
 - **The taskbar always comes back.** On quit, after a crash, and within seconds if the process is killed.
 
 <div align="center">
-<img src="src/test/baselines/dock-full.png" alt="The dock with Claude usage, apps, GitHub activity, status icons and the clock" width="900" />
+<img src="src/test/baselines/showcase-maker.png" alt="A dock for running a small business: total revenue, Polar, Plausible visitors, GitHub, Linear, CPU and RAM, and the clock" width="900" />
 </div>
 
 ## Widgets
@@ -94,7 +94,7 @@ Each widget lives in its own folder under [`src/widgets/`](src/widgets), so addi
 
 <table>
   <tr>
-    <td><img src="src/test/baselines/dock-light.png" alt="Light dock" /></td>
+    <td><img src="src/test/baselines/showcase-light.png" alt="Light dock with the date, notes, apps, Pomodoro, weather and the clock, and the weather card open" /></td>
     <td><img src="src/test/baselines/dock-midnight.png" alt="Midnight dock" /></td>
   </tr>
   <tr>

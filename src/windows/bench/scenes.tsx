@@ -435,6 +435,31 @@ export const scenes: Scene[] = [
   { id: "settings-dock", size: [950, 700], wallpaper: "ribbons", theme: "dark", view: "settings", scale: 1, steps: [{ click: ".side__row:nth-of-type(2)" }] },
   { id: "settings-automations", size: [950, 900], wallpaper: "ribbons", theme: "dark", view: "settings", scale: 1, steps: [{ click: ".side__row:nth-of-type(4)" }] },
   { id: "settings-about", size: [950, 900], wallpaper: "ribbons", theme: "dark", view: "settings", scale: 1, steps: [{ click: ".side__row:nth-of-type(5)" }] },
+  // The README's pictures: a few docks as someone would set them up, with a card open.
+  {
+    id: "showcase-dark",
+    size: TALL,
+    wallpaper: "glow",
+    theme: "dark",
+    dock: ["claude-plan-usage", "apps", "stripe-chart", "github-activity", "system-status", "clock-and-weather"],
+    card: "screen-time",
+    anchor: '[data-widget-id="github-activity"]',
+  },
+  {
+    id: "showcase-light",
+    size: TALL,
+    wallpaper: "pale",
+    theme: "light",
+    dock: ["today", "notes", "apps", "pomodoro", "weather", "system-status", "clock"],
+    card: "weather",
+  },
+  {
+    id: "showcase-maker",
+    size: WIDE,
+    wallpaper: "ribbons",
+    theme: "dark",
+    dock: ["total-revenue", "polar-chart", "plausible", "github-overview", "linear", "system-stats", "clock"],
+  },
   // Widgets added on 30 Nov, in a real bar: their tiles must sit like the originals beside them.
   { id: "dock-new-widgets", size: WIDE, wallpaper: "glow", theme: "dark", dock: ["stripe-chart", "polar", "instagram", "github-overview", "gmail", "cpu", "ram", "pomodoro"] },
   { id: "dock-new-widgets-2", size: WIDE, wallpaper: "ribbons", theme: "dark", dock: ["downloads", "screenshot-capture", "recycle-bin", "trash", "now-playing", "world-clock", "calendar"] },
