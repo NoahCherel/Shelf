@@ -1,0 +1,296 @@
+//! Screen/window/region capture, recent screenshots listing, and Windows OCR.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use base64::Engine;
+use serde::Serialize;
+use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::RECT;
+use windows::Win32::Graphics::Gdi::{
+    BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
+    ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, SRCCOPY,
+};
+use windows::Win32::System::SystemInformation::GetLocalTime;
+use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetForegroundWindow, GetSystemMetrics, GetWindowRect, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN,
+    SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_SHOWNORMAL,
+};
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct ScreenshotEntry {
+    pub name: String,
+    pub path: String,
+    pub modified_ms: u64,
+    pub data_url: String,
+}
+
+pub fn is_image_file(path: &Path) -> bool {
+    matches!(
+        path.extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_ascii_lowercase())
+            .as_deref(),
+        Some("png" | "jpg" | "jpeg" | "webp")
+    )
+}
+
+pub fn mime_for_ext(path: &Path) -> &'static str {
+    match path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_ascii_lowercase())
+        .as_deref()
+    {
+        Some("jpg" | "jpeg") => "image/jpeg",
+        Some("webp") => "image/webp",
+        _ => "image/png",
+    }
+}
+
+pub fn bgra_to_rgba(buf: &mut [u8]) {
+    for px in buf.chunks_exact_mut(4) {
+        px.swap(0, 2);
+        px[3] = 255;
+    }
+}
+
+fn screenshot_dirs() -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Ok(profile) = std::env::var("USERPROFILE") {
+        let base = PathBuf::from(profile);
+        dirs.push(base.join("Pictures").join("Screenshots"));
+        dirs.push(base.join("OneDrive").join("Pictures").join("Screenshots"));
+    }
+    dirs
+}
+
+fn ensure_screenshots_dir() -> Result<PathBuf, String> {
+    let dir = screenshot_dirs()
+        .into_iter()
+        .next()
+        .ok_or("USERPROFILE not set")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+fn capture_rect_png(x: i32, y: i32, w: i32, h: i32, out_path: &Path) -> Result<(), String> {
+    if w <= 0 || h <= 0 {
+        return Err("invalid capture bounds".into());
+    }
+    unsafe {
+        let screen_dc = GetDC(None);
+        let mem_dc = CreateCompatibleDC(Some(screen_dc));
+        let bmp = CreateCompatibleBitmap(screen_dc, w, h);
+        let old = SelectObject(mem_dc, bmp.into());
+        let ok = BitBlt(mem_dc, 0, 0, w, h, Some(screen_dc), x, y, SRCCOPY).is_ok();
+
+        let mut bi = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h, // top-down
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut pixels = vec![0u8; (w as usize) * (h as usize) * 4];
+        let lines = if ok {
+            GetDIBits(
+                mem_dc,
+                bmp,
+                0,
+                h as u32,
+                Some(pixels.as_mut_ptr() as *mut _),
+                &mut bi,
+                DIB_RGB_COLORS,
+            )
+        } else {
+            0
+        };
+
+        SelectObject(mem_dc, old);
+        let _ = DeleteObject(bmp.into());
+        let _ = DeleteDC(mem_dc);
+        ReleaseDC(None, screen_dc);
+
+        if lines == 0 {
+            return Err("BitBlt/GetDIBits failed".into());
+        }
+
+        bgra_to_rgba(&mut pixels);
+        let file = std::fs::File::create(out_path).map_err(|e| e.to_string())?;
+        let mut encoder = png::Encoder::new(file, w as u32, h as u32);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+        writer
+            .write_image_data(&pixels)
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub fn screenshot_capture(mode: String) -> Result<String, String> {
+    crate::preview::guard()?;
+    if mode == "region" {
+        unsafe {
+            ShellExecuteW(
+                None,
+                w!("open"),
+                w!("ms-screenclip:"),
+                PCWSTR::null(),
+                PCWSTR::null(),
+                SW_SHOWNORMAL,
+            );
+        }
+        return Ok(String::new());
+    }
+
+    let dir = ensure_screenshots_dir()?;
+    let st = unsafe { GetLocalTime() };
+    let fname = format!(
+        "Shelf-{:04}{:02}{:02}-{:02}{:02}{:02}.png",
+        st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond
+    );
+    let out = dir.join(fname);
+
+    if mode == "window" {
+        let hwnd = unsafe { GetForegroundWindow() };
+        let mut r = RECT::default();
+        if !hwnd.0.is_null() && unsafe { GetWindowRect(hwnd, &mut r) }.is_ok() {
+            let w = r.right - r.left;
+            let h = r.bottom - r.top;
+            if w > 10 && h > 10 {
+                capture_rect_png(r.left, r.top, w, h, &out)?;
+                return Ok(out.to_string_lossy().into_owned());
+            }
+        }
+    }
+
+    let x = unsafe { GetSystemMetrics(SM_XVIRTUALSCREEN) };
+    let y = unsafe { GetSystemMetrics(SM_YVIRTUALSCREEN) };
+    let w = unsafe { GetSystemMetrics(SM_CXVIRTUALSCREEN) };
+    let h = unsafe { GetSystemMetrics(SM_CYVIRTUALSCREEN) };
+    capture_rect_png(x, y, w, h, &out)?;
+    Ok(out.to_string_lossy().into_owned())
+}
+
+#[tauri::command(async)]
+pub fn screenshots_recent(limit: Option<usize>) -> Vec<ScreenshotEntry> {
+    let max = limit.unwrap_or(9).clamp(1, 20);
+    let mut found: Vec<(u64, PathBuf)> = Vec::new();
+    for dir in screenshot_dirs() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_file() || !is_image_file(&path) {
+                continue;
+            }
+            let modified_ms = entry
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                .map(|d| d.as_millis() as u64)
+                .unwrap_or(0);
+            found.push((modified_ms, path));
+        }
+    }
+    found.sort_by(|a, b| b.0.cmp(&a.0));
+    found.truncate(max);
+
+    found
+        .into_iter()
+        .filter_map(|(modified_ms, path)| {
+            let bytes = std::fs::read(&path).ok()?;
+            if bytes.len() > 6 * 1024 * 1024 {
+                return None;
+            }
+            let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
+            let mime = mime_for_ext(&path);
+            let name = path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("screenshot.png")
+                .to_string();
+            Some(ScreenshotEntry {
+                name,
+                path: path.to_string_lossy().into_owned(),
+                modified_ms,
+                data_url: format!("data:{mime};base64,{b64}"),
+            })
+        })
+        .collect()
+}
+
+#[tauri::command(async)]
+pub fn screenshot_ocr(path: String) -> Result<String, String> {
+    crate::preview::guard()?;
+    let p = PathBuf::from(path.trim());
+    if !p.is_file() {
+        return Err("Screenshot file not found".into());
+    }
+    let escaped = path.replace('\'', "''");
+    let script = format!(
+        "$ErrorActionPreference='Stop'; \
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime; \
+        $null=[Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime]; \
+        $null=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics,ContentType=WindowsRuntime]; \
+        $null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]; \
+        $asTask=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'}})[0]; \
+        function Await($op,$t){{$asTask.MakeGenericMethod($t).Invoke($null,@($op)).GetAwaiter().GetResult()}}; \
+        $file=Await([Windows.Storage.StorageFile]::GetFileFromPathAsync('{escaped}')) ([Windows.Storage.StorageFile]); \
+        $stream=Await($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream]); \
+        $decoder=Await([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder]); \
+        $bmp=Await($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap]); \
+        $engine=[Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages(); \
+        if(-not $engine){{ throw 'Windows OCR language pack unavailable' }}; \
+        $res=Await($engine.RecognizeAsync($bmp)) ([Windows.Media.Ocr.OcrResult]); \
+        $res.Text"
+    );
+
+    #[cfg(target_os = "windows")]
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let output = Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map_err(|e| e.to_string())?;
+
+    if !output.status.success() {
+        let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        return Err(if err.is_empty() {
+            "OCR failed".into()
+        } else {
+            err
+        });
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn converts_bgra_to_rgba_and_checks_extensions() {
+        let mut px = [10u8, 20, 30, 0];
+        bgra_to_rgba(&mut px);
+        assert_eq!(px, [30, 20, 10, 255]);
+        assert!(is_image_file(Path::new("shot.PNG")));
+        assert!(!is_image_file(Path::new("notes.txt")));
+        assert_eq!(mime_for_ext(Path::new("a.jpg")), "image/jpeg");
+    }
+}

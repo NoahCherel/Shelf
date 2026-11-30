@@ -183,6 +183,17 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "screenshot-capture" || id === "recent-screenshots") {
+    return (
+      <span className="wglyph" style={{ background: "#bf5af2" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="6" width="16" height="12" rx="2.5" />
+          <circle cx="12" cy="12" r="2.8" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "recycle-bin" || id === "trash") {
     return (
       <span className="wglyph" style={{ background: "#ff453a" }} aria-hidden="true">

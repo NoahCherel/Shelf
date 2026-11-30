@@ -11,6 +11,7 @@ pub mod notifications;
 pub mod radios;
 pub mod recycle;
 pub mod screentime;
+pub mod screenshots;
 pub mod settings_link;
 pub mod status;
 pub mod theme;

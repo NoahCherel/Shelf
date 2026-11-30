@@ -1,0 +1,42 @@
+.sc-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0 calc(var(--t) * 0.14);
+  gap: calc(var(--t) * 0.1);
+}
+
+.sc-tile__btn {
+  width: calc(var(--t) * 0.56);
+  height: calc(var(--t) * 0.56);
+  border-radius: 50%;
+  border: 0;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+  padding: 0;
+}
+
+.sc-tile__btn:hover {
+  transform: scale(1.07);
+}
+
+.sc-tile__btn svg {
+  width: calc(var(--t) * 0.28);
+  height: calc(var(--t) * 0.28);
+}
+
+.sc-tile__btn--window {
+  background: #0a84ff;
+}
+
+.sc-tile__btn--region {
+  background: #30d158;
+}
+
+.sc-tile__btn--screen {
+  background: #bf5af2;
+}

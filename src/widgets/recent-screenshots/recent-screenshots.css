@@ -1,0 +1,99 @@
+.rs-tile {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--t) * 0.08);
+  padding: calc(var(--t) * 0.12);
+  align-items: center;
+}
+
+.rs-tile__thumb {
+  width: 100%;
+  height: calc(var(--t) * 0.72);
+  border-radius: calc(var(--t) * 0.14);
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  background: var(--hover);
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-tile__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rs-tile__placeholder {
+  font-size: calc(var(--t) * 0.16);
+  color: var(--ink-mute);
+}
+
+.rs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.rs-card__strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.rs-card__pick {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 54px;
+  padding: 0;
+  background: var(--hover);
+  cursor: pointer;
+}
+
+.rs-card__pick--on {
+  border-color: #0a84ff;
+}
+
+.rs-card__pick img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rs-card__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.rs-card__btn {
+  border: 0;
+  background: var(--hover);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rs-card__btn--primary {
+  background: #0a84ff;
+  color: #fff;
+}
+
+.rs-card__ocr {
+  background: var(--hover);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow-y: auto;
+  user-select: text;
+}
