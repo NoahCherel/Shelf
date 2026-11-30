@@ -35,6 +35,17 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "stock" || id === "stock-chart" || id === "stock-watchlist") {
+    return (
+      <span className="wglyph" style={{ background: "#30d158" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 16l5-5 4 4 7-7" />
+          <path d="M15 8h5v5" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "x-profile") {
     return (
       <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">

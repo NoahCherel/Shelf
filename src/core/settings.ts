@@ -80,6 +80,8 @@ export interface SettingsData {
   wallpaper: { schedule: "manual" | "daily" | "weekly" };
   /** Social widgets handles. */
   social: { xHandle: string; tiktokHandle: string; youtubeHandle: string; instagramHandle: string };
+  /** Stocks widgets preferences. */
+  stocks: { symbol: string; watchlist: string[] };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -138,6 +140,7 @@ export function defaults(): SettingsData {
     leetcode: { username: "" },
     wallpaper: { schedule: "manual" },
     social: { xHandle: "", tiktokHandle: "", youtubeHandle: "", instagramHandle: "" },
+    stocks: { symbol: "AAPL", watchlist: ["AAPL", "NVDA", "MSFT"] },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -192,6 +195,7 @@ export function sanitize(raw: unknown): SettingsData {
   const leetcode = isObject(raw.leetcode) ? raw.leetcode : {};
   const wallpaper = isObject(raw.wallpaper) ? raw.wallpaper : {};
   const social = isObject(raw.social) ? raw.social : {};
+  const stocks = isObject(raw.stocks) ? raw.stocks : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -265,6 +269,15 @@ export function sanitize(raw: unknown): SettingsData {
       tiktokHandle: text(social.tiktokHandle, d.social.tiktokHandle).replace(/^@/, "").trim(),
       youtubeHandle: text(social.youtubeHandle, d.social.youtubeHandle).replace(/^@/, "").trim(),
       instagramHandle: text(social.instagramHandle, d.social.instagramHandle).replace(/^@/, "").trim(),
+    },
+    stocks: {
+      symbol: text(stocks.symbol, d.stocks.symbol).trim().toUpperCase() || "AAPL",
+      watchlist: Array.isArray(stocks.watchlist)
+        ? stocks.watchlist
+            .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+            .map((s) => s.trim().toUpperCase())
+            .slice(0, 5)
+        : d.stocks.watchlist,
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)

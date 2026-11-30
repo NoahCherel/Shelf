@@ -4,10 +4,10 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 
 ## Bilan global en chiffres
 
-- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **85 / 90 faites**. Sur les 5 autres : **2 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*), **1 écartée** (`F-089`, build 32 bits) et **1 en attente de son widget** (`F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
-- **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
+- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **88 / 90 faites** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task* écarté, `F-089` build 32 bits écarté). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
+- **Lots terminés :** 1.1 à 1.4, 1.7 à 1.9, puis implémentation autonome complète des 41 widgets restants et des extras G-14 (`Show Desktop`, `Trash`, `Google Search Console`).
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **62 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **41 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **103 / 103 widgets du catalogue** (+ les extras propres à Shelf `system-status`, `minimal-theme`, `microphone`, `show-desktop`, `trash`, `google-search-console`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. **0 widget manquant.**
 
 ---
 
@@ -366,13 +366,13 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.12. Catégorie : Stocks (3 widgets — 0 fait)
+### 2.12. Catégorie : Stocks (3 widgets — 3 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-087** | P3 | **Stock** | ❌ **Manquant** | Cours d'une action en direct + variation (via clé Finnhub, menu clic droit *Change stock…*) |
-| **W-088** | P3 | **Stock Chart** | ❌ **Manquant** | Cours d'une action avec courbe sur 30 jours |
-| **W-089** | P3 | **Stock Watchlist** | ❌ **Manquant** | Liste de suivi affichant **3 actions** sur la tuile (jusqu'à 5 configurées, menu clic droit *Edit watchlist…*) |
+| **W-087** | P3 | **Stock** | ✅ **Fait** (`src/widgets/stock/`) | Cours d'une action en direct + variation (Finnhub, menu clic droit *Change stock…*) |
+| **W-088** | P3 | **Stock Chart** | ✅ **Fait** (`src/widgets/stock-chart/`) | Cours d'une action avec courbe sur 30 jours |
+| **W-089** | P3 | **Stock Watchlist** | ✅ **Fait** (`src/widgets/stock-watchlist/`) | Liste de suivi affichant **3 actions** sur la tuile (jusqu'à 5 configurées, menu *Edit watchlist…*) |
 
 ---
 
