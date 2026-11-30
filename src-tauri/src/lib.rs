@@ -154,6 +154,7 @@ pub fn run() {
 
     let app = tauri::Builder::default()
         .manage(system::SysMonitor::new())
+        .manage(system::hardware::HwMonitor::new())
         .manage(net::client())
         .invoke_handler(tauri::generate_handler![
             store::store_load,
@@ -232,6 +233,12 @@ pub fn run() {
             system::audio::audio_set_app_volume,
             system::audio::audio_set_output,
             system::audio::audio_app_icon,
+            system::audio::mic_state,
+            system::audio::mic_set_mute,
+            system::language::language_state,
+            system::language::language_switch,
+            system::hardware::network_stats,
+            system::hardware::temperature_stats,
             system::autostart_get,
             system::autostart_set,
             apps::apps_list,

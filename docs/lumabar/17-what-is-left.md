@@ -7,7 +7,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 - **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **47 / 103 widgets du catalogue** (+ 2 propres à Shelf `system-status` et `minimal-theme`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **56 widgets du catalogue** (+ **4 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **52 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **51 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -264,13 +264,13 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-035** | P1 | **System Stats** | ✅ **Fait** (`src/widgets/system-stats/`) | *(Optionnel : lui ajouter une `Card` détaillée au clic)* |
+| **W-035** | P1 | **System Stats** | ✅ **Fait** (`src/widgets/system-stats/`) | Avec `SystemCard` détaillée au clic |
 | **W-036** | P1 | **Tray** | ✅ **Fait** (`src/widgets/tray/`) | Tuile carrée `Tray` autonome ouvrant la grille Windows (`tray_toggle`) |
-| **W-037** | P2 | **Language** | ❌ **Manquant** | Tuile carrée affichant la disposition clavier active (ex. `FRA` / `ENG`), clic pour basculer, carte listant les claviers |
-| **W-038** | P2 | **Temperature** | ❌ **Manquant** | Jauge d'arc de température CPU + barres CPU/RAM, et carte listant les capteurs sur 10 min (°C/°F) |
-| **W-039** | P2 | **CPU** | ❌ **Manquant** | Tuile carrée (1:1) dédiée à la charge CPU seule (anneau cyan + icône puce) |
-| **W-040** | P2 | **RAM** | ❌ **Manquant** | Tuile carrée (1:1) dédiée à la RAM seule (anneau bleu + icône mémoire) |
-| **W-041** | P2 | **Network** | ❌ **Manquant** | Tuile large affichant les débits descendant/montant en direct avec double courbe |
+| **W-037** | P2 | **Language** | ✅ **Fait** (`src/widgets/language/`) | Disposition clavier active (`ENG` / `FRA`), clic pour basculer + carte listant les claviers |
+| **W-038** | P2 | **Temperature** | ✅ **Fait** (`src/widgets/temperature/`) | Jauge d'arc de température + barres CPU/RAM et carte capteurs sur 10 min (°C/°F) |
+| **W-039** | P2 | **CPU** | ✅ **Fait** (`src/widgets/cpu/`) | Tuile carrée (1:1) dédiée à la charge CPU seule (anneau cyan + icône puce) |
+| **W-040** | P2 | **RAM** | ✅ **Fait** (`src/widgets/ram/`) | Tuile carrée (1:1) dédiée à la RAM seule (anneau bleu + icône mémoire) |
+| **W-041** | P2 | **Network** | ✅ **Fait** (`src/widgets/network/`) | Tuile large affichant les débits descendant/montant en direct avec double courbe |
 | **W-042** | P1 | **Battery** | ✅ **Fait** (`src/widgets/battery/`) | — |
 | **W-043** | P1 | **Quick Toggles** | ⚠️ **Carte faite (`QuickCard`), tuile absente** | Créer la tuile large `Quick Toggles` (pilules Wi-Fi/BT + boutons ronds Hotspot/Avion sur le dock), compléter les toggles (*Ethernet*, *Microphone*, *Camera*, *Keep Awake*, *Desktop Icons*, *Display Mode*) et ajouter le % de batterie des appareils dans `BluetoothCard` |
 | **W-044** | P2 | **Brightness** | ⚠️ **Dans `QuickCard`, tuile absente** | Créer la tuile large curseur de luminosité sur le dock + contrôles du mode d'affichage |
@@ -406,7 +406,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 Ces tuiles sont mentionnées dans les notes de version ou la documentation de Lumabar sans figurer dans les 103 du catalogue web (`docs/lumabar/12-gaps.md`) :
 
 1. **Google Search Console** (*Analytics*) : clics et impressions sur 28 jours, CTR, position, requêtes, pages, pays, appareils et inspection d'URL.
-2. **Microphone** (*System*) : tuile bouton muet/actif pour le microphone avec indicateur.
+2. **Microphone** (*System*) : ✅ **Fait** (`src/widgets/microphone/`).
 3. **Show Desktop** (*Apps & Files* / *System*) : tuile bouton pour afficher le bureau (`Win+D`).
 4. **Trash (distinct)** : variante de la corbeille.
 5. **Minimal Theme** (*System*) : ✅ **Fait** (`src/widgets/minimal-theme/`).

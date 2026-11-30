@@ -67,6 +67,8 @@ export interface SettingsData {
   automations: { aiLimits: boolean };
   /** Tag name of an update notice the user dismissed from About. */
   dismissedUpdate: string | null;
+  /** Temperature unit for Temperature widget and card. */
+  tempUnit: "C" | "F";
 }
 
 export const ALERT_TONES = ["none", "notify", "calendar", "chimes", "ding", "tada", "alarm"] as const;
@@ -109,6 +111,7 @@ export function defaults(): SettingsData {
     alertTone: "notify",
     automations: { aiLimits: true },
     dismissedUpdate: null,
+    tempUnit: "C",
   };
 }
 
@@ -179,6 +182,7 @@ export function sanitize(raw: unknown): SettingsData {
     alertTone: oneOf(raw.alertTone, ALERT_TONES, d.alertTone),
     automations: { aiLimits: bool(automations.aiLimits, d.automations.aiLimits) },
     dismissedUpdate: typeof raw.dismissedUpdate === "string" && raw.dismissedUpdate.trim() ? raw.dismissedUpdate.trim() : null,
+    tempUnit: oneOf(raw.tempUnit, ["C", "F"] as const, d.tempUnit),
   };
 }
 

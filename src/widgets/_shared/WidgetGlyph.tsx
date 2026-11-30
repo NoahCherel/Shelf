@@ -252,6 +252,48 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "language") {
+    return (
+      <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 8h10M10 5v3c0 4.5-2.5 8-5 9.5M7.5 11.5c1.5 2 3.5 3.5 5.5 4.5M14 19l3.5-8 3.5 8M15 16.5h5" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "temperature" || id === "cpu" || id === "ram") {
+    return (
+      <span className="wglyph" style={{ background: id === "ram" ? "#0a84ff" : id === "temperature" ? "#30d158" : "#32ade6" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2">
+          <rect x="6" y="6" width="12" height="12" rx="2" />
+          <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "network") {
+    return (
+      <span className="wglyph" style={{ background: "#bf5af2" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 5v14M8 19l-3-3M8 19l3-3M16 19V5M16 5l-3 3M16 5l3 3" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "microphone") {
+    return (
+      <span className="wglyph" style={{ background: "#ff375f" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">

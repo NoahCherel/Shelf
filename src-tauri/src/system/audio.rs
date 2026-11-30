@@ -7,7 +7,7 @@ use windows::core::{interface, Interface, GUID, HRESULT, HSTRING, IUnknown, IUnk
 use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{
-    eCommunications, eConsole, eMultimedia, eRender, AudioSessionStateExpired, IAudioSessionControl2,
+    eCapture, eCommunications, eConsole, eMultimedia, eRender, AudioSessionStateExpired, IAudioSessionControl2,
     IAudioSessionManager2, IMMDevice, IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator,
     DEVICE_STATE_ACTIVE,
 };
@@ -251,6 +251,46 @@ pub fn audio_app_icon(exe: String) -> Result<Option<String>, String> {
         return Ok(None);
     }
     icon_of_exe(exe)
+}
+
+#[derive(Serialize)]
+pub struct MicState {
+    available: bool,
+    muted: bool,
+    device: Option<String>,
+}
+
+unsafe fn default_mic() -> Option<IMMDevice> {
+    let enumerator = devices().ok()?;
+    enumerator
+        .GetDefaultAudioEndpoint(eCapture, eCommunications)
+        .or_else(|_| enumerator.GetDefaultAudioEndpoint(eCapture, eConsole))
+        .ok()
+}
+
+#[tauri::command(async)]
+pub fn mic_state() -> MicState {
+    unsafe {
+        let Some(mic) = default_mic() else {
+            return MicState { available: false, muted: false, device: None };
+        };
+        let muted = mic
+            .Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None)
+            .ok()
+            .and_then(|v| v.GetMute().ok())
+            .is_some_and(|m| m.as_bool());
+        MicState { available: true, muted, device: device_name(&mic) }
+    }
+}
+
+#[tauri::command(async)]
+pub fn mic_set_mute(muted: bool) -> Result<(), String> {
+    crate::preview::guard()?;
+    unsafe {
+        let mic = default_mic().ok_or_else(|| "No microphone found.".to_string())?;
+        let volume: IAudioEndpointVolume = mic.Activate(CLSCTX_ALL, None).map_err(|e| e.to_string())?;
+        volume.SetMute(muted, std::ptr::null()).map_err(|e| e.to_string())
+    }
 }
 
 #[cfg(test)]

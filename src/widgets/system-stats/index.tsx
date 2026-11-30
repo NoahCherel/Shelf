@@ -2,6 +2,7 @@ import { defineWidget, type TileProps } from "../../core/widget";
 import { Ring } from "../../design/parts/Ring";
 import { Tile } from "../../design/parts/Tile";
 import { systemProvider, type SystemData } from "../../providers/system";
+import { SystemCard } from "../_shared/SystemCard";
 import "./system-stats.css";
 
 function Gauge({ value, label }: { value: number | undefined; label: string }) {
@@ -32,5 +33,6 @@ export default defineWidget<SystemData>({
   width: 2.14,
   sample: { cpu: 9, memory: 69, battery: null },
   Tile: SystemStatsTile,
+  Card: SystemCard,
   provider: systemProvider,
 });
