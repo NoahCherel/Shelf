@@ -2,12 +2,12 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
 use base64::Engine;
 use serde::Serialize;
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
     BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
     ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, SRCCOPY,
@@ -15,7 +15,8 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetSystemMetrics, GetWindowRect, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN,
+    GetClassNameW, GetForegroundWindow, GetSystemMetrics, GetWindow, GetWindowRect,
+    GetWindowThreadProcessId, IsWindowVisible, GW_HWNDNEXT, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN,
     SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, SW_SHOWNORMAL,
 };
 
@@ -137,6 +138,35 @@ fn capture_rect_png(x: i32, y: i32, w: i32, h: i32, out_path: &Path) -> Result<(
     Ok(())
 }
 
+fn find_target_window() -> Option<(HWND, RECT)> {
+    let self_pid = std::process::id();
+    let mut hwnd = unsafe { GetForegroundWindow() };
+    for _ in 0..64 {
+        if hwnd.0.is_null() {
+            break;
+        }
+        let mut pid: u32 = 0;
+        unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
+        let visible = unsafe { IsWindowVisible(hwnd).as_bool() };
+        if visible && pid != 0 && pid != self_pid {
+            let mut cls_buf = [0u16; 64];
+            let cls_len = unsafe { GetClassNameW(hwnd, &mut cls_buf) };
+            let cls = String::from_utf16_lossy(&cls_buf[..cls_len.max(0) as usize]);
+            if !matches!(cls.as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd") {
+                let mut r = RECT::default();
+                if unsafe { GetWindowRect(hwnd, &mut r) }.is_ok()
+                    && (r.right - r.left) > 10
+                    && (r.bottom - r.top) > 10
+                {
+                    return Some((hwnd, r));
+                }
+            }
+        }
+        hwnd = unsafe { GetWindow(hwnd, GW_HWNDNEXT).unwrap_or_default() };
+    }
+    None
+}
+
 #[tauri::command(async)]
 pub fn screenshot_capture(mode: String) -> Result<String, String> {
     crate::preview::guard()?;
@@ -163,15 +193,13 @@ pub fn screenshot_capture(mode: String) -> Result<String, String> {
     let out = dir.join(fname);
 
     if mode == "window" {
-        let hwnd = unsafe { GetForegroundWindow() };
-        let mut r = RECT::default();
-        if !hwnd.0.is_null() && unsafe { GetWindowRect(hwnd, &mut r) }.is_ok() {
+        if let Some((_hwnd, r)) = find_target_window() {
             let w = r.right - r.left;
             let h = r.bottom - r.top;
-            if w > 10 && h > 10 {
-                capture_rect_png(r.left, r.top, w, h, &out)?;
-                return Ok(out.to_string_lossy().into_owned());
-            }
+            capture_rect_png(r.left, r.top, w, h, &out)?;
+            let out_str = out.to_string_lossy().into_owned();
+            crate::system::files::remember_path(&out_str);
+            return Ok(out_str);
         }
     }
 
@@ -180,7 +208,9 @@ pub fn screenshot_capture(mode: String) -> Result<String, String> {
     let w = unsafe { GetSystemMetrics(SM_CXVIRTUALSCREEN) };
     let h = unsafe { GetSystemMetrics(SM_CYVIRTUALSCREEN) };
     capture_rect_png(x, y, w, h, &out)?;
-    Ok(out.to_string_lossy().into_owned())
+    let out_str = out.to_string_lossy().into_owned();
+    crate::system::files::remember_path(&out_str);
+    Ok(out_str)
 }
 
 #[tauri::command(async)]
@@ -223,9 +253,11 @@ pub fn screenshots_recent(limit: Option<usize>) -> Vec<ScreenshotEntry> {
                 .and_then(|s| s.to_str())
                 .unwrap_or("screenshot.png")
                 .to_string();
+            let path_str = path.to_string_lossy().into_owned();
+            crate::system::files::remember_path(&path_str);
             Some(ScreenshotEntry {
                 name,
-                path: path.to_string_lossy().into_owned(),
+                path: path_str,
                 modified_ms,
                 data_url: format!("data:{mime};base64,{b64}"),
             })
@@ -237,34 +269,35 @@ pub fn screenshots_recent(limit: Option<usize>) -> Vec<ScreenshotEntry> {
 pub fn screenshot_ocr(path: String) -> Result<String, String> {
     crate::preview::guard()?;
     let p = PathBuf::from(path.trim());
-    if !p.is_file() {
-        return Err("Screenshot file not found".into());
+    if !p.is_file() || !is_image_file(&p) {
+        return Err("Screenshot image file not found".into());
     }
-    let escaped = path.replace('\'', "''");
-    let script = format!(
-        "$ErrorActionPreference='Stop'; \
+    let canon = std::fs::canonicalize(&p).map_err(|e| e.to_string())?;
+    let canon_str = canon.to_string_lossy().trim_start_matches(r"\\?\").to_string();
+    let script = "\
+        $ErrorActionPreference='Stop'; \
         Add-Type -AssemblyName System.Runtime.WindowsRuntime; \
         $null=[Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime]; \
         $null=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics,ContentType=WindowsRuntime]; \
         $null=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]; \
-        $asTask=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'}})[0]; \
-        function Await($op,$t){{$asTask.MakeGenericMethod($t).Invoke($null,@($op)).GetAwaiter().GetResult()}}; \
-        $file=Await([Windows.Storage.StorageFile]::GetFileFromPathAsync('{escaped}')) ([Windows.Storage.StorageFile]); \
+        $asTask=([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'})[0]; \
+        function Await($op,$t){$asTask.MakeGenericMethod($t).Invoke($null,@($op)).GetAwaiter().GetResult()}; \
+        $file=Await([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:SHELF_OCR_PATH)) ([Windows.Storage.StorageFile]); \
         $stream=Await($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream]); \
         $decoder=Await([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder]); \
         $bmp=Await($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap]); \
         $engine=[Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages(); \
-        if(-not $engine){{ throw 'Windows OCR language pack unavailable' }}; \
+        if(-not $engine){ throw 'Windows OCR language pack unavailable' }; \
         $res=Await($engine.RecognizeAsync($bmp)) ([Windows.Media.Ocr.OcrResult]); \
-        $res.Text"
-    );
+        $res.Text";
 
     #[cfg(target_os = "windows")]
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     let output = Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .env("SHELF_OCR_PATH", &canon_str)
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| e.to_string())?;

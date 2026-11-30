@@ -1,7 +1,8 @@
 //! Local files, Downloads, Storage volumes, and Show Desktop helpers.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -65,6 +66,35 @@ fn to_ms(t: SystemTime) -> u64 {
         .unwrap_or(0)
 }
 
+static KNOWN_PATHS: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+
+fn known_paths() -> &'static Mutex<HashSet<String>> {
+    KNOWN_PATHS.get_or_init(Default::default)
+}
+
+pub fn remember_path(path: &str) {
+    let mut set = crate::util::lock(known_paths());
+    if set.len() > 2000 {
+        set.clear();
+    }
+    set.insert(path.to_string());
+}
+
+pub fn is_safe_https_url(url: &str) -> bool {
+    let t = url.trim();
+    t.starts_with("https://") && !t.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
+pub fn is_allowed_local_path(trimmed: &str) -> bool {
+    if trimmed.is_empty() || trimmed.starts_with(r"\\") {
+        return false;
+    }
+    if crate::util::lock(known_paths()).contains(trimmed) {
+        return true;
+    }
+    Path::new(trimmed).is_dir()
+}
+
 #[tauri::command(async)]
 pub fn downloads_list(limit: Option<usize>) -> Vec<DownloadEntry> {
     let max = limit.unwrap_or(20).clamp(1, 50);
@@ -94,6 +124,9 @@ pub fn downloads_list(limit: Option<usize>) -> Vec<DownloadEntry> {
         .collect();
     items.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
     items.truncate(max);
+    for item in &items {
+        remember_path(&item.path);
+    }
     items
 }
 
@@ -101,8 +134,28 @@ pub fn downloads_list(limit: Option<usize>) -> Vec<DownloadEntry> {
 pub fn open_local_path(path: String) -> Result<(), String> {
     crate::preview::guard()?;
     let trimmed = path.trim();
-    if trimmed.is_empty() {
-        return Err("empty path".into());
+    if !is_allowed_local_path(trimmed) {
+        return Err("path not allowed".into());
+    }
+    unsafe {
+        ShellExecuteW(
+            None,
+            w!("open"),
+            &HSTRING::from(trimmed),
+            PCWSTR::null(),
+            PCWSTR::null(),
+            SW_SHOWNORMAL,
+        );
+    }
+    Ok(())
+}
+
+#[tauri::command(async)]
+pub fn open_https_url(url: String) -> Result<(), String> {
+    crate::preview::guard()?;
+    let trimmed = url.trim();
+    if !is_safe_https_url(trimmed) {
+        return Err("invalid https url".into());
     }
     unsafe {
         ShellExecuteW(
@@ -251,6 +304,9 @@ pub fn storage_top_folders(mount: String) -> Vec<FolderSize> {
     }
     folders.sort_by(|a, b| b.size_bytes.cmp(&a.size_bytes));
     folders.truncate(8);
+    for f in &folders {
+        remember_path(&f.path);
+    }
     folders
 }
 
@@ -300,6 +356,18 @@ mod tests {
         samples.insert(10, 100_000_000_000);
         samples.insert(12, 80_000_000_000); // -10 GB / day
         assert_eq!(estimate_full_in_days(&samples, 80_000_000_000), Some(8));
+    }
+
+    #[test]
+    fn validates_https_urls_and_local_paths() {
+        assert!(is_safe_https_url("https://mail.google.com/mail/u/0/#inbox/1"));
+        assert!(!is_safe_https_url("http://example.com"));
+        assert!(!is_safe_https_url("https://example.com/a b"));
+        assert!(!is_allowed_local_path(""));
+        assert!(!is_allowed_local_path(r"\\server\share\evil.exe"));
+        assert!(!is_allowed_local_path(r"C:\Windows\System32\cmd.exe"));
+        remember_path(r"C:\Users\demo\Downloads\report.pdf");
+        assert!(is_allowed_local_path(r"C:\Users\demo\Downloads\report.pdf"));
     }
 
     #[test]

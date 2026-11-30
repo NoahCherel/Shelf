@@ -80,7 +80,7 @@ export function GmailCard({ data, status, error }: TileProps<GmailData>) {
     <Card
       logo={<GmailLogo />}
       title="Gmail"
-      action={{ label: "Compose", onClick: () => void invoke("open_local_path", { path: "https://mail.google.com/mail/?view=cm" }).catch(() => {}) }}
+      action={{ label: "Compose", onClick: () => void invoke("open_https_url", { url: "https://mail.google.com/mail/?view=cm" }).catch(() => {}) }}
       footer={`${data.unread} unread`}
     >
       <div className="gm-card__tabs">
@@ -108,7 +108,7 @@ export function GmailCard({ data, status, error }: TileProps<GmailData>) {
             key={m.id}
             type="button"
             className="gm-card__msg"
-            onClick={() => void invoke("open_local_path", { path: `https://mail.google.com/mail/u/0/#inbox/${m.id}` }).catch(() => {})}
+            onClick={() => void invoke("open_https_url", { url: `https://mail.google.com/mail/u/0/#inbox/${m.id}` }).catch(() => {})}
           >
             <span className="gm-card__from">{m.from}</span>
             <span className="gm-card__subj">{m.subject}</span>

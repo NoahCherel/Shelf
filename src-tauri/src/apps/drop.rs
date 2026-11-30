@@ -42,6 +42,11 @@ pub fn drag_is_pinnable() -> bool {
     DRAG_PINNABLE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+pub fn drag_cancel() {
+    lock(&DRAG_PATHS).clear();
+    lock(&DRAG_AIM).take();
+}
+
 /// The picture of what's being dragged, for the place the dock opens for it.
 #[tauri::command(async)]
 pub fn apps_drag_icon() -> Result<Option<String>, String> {

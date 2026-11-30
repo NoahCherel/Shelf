@@ -1,8 +1,10 @@
 //! Windows Recycle Bin status, listing, empty, open, and send-to-bin.
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Serialize;
+use sysinfo::Disks;
 use windows::core::{w, PCWSTR};
 use windows::Win32::UI::Shell::{
     SHEmptyRecycleBinW, SHFileOperationW, SHQueryRecycleBinW, ShellExecuteW, FOF_ALLOWUNDO,
@@ -75,24 +77,38 @@ pub fn parse_recycle_metadata(bytes: &[u8]) -> Option<RecycleItem> {
     })
 }
 
+static RECYCLE_HOVER: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+pub fn recycle_drag_hover(over: bool) {
+    RECYCLE_HOVER.store(over, Ordering::SeqCst);
+}
+
+pub fn take_recycle_hover() -> bool {
+    RECYCLE_HOVER.swap(false, Ordering::SeqCst)
+}
+
 fn read_recycle_items(limit: usize) -> Vec<RecycleItem> {
     let mut items = Vec::new();
-    let root = PathBuf::from(r"C:\$Recycle.Bin");
-    let Ok(sids) = std::fs::read_dir(&root) else {
-        return items;
-    };
-    for sid in sids.flatten() {
-        let Ok(entries) = std::fs::read_dir(sid.path()) else {
+    let disks = Disks::new_with_refreshed_list();
+    for disk in disks.list() {
+        let root = disk.mount_point().join("$Recycle.Bin");
+        let Ok(sids) = std::fs::read_dir(&root) else {
             continue;
         };
-        for entry in entries.flatten() {
-            let fname = entry.file_name().to_string_lossy().into_owned();
-            if !fname.starts_with("$I") {
+        for sid in sids.flatten() {
+            let Ok(entries) = std::fs::read_dir(sid.path()) else {
                 continue;
-            }
-            if let Ok(bytes) = std::fs::read(entry.path()) {
-                if let Some(item) = parse_recycle_metadata(&bytes) {
-                    items.push(item);
+            };
+            for entry in entries.flatten() {
+                let fname = entry.file_name().to_string_lossy().into_owned();
+                if !fname.starts_with("$I") {
+                    continue;
+                }
+                if let Ok(bytes) = std::fs::read(entry.path()) {
+                    if let Some(item) = parse_recycle_metadata(&bytes) {
+                        items.push(item);
+                    }
                 }
             }
         }

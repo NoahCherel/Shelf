@@ -39,8 +39,12 @@ export function useRecycleDrop(ref: React.RefObject<HTMLDivElement | null>, prev
   useEffect(() => {
     if (preview) return;
     let alive = true;
-    const unlisten = listen<{ x: number; y: number; paths: string[] }>("os-drop-files", (payload) => {
-      if (!alive || !ref.current || !payload?.paths?.length) return;
+    const unlistenDrag = listen<{ x: number; y: number } | null>("os-drag", (payload) => {
+      if (!alive || !ref.current) return;
+      if (!payload) {
+        void invoke("recycle_drag_hover", { over: false }).catch(() => {});
+        return;
+      }
       const rect = ref.current.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       const lx = payload.x / dpr;
@@ -48,13 +52,15 @@ export function useRecycleDrop(ref: React.RefObject<HTMLDivElement | null>, prev
       const hit =
         (lx >= rect.left && lx <= rect.right && ly >= rect.top && ly <= rect.bottom) ||
         (payload.x >= rect.left && payload.x <= rect.right && payload.y >= rect.top && payload.y <= rect.bottom);
-      if (hit) {
-        void invoke("recycle_delete_paths", { paths: payload.paths }).then(() => refresh?.()).catch(() => {});
-      }
+      void invoke("recycle_drag_hover", { over: hit }).catch(() => {});
+    });
+    const unlistenChanged = listen("recycle-changed", () => {
+      if (alive) refresh?.();
     });
     return () => {
       alive = false;
-      void unlisten.then((fn) => fn());
+      void unlistenDrag.then((fn) => fn());
+      void unlistenChanged.then((fn) => fn());
     };
   }, [ref, preview, refresh]);
 }

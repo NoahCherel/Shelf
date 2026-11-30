@@ -90,6 +90,16 @@ fn save_store(_app: &AppHandle, store: &ScreenTimeStore) {
     }
 }
 
+pub fn flush() {
+    let mut guard = crate::util::lock(state());
+    if guard.dirty_ticks > 0 {
+        guard.dirty_ticks = 0;
+        if let Ok(val) = serde_json::to_value(&guard.store) {
+            let _ = crate::store::save(STORE_NAME, &val);
+        }
+    }
+}
+
 pub fn prune_days(days: &mut BTreeMap<String, DayRecord>, max_days: usize) {
     while days.len() > max_days {
         if let Some(first) = days.keys().next().cloned() {

@@ -226,6 +226,7 @@ pub fn run() {
             system::recycle::recycle_empty,
             system::recycle::recycle_open,
             system::recycle::recycle_delete_paths,
+            system::recycle::recycle_drag_hover,
             system::screenshots::screenshot_capture,
             system::screenshots::screenshots_recent,
             system::screenshots::screenshot_ocr,
@@ -237,6 +238,7 @@ pub fn run() {
             system::wallpaper::wallpaper_set_url,
             system::files::downloads_list,
             system::files::open_local_path,
+            system::files::open_https_url,
             system::files::storage_volumes,
             system::files::storage_top_folders,
             system::files::show_desktop,
@@ -319,19 +321,24 @@ pub fn run() {
             }
             (WindowEvent::DragDrop(DragDropEvent::Leave), label) if shell::dock::many::is_dock(label) => {
                 diag::note("drag from Windows left the dock");
+                system::recycle::recycle_drag_hover(false);
                 shell::dock::os_drag(false);
                 let _ = tauri::Emitter::emit(window, "os-drag", serde_json::Value::Null);
             }
-            (WindowEvent::DragDrop(DragDropEvent::Drop { paths, position }), label) if shell::dock::many::is_dock(label) => {
+            (WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }), label) if shell::dock::many::is_dock(label) => {
                 diag::note(&format!("{} dropped on the dock", paths.len()));
                 shell::dock::os_drag(false);
-                apps::pin_dropped(window.app_handle().clone(), paths.clone());
-                let drop_payload = serde_json::json!({
-                    "x": position.x,
-                    "y": position.y,
-                    "paths": paths.iter().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>(),
-                });
-                let _ = tauri::Emitter::emit(window, "os-drop-files", drop_payload);
+                if system::recycle::take_recycle_hover() {
+                    apps::drag_cancel();
+                    let list: Vec<String> = paths.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+                    let win = window.clone();
+                    std::thread::spawn(move || {
+                        let _ = system::recycle::recycle_delete_paths(list);
+                        let _ = tauri::Emitter::emit(&win, "recycle-changed", ());
+                    });
+                } else {
+                    apps::pin_dropped(window.app_handle().clone(), paths.clone());
+                }
                 let _ = tauri::Emitter::emit(window, "os-drag", serde_json::Value::Null);
             }
             (WindowEvent::Destroyed, _) => shell::windows::on_destroyed(window),
@@ -357,6 +364,7 @@ pub fn run() {
 
     app.run(|_, event| {
         if let RunEvent::Exit = event {
+            system::screentime::flush();
             system::tray::close_grid();
             shell::dock::stop();
         }
