@@ -78,6 +78,8 @@ export interface SettingsData {
   metric: { symbol: string; customUrl: string };
   leetcode: { username: string };
   wallpaper: { schedule: "manual" | "daily" | "weekly" };
+  /** Social widgets handles. */
+  social: { xHandle: string; tiktokHandle: string; youtubeHandle: string; instagramHandle: string };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -135,6 +137,7 @@ export function defaults(): SettingsData {
     metric: { symbol: "BTC", customUrl: "" },
     leetcode: { username: "" },
     wallpaper: { schedule: "manual" },
+    social: { xHandle: "", tiktokHandle: "", youtubeHandle: "", instagramHandle: "" },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -188,6 +191,7 @@ export function sanitize(raw: unknown): SettingsData {
   const metric = isObject(raw.metric) ? raw.metric : {};
   const leetcode = isObject(raw.leetcode) ? raw.leetcode : {};
   const wallpaper = isObject(raw.wallpaper) ? raw.wallpaper : {};
+  const social = isObject(raw.social) ? raw.social : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -255,6 +259,12 @@ export function sanitize(raw: unknown): SettingsData {
     },
     wallpaper: {
       schedule: oneOf(wallpaper.schedule, ["manual", "daily", "weekly"] as const, d.wallpaper.schedule),
+    },
+    social: {
+      xHandle: text(social.xHandle, d.social.xHandle).replace(/^@/, "").trim(),
+      tiktokHandle: text(social.tiktokHandle, d.social.tiktokHandle).replace(/^@/, "").trim(),
+      youtubeHandle: text(social.youtubeHandle, d.social.youtubeHandle).replace(/^@/, "").trim(),
+      instagramHandle: text(social.instagramHandle, d.social.instagramHandle).replace(/^@/, "").trim(),
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)

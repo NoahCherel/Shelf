@@ -35,6 +35,38 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "x-profile") {
+    return (
+      <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        𝕏
+      </span>
+    );
+  }
+
+  if (id === "tiktok") {
+    return (
+      <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        TT
+      </span>
+    );
+  }
+
+  if (id === "youtube") {
+    return (
+      <span className="wglyph" style={{ background: "#ff0000", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        YT
+      </span>
+    );
+  }
+
+  if (id === "instagram") {
+    return (
+      <span className="wglyph" style={{ background: "#e1306c", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        IG
+      </span>
+    );
+  }
+
   if (id === "gmail") {
     return (
       <span className="wglyph" style={{ background: "#ea4335" }} aria-hidden="true">

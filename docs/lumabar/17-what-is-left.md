@@ -321,14 +321,14 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.9. Catégorie : Social (4 widgets — 0 fait)
+### 2.9. Catégorie : Social (4 widgets — 4 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-067** | P3 | **X Profile** | ❌ **Manquant** | Abonnés et métriques X via OAuth PKCE |
-| **W-068** | P3 | **TikTok** | ❌ **Manquant** | Abonnés/vues d'un profil public TikTok |
-| **W-069** | P3 | **YouTube** | ❌ **Manquant** | Abonnés et vues d'une chaîne via YouTube Data API v3 (`AIza`) |
-| **W-070** | P3 | **Instagram** | ❌ **Manquant** | Abonnés et publications via jeton API Instagram/Facebook |
+| **W-067** | P3 | **X Profile** | ✅ **Fait** (`src/widgets/x-profile/`) | Abonnés et métriques X via API v2 Bearer token |
+| **W-068** | P3 | **TikTok** | ✅ **Fait** (`src/widgets/tiktok/`) | Abonnés/vues/vidéos d'un profil public TikTok (rafraîchi toutes les heures) |
+| **W-069** | P3 | **YouTube** | ✅ **Fait** (`src/widgets/youtube/`) | Abonnés et vues d'une chaîne via YouTube Data API v3 (`AIza`) |
+| **W-070** | P3 | **Instagram** | ✅ **Fait** (`src/widgets/instagram/`) | Abonnés et publications via jeton API Instagram Graph |
 
 ---
 
