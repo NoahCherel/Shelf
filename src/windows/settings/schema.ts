@@ -263,6 +263,16 @@ export const SCHEMA: PageDef[] = [
           tip: "Turns open GitHub pull request review requests into tasks in Todos (requires a GitHub token).",
           isNew: true,
         }),
+        toggle("automations.meetingPause", {
+          label: "Pause music before meetings",
+          tip: "Pauses playing media about 1 minute before a scheduled calendar event.",
+          isNew: true,
+        }),
+        toggle("automations.renewals", {
+          label: "Renewal reminders",
+          tip: "Reminds you 3 days before a tracked subscription renews.",
+          isNew: true,
+        }),
         select("alertTone", {
           label: "Alert sound",
           tip: "Played with each alert. Picking one plays it.",

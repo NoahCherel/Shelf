@@ -348,6 +348,17 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "calendar" || id === "day-timeline") {
+    return (
+      <span className="wglyph" style={{ background: "#ff453a" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="5.5" width="16" height="14.5" rx="3" />
+          <path d="M4 10h16M8.5 3.5v3M15.5 3.5v3" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">

@@ -4,10 +4,10 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 
 ## Bilan global en chiffres
 
-- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **82 / 90 faites**. Sur les 8 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes/minuteurs/tâches), **1 écartée** (`F-089`, build 32 bits) et **4 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
+- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **85 / 90 faites**. Sur les 5 autres : **2 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*), **1 écartée** (`F-089`, build 32 bits) et **1 en attente de son widget** (`F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **60 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **43 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **62 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **41 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -148,22 +148,21 @@ Dans `src/windows/card/CardWindow.tsx`, `src/design/parts/Card.tsx`, `src-tauri/
 
 ---
 
-### 1.8. Automatisations (`F-076` à `F-083`) — 2,5 / 8 faits
+### 1.8. Automatisations (`F-076` à `F-083`) — 7 / 8 faits
 
 Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system/tone.rs`, réglées dans la page *Automations* de Settings :
+- ✅ `F-076` : Pause musique avant les réunions (`useAutomations.ts`, `media_command` Pause ~1 min avant un événement iCal)
 - ✅ `F-077` : Alerte avant limite IA, pour Claude : un toast à 80 % puis à 95 % de la session de 5 h ou de la semaine (G-13), une seule fois par fenêtre de limite, même après un redémarrage (mémoire dans le store `automations`). Son bouton *Details* ouvre la carte du widget Claude présent sur le dock. Les autres IA suivront leurs widgets (W-003 à W-010). Tourne dans le dock principal seulement (`useAutomations`)
+- ✅ `F-078` : Rappels de renouvellement d'abonnements (`src/core/subscriptions.ts`, `useAutomations.ts`, Settings > Subscriptions)
 - ✅ `F-079` : Demandes de review GitHub → To-Dos (`src/automations/githubReviews.ts`, `useAutomations.ts`, `useTodos`)
 - ✅ `F-080` : Heures calmes, 22:00–08:00 par défaut, désactivées au départ. Elles retiennent chaque toast, qui sort à leur fin ; un toast devenu faux entre-temps (limite remise à zéro) est jeté
 - ✅ `F-081` *(pour les alertes, minuteurs et tâches)* : Son d'alerte choisi parmi ceux de `%WINDIR%\Media` (*None*, *Notify*, *Calendar*, *Chimes*, *Ding*, *Tada*, *Alarm*), joué avec chaque toast qui le demande, les minuteurs (`Pomodoro`, `Timer`) et les échéances `Todos` (`play_tone`)
+- ✅ `F-082` : Calendrier unifié (`src/widgets/_shared/unifiedCalendar.ts`, `src/widgets/calendar/`, `src/widgets/day-timeline/`) : regroupe sur la même grille événements iCal, renouvellements d'abonnements, échéances To-Dos et heures de reset IA
 
 **Ce qui attend son widget.** Il trouvera prêts `showToast` (prévenir), `play_tone` (sonner), `open-request` (ouvrir sa carte depuis un toast ou un raccourci) et la page *Automations* (son interrupteur) :
 
 | ID | Priorité | Fonctionnalité Lumabar | État dans Shelf |
 | --- | --- | --- | --- |
-| **F-076** | P3 | **Pause musique avant les réunions** : met en pause le média en cours ~1 min avant un événement du calendrier | ⏳ en attente de **W-018 Calendar** |
-| **F-078** | P3 | **Rappels de renouvellement** : rappelle avant le renouvellement d'un abonnement et demande si on en a toujours besoin | ⏳ en attente d'un **suivi d'abonnements** (aucun widget du catalogue ne le porte encore) |
-| **F-079** | P3 | **Demandes de review → To-Dos** : transforme automatiquement les demandes de review GitHub en tâches dans le widget Todos | ⏳ en attente de **W-016 Todos** (et d'un jeton GitHub `ghp_`) |
-| **F-082** | P3 | **Calendrier unifié** : la carte Calendrier regroupe sur une même grille les événements iCal, renouvellements d'abonnements, virements (*payouts* Stripe/etc.), échéances To-Do et heures de reset des limites IA | ⏳ en attente de **W-018 Calendar** |
 | **F-083** | P3 | **Résumés quotidiens et hebdomadaires Screen Time** : notification au-dessus du dock chaque jour (et bilan de la semaine le lundi) avec bouton *Details* | ⏳ en attente de **W-012 Screen Time** |
 
 **À vérifier à la main :** `docs/manual-checks.md`, « Quiet hours and alert sound » et « AI limits ».
@@ -221,20 +220,18 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.2. Catégorie : Productivity (9 widgets — 6 faits, 3 manquants)
-
-*(Note : les horloges actuelles de Shelf ouvrent une petite grille mensuelle + météo dans `DateCard.tsx`, mais le vrai widget **Calendar** avec événements iCal et ajout d'événements n'est pas encore construit).*
+### 2.2. Catégorie : Productivity (9 widgets — 8 faits, 1 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-011** | P2 | **Day Timeline** | ❌ **Manquant** | Frise horaire de la journée avec curseur de l'heure actuelle et blocs d'événements |
+| **W-011** | P2 | **Day Timeline** | ✅ **Fait** (`src/widgets/day-timeline/`) | Frise horaire de la journée avec rounds Pomodoro, événements et curseur `now` |
 | **W-012** | P1 | **Screen Time** | ❌ **Manquant** | Débloque `F-083` (résumés quotidiens et hebdomadaires, par `showToast`). Suivi du temps passé par app active (et sites web), tuile résumé + grande carte à 2 colonnes (graphique horaire Jour/Semaine, focus le plus long, changements d'apps, liste des apps les plus utilisées, épinglage d'app) |
 | **W-013** | P2 | **Pomodoro** | ✅ **Fait** (`src/widgets/pomodoro/`) | Son de fin de session par `play_tone` (`F-081`), toast et enregistrement des sessions (`timers.ts`) |
 | **W-014** | P2 | **Timer** | ✅ **Fait** (`src/widgets/timer/`) | Son de fin par `play_tone` (`F-081`), préréglages et saisie libre |
 | **W-015** | P2 | **Stopwatch** | ✅ **Fait** (`src/widgets/stopwatch/`) | Chronomètre avec tours (*laps*) |
 | **W-016** | P2 | **Todos** | ✅ **Fait** (`src/widgets/todos/`) | Débloque `F-079` (reviews GitHub → tâches) et `F-090` (`Alt+T`). Tuile compteur + carte éditable avec échéances et rappels sonores |
 | **W-017** | P2 | **Notes** | ✅ **Fait** (`src/widgets/notes/`) | Tuile bloc-notes rapide + carte multi-notes éditable localement |
-| **W-018** | P1 | **Calendar** | ❌ **Manquant** | Débloque `F-076` (pause musique avant réunion) et `F-082` (calendrier unifié). Tuile prochain événement + grande carte Calendrier (flux iCal Google/Outlook/iCloud, grille mensuelle avec logos des sources, liste des événements du jour, création d'événement local) |
+| **W-018** | P1 | **Calendar** | ✅ **Fait** (`src/widgets/calendar/`) | Débloque `F-076` et `F-082`. Tuile prochain événement + carte unifiée (iCal Google/Outlook/iCloud, grille mensuelle, abonnements, échéances, création locale) |
 | **W-019** | P2 | **Currency** | ✅ **Fait** (`src/widgets/currency/`) | Convertisseur sur 150+ devises avec recherche tolérante aux fautes |
 
 ---

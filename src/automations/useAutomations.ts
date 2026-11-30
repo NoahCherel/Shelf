@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { allWidgetIds, useLayout } from "../core/layout";
 import { STORE } from "../core/names";
 import { useSettings } from "../core/settings";
+import { dueRenewals, useSubscriptions } from "../core/subscriptions";
 import { invoke, listen } from "../core/tauri";
 import { showToast } from "../core/toast";
 import { useTodos } from "../core/todos";
 import { useProvider } from "../core/useProvider";
 import { windowLabel } from "../core/windowLabel";
+import { calendarProvider } from "../providers/calendar";
 import { fetchReviewRequests } from "./githubReviews";
 import { chatgptProvider } from "../providers/chatgpt";
 import { claudeProvider } from "../providers/claude";
@@ -34,6 +36,9 @@ export function useAutomations(): void {
   const main = windowLabel() === "dock";
   const aiLimits = useSettings((s) => s.automations.aiLimits) && main;
   const reviewTodos = useSettings((s) => s.automations.reviewTodos) && main;
+  const meetingPause = useSettings((s) => s.automations.meetingPause) && main;
+  const renewalsOn = useSettings((s) => s.automations.renewals) && main;
+  const pausedMeetings = useRef(new Set<string>());
   const dockIds = useLayout((s) => s.ids);
   const folders = useLayout((s) => s.folders);
   const activeIds = allWidgetIds(dockIds, folders);
@@ -221,4 +226,54 @@ export function useAutomations(): void {
     const id = setInterval(checkDue, 30_000);
     return () => clearInterval(id);
   }, [main]);
+
+  const cal = useProvider(meetingPause ? calendarProvider : undefined);
+  useEffect(() => {
+    if (!meetingPause) return;
+    const checkMeeting = async () => {
+      const now = Date.now();
+      const events = Array.isArray(cal.data) ? cal.data : [];
+      const upcoming = events.find(
+        (ev) => !ev.allDay && ev.startMs > now && ev.startMs - now <= 60_000 && !pausedMeetings.current.has(ev.uid),
+      );
+      if (!upcoming) return;
+      pausedMeetings.current.add(upcoming.uid);
+      const media = await invoke<{ playing: boolean } | null>("media_info").catch(() => null);
+      if (media?.playing) {
+        await invoke("media_command", { action: "pause" }).catch(() => {});
+        const tone = useSettings.getState().alertTone;
+        if (tone !== "none") void invoke("play_tone", { name: tone }).catch(() => {});
+        showToast({
+          id: `meeting-${upcoming.uid}`,
+          title: "Meeting starting soon",
+          body: upcoming.title,
+          sound: false,
+          action: { label: "Calendar", target: "widget:calendar" },
+        });
+      }
+    };
+    void checkMeeting();
+    const id = setInterval(() => void checkMeeting(), 30_000);
+    return () => clearInterval(id);
+  }, [meetingPause, cal.data]);
+
+  useEffect(() => {
+    if (!renewalsOn) return;
+    const checkRenewals = () => {
+      const { items, markReminded } = useSubscriptions.getState();
+      for (const sub of dueRenewals(items, new Date(), 3)) {
+        markReminded(sub.id, sub.nextRenewalDate);
+        showToast({
+          id: `renewal-${sub.id}-${sub.nextRenewalDate}`,
+          title: `${sub.name} renews soon`,
+          body: `${sub.amount} ${sub.currency} on ${sub.nextRenewalDate}. Still need it?`,
+          sound: true,
+          action: { label: "Calendar", target: "widget:calendar" },
+        });
+      }
+    };
+    checkRenewals();
+    const id = setInterval(checkRenewals, 60 * 60_000);
+    return () => clearInterval(id);
+  }, [renewalsOn]);
 }

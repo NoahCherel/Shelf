@@ -1,0 +1,55 @@
+.dt-tile {
+  justify-content: space-between;
+  padding: calc(var(--T) * 0.12) calc(var(--T) * 0.16);
+}
+
+.dt-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-micro);
+  line-height: 1;
+}
+
+.dt-tile__date {
+  font-weight: 700;
+}
+
+.dt-tile__summary {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.dt-tile__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(17, 1fr);
+  gap: 2px;
+  height: calc(var(--T) * 0.34);
+  align-items: center;
+}
+
+.dt-tile__hour {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.dt-tile__event {
+  position: absolute;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dt-tile__now {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--error);
+}

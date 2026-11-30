@@ -20,4 +20,6 @@ export const STORE = {
   timers: "timers",
   notes: "notes",
   todos: "todos",
+  calendar: "calendar",
+  subscriptions: "subscriptions",
 } as const;

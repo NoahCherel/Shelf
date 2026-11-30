@@ -64,7 +64,9 @@ export interface SettingsData {
   /** The sound alerts play, one of Windows' own, or none. */
   alertTone: AlertTone;
   /** One switch per automation. */
-  automations: { aiLimits: boolean; reviewTodos: boolean };
+  automations: { aiLimits: boolean; reviewTodos: boolean; meetingPause: boolean; renewals: boolean };
+  /** iCal feed URLs for the Calendar widget. */
+  calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
   dismissedUpdate: string | null;
   /** Temperature unit for Temperature widget and card. */
@@ -111,7 +113,8 @@ export function defaults(): SettingsData {
     worldClocks: { cities: DEFAULT_WORLD_CITIES.map((c) => ({ ...c })) },
     quietHours: { on: false, from: "22:00", to: "08:00" },
     alertTone: "notify",
-    automations: { aiLimits: true, reviewTodos: false },
+    automations: { aiLimits: true, reviewTodos: false, meetingPause: true, renewals: true },
+    calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
     currency: { from: "USD", to: "EUR", amount: 100 },
@@ -153,6 +156,7 @@ export function sanitize(raw: unknown): SettingsData {
   const github = isObject(raw.github) ? raw.github : {};
   const worldClocks = isObject(raw.worldClocks) ? raw.worldClocks : {};
   const currency = isObject(raw.currency) ? raw.currency : {};
+  const calendar = isObject(raw.calendar) ? raw.calendar : {};
   const quiet = isObject(raw.quietHours) ? raw.quietHours : {};
   const automations = isObject(raw.automations) ? raw.automations : {};
   return {
@@ -187,6 +191,13 @@ export function sanitize(raw: unknown): SettingsData {
     automations: {
       aiLimits: bool(automations.aiLimits, d.automations.aiLimits),
       reviewTodos: bool(automations.reviewTodos, d.automations.reviewTodos),
+      meetingPause: bool(automations.meetingPause, d.automations.meetingPause),
+      renewals: bool(automations.renewals, d.automations.renewals),
+    },
+    calendar: {
+      icalUrls: Array.isArray(calendar.icalUrls)
+        ? calendar.icalUrls.filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim())
+        : [],
     },
     dismissedUpdate: typeof raw.dismissedUpdate === "string" && raw.dismissedUpdate.trim() ? raw.dismissedUpdate.trim() : null,
     tempUnit: oneOf(raw.tempUnit, ["C", "F"] as const, d.tempUnit),
