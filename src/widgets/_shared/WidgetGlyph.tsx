@@ -70,6 +70,30 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "lemon-squeezy" || id === "lemon-squeezy-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#ffc233", color: "#111", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        L
+      </span>
+    );
+  }
+
+  if (id === "paddle" || id === "paddle-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#3b82f6", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        Pa
+      </span>
+    );
+  }
+
+  if (id === "gumroad" || id === "gumroad-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#ff90e8", color: "#111", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        G
+      </span>
+    );
+  }
+
   if (id === "stripe" || id === "stripe-chart") return <StripeLogo />;
   if (id === "gemini-usage") return <GeminiGlyph />;
 

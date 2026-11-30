@@ -231,7 +231,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.3. Catégorie : Finance (15 widgets — 9 faits, 6 manquants)
+### 2.3. Catégorie : Finance (15 widgets — 15 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
@@ -244,12 +244,12 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 | **W-026** | P3 | **Dodo Chart** | ✅ **Fait** (`src/widgets/dodo-chart/`) | Revenus 7 jours + courbe 14 jours Dodo Payments |
 | **W-027** | P3 | **Shopify** | ✅ **Fait** (`src/widgets/shopify/`) | Ventes nettes Shopify (`shpat_`) |
 | **W-028** | P3 | **Shopify Chart** | ✅ **Fait** (`src/widgets/shopify-chart/`) | Ventes 7 jours + courbe 14 jours Shopify |
-| **W-029** | P3 | **Lemon Squeezy** | ❌ **Manquant** | Revenus nets Lemon Squeezy sur 7 jours |
-| **W-030** | P3 | **Lemon Squeezy Chart** | ❌ **Manquant** | Revenus 7 jours + courbe 14 jours Lemon Squeezy |
-| **W-031** | P3 | **Paddle** | ❌ **Manquant** | Revenus nets Paddle sur 7 jours (`pdl_live_apikey_`) |
-| **W-032** | P3 | **Paddle Chart** | ❌ **Manquant** | Revenus 7 jours + courbe 14 jours Paddle |
-| **W-033** | P3 | **Gumroad** | ❌ **Manquant** | Ventes nettes Gumroad sur 7 jours |
-| **W-034** | P3 | **Gumroad Chart** | ❌ **Manquant** | Ventes 7 jours + courbe 14 jours Gumroad |
+| **W-029** | P3 | **Lemon Squeezy** | ✅ **Fait** (`src/widgets/lemon-squeezy/`) | Revenus nets Lemon Squeezy 30 jours |
+| **W-030** | P3 | **Lemon Squeezy Chart** | ✅ **Fait** (`src/widgets/lemon-squeezy-chart/`) | Revenus 7 jours + courbe 14 jours Lemon Squeezy |
+| **W-031** | P3 | **Paddle** | ✅ **Fait** (`src/widgets/paddle/`) | Revenus nets Paddle 30 jours (`pdl_live_apikey_`) |
+| **W-032** | P3 | **Paddle Chart** | ✅ **Fait** (`src/widgets/paddle-chart/`) | Revenus 7 jours + courbe 14 jours Paddle |
+| **W-033** | P3 | **Gumroad** | ✅ **Fait** (`src/widgets/gumroad/`) | Ventes nettes Gumroad 30 jours |
+| **W-034** | P3 | **Gumroad Chart** | ✅ **Fait** (`src/widgets/gumroad-chart/`) | Ventes 7 jours + courbe 14 jours Gumroad |
 
 ---
 
