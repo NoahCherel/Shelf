@@ -215,6 +215,8 @@ pub fn run() {
             search::search_icon,
             system::toggles::toggles_state,
             system::toggles::toggle_set,
+            system::theme::windows_theme_get,
+            system::theme::windows_theme_set,
             system::bluetooth::bluetooth_devices,
             system::radios::radios_state,
             system::radios::radio_set,

@@ -1,0 +1,100 @@
+/* Shared styles for System widgets. */
+
+.sys-tray {
+  align-items: center;
+  justify-content: center;
+}
+
+.sys-tray__inner {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.sys-tray__svg {
+  width: calc(var(--T) * 0.36);
+  height: calc(var(--T) * 0.36);
+}
+
+/* Theme Toggle */
+.theme-pill {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--T) * 0.1);
+  gap: calc(var(--T) * 0.06);
+}
+
+.theme-pill__half {
+  flex: 1;
+  height: 100%;
+  border-radius: calc(var(--T) * 0.18);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-pill__half--on {
+  background: var(--track);
+  color: var(--fg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.theme-pill__half svg,
+.min-theme__svg {
+  width: calc(var(--T) * 0.36);
+  height: calc(var(--T) * 0.36);
+}
+
+.min-theme {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Progress dot tiles (Month, Day, Year) */
+.prog-tile {
+  justify-content: space-between;
+  padding: calc(var(--T) * 0.11) calc(var(--T) * 0.16);
+}
+
+.prog-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-micro);
+  line-height: 1;
+}
+
+.prog-tile__label {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.prog-tile__pct {
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.prog-tile__dots {
+  display: grid;
+  gap: calc(var(--T) * 0.045);
+}
+
+.prog-tile__dot {
+  width: calc(var(--T) * 0.085);
+  height: calc(var(--T) * 0.085);
+  border-radius: 50%;
+  background: var(--track);
+}
+
+.prog-tile__dot--on {
+  background: var(--accent);
+}
+
+.prog-tile__dot--lg {
+  width: calc(var(--T) * 0.12);
+  height: calc(var(--T) * 0.12);
+}

@@ -217,6 +217,41 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "tray") {
+    return (
+      <span className="wglyph" style={{ background: "#8e8e93" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "theme-toggle" || id === "minimal-theme") {
+    return (
+      <span className="wglyph" style={{ background: "#1c1c1e" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" strokeWidth="2.1" strokeLinecap="round">
+          <path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "month-progress" || id === "day-progress" || id === "year-progress") {
+    return (
+      <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="#ffffff">
+          <circle cx="7" cy="8" r="2" />
+          <circle cx="12" cy="8" r="2" />
+          <circle cx="17" cy="8" r="2" />
+          <circle cx="7" cy="14" r="2" />
+          <circle cx="12" cy="14" r="2" opacity="0.45" />
+          <circle cx="17" cy="14" r="2" opacity="0.45" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">
