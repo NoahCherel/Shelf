@@ -7,7 +7,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 - **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **30 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **73 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **37 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **66 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -354,19 +354,19 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.11. Catégorie : Weather (7 widgets — 0 tuile météo pure faite, 7 manquants)
+### 2.11. Catégorie : Weather (7 widgets — 7 faits, 0 manquant)
 
-*(Note : le provider Open-Meteo `src/providers/weather.ts` existe déjà dans Shelf pour `Clock & Weather` et `DateCard` avec température actuelle et prévisions sur 5 jours, mais il devra être enrichi avec `hourly`, `wind_speed_10m`, `precipitation`, `sunrise` et `sunset` pour les widgets `W-081`, `W-085` et `W-086`).*
+*(Le provider Open-Meteo `src/providers/weather.ts` est enrichi avec `hourly`, `wind_speed_10m`, `precipitation`, `humidity`, `uv_index_max`, `sunrise` et `sunset`, et une carte dédiée `WeatherCard.tsx`.)*
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-080** | P2 | **Weather** | ❌ **Manquant** | Tuile météo standard (icône, température, condition, ville, H/L) + carte météo dédiée |
-| **W-081** | P2 | **Weather Details** | ❌ **Manquant** | Tuile avec température, condition et **3 lignes : vent, pluie et H/L** |
-| **W-082** | P2 | **Weather Forecast** | ❌ **Manquant** | Tuile météo actuelle à gauche + 3 prochains jours à droite |
-| **W-083** | P2 | **Today & Forecast** | ❌ **Manquant** | Tuile température actuelle + condition + 3 colonnes de jours |
-| **W-084** | P2 | **Weather Status** | ❌ **Manquant** | Tuile pilule compacte icône + température + condition sur une ligne |
-| **W-085** | P2 | **Hourly** | ❌ **Manquant** | Prévisions heure par heure (6 prochaines heures) sur le dock |
-| **W-086** | P2 | **Sunrise & Sunset** | ❌ **Manquant** | Courbe d'horizon solaire avec heures de lever et coucher du soleil |
+| **W-080** | P2 | **Weather** | ✅ **Fait** (`src/widgets/weather/`) | Tuile météo standard (icône, température, H/L) + `WeatherCard` |
+| **W-081** | P2 | **Weather Details** | ✅ **Fait** (`src/widgets/weather-details/`) | Température, condition et 3 lignes : vent, pluie et H/L |
+| **W-082** | P2 | **Weather Forecast** | ✅ **Fait** (`src/widgets/weather-forecast/`) | Prévisions sur 4 jours |
+| **W-083** | P2 | **Today & Forecast** | ✅ **Fait** (`src/widgets/today-and-forecast/`) | Température actuelle + condition + 3 colonnes de jours |
+| **W-084** | P2 | **Weather Status** | ✅ **Fait** (`src/widgets/weather-status/`) | Tuile compacte icône + condition + ville/température/H/L |
+| **W-085** | P2 | **Hourly** | ✅ **Fait** (`src/widgets/hourly/`) | Prévisions heure par heure (6 prochaines heures) sur le dock |
+| **W-086** | P2 | **Sunrise & Sunset** | ✅ **Fait** (`src/widgets/sunrise-and-sunset/`) | Courbe d'horizon solaire avec heures de lever et coucher du soleil |
 
 ---
 

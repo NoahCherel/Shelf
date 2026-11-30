@@ -151,7 +151,16 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
-  if (id === "clock-and-weather") {
+  if (
+    id === "clock-and-weather" ||
+    id === "weather" ||
+    id === "weather-details" ||
+    id === "weather-forecast" ||
+    id === "today-and-forecast" ||
+    id === "weather-status" ||
+    id === "hourly" ||
+    id === "sunrise-and-sunset"
+  ) {
     return (
       <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">

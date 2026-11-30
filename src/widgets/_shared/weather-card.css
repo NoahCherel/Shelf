@@ -1,0 +1,201 @@
+.wcard__hint,
+.wcard__error {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.wcard__error {
+  color: var(--error);
+}
+
+.wcard__hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.wcard__glyph {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+
+.wcard__temp {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wcard__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: auto;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.wcard__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.wcard__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.wcard__mlabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wcard__mval {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wcard__hourly {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 8px 6px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.wcard__hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 8px;
+}
+
+.wcard__hour--now {
+  background: var(--track);
+}
+
+.wcard__hlabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wcard__hglyph {
+  width: 18px;
+  height: 18px;
+}
+
+.wcard__htemp {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wcard__days {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.wcard__day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.wcard__dname {
+  width: 44px;
+  font-weight: 600;
+}
+
+.wcard__dglyph {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.wcard__dmin {
+  width: 28px;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wcard__bar {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.wcard__barfill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5ac8fa, #ff9f0a);
+}
+
+.wcard__dmax {
+  width: 28px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wcard__sun {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wcard__form {
+  margin-top: 2px;
+}
+
+.wcard__city {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  background: var(--track);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  user-select: text;
+}
+
+.wcard__city:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
