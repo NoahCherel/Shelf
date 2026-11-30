@@ -4,8 +4,10 @@ import { STORE } from "../core/names";
 import { useSettings } from "../core/settings";
 import { invoke, listen } from "../core/tauri";
 import { showToast } from "../core/toast";
+import { useTodos } from "../core/todos";
 import { useProvider } from "../core/useProvider";
 import { windowLabel } from "../core/windowLabel";
+import { fetchReviewRequests } from "./githubReviews";
 import { chatgptProvider } from "../providers/chatgpt";
 import { claudeProvider } from "../providers/claude";
 import { cursorProvider } from "../providers/cursor";
@@ -31,6 +33,7 @@ const LIMIT_TOAST = /^ai-limit-(.+)$/;
 export function useAutomations(): void {
   const main = windowLabel() === "dock";
   const aiLimits = useSettings((s) => s.automations.aiLimits) && main;
+  const reviewTodos = useSettings((s) => s.automations.reviewTodos) && main;
   const dockIds = useLayout((s) => s.ids);
   const folders = useLayout((s) => s.folders);
   const activeIds = allWidgetIds(dockIds, folders);
@@ -174,4 +177,48 @@ export function useAutomations(): void {
       showToast(providerLimitToast(alert, now, "cursor-usage"));
     }
   }, [aiLimits, hasCursor, cursor.status, cursor.data, warned]);
+
+  useEffect(() => {
+    if (!reviewTodos) return;
+    let alive = true;
+    const sync = () => {
+      void fetchReviewRequests()
+        .then((items) => {
+          if (alive && items.length > 0) useTodos.getState().upsertGithubReviews(items);
+        })
+        .catch(() => {});
+    };
+    sync();
+    const id = setInterval(sync, 5 * 60_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [reviewTodos]);
+
+  useEffect(() => {
+    if (!main) return;
+    const checkDue = () => {
+      const now = Date.now();
+      const { items, markReminded } = useTodos.getState();
+      for (const item of items) {
+        if (item.done || item.reminded || !item.dueDate) continue;
+        const when = new Date(`${item.dueDate}T${item.dueTime || "09:00"}`).getTime();
+        if (Number.isFinite(when) && when <= now) {
+          markReminded(item.id);
+          const tone = useSettings.getState().alertTone;
+          if (tone !== "none") void invoke("play_tone", { name: tone }).catch(() => {});
+          showToast({
+            id: `todo-due-${item.id}`,
+            title: "Task due",
+            body: item.text,
+            sound: false,
+            action: { label: "Open", target: "widget:todos" },
+          });
+        }
+      }
+    };
+    const id = setInterval(checkDue, 30_000);
+    return () => clearInterval(id);
+  }, [main]);
 }

@@ -12,7 +12,8 @@ use tauri::{AppHandle, Emitter};
 use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    VIRTUAL_KEY, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_LSHIFT, VK_LWIN, VK_RETURN, VK_RIGHT, VK_RSHIFT, VK_RWIN, VK_SHIFT, VK_TAB, VK_UP,
+    VIRTUAL_KEY, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_LMENU, VK_LSHIFT, VK_LWIN, VK_MENU, VK_RETURN, VK_RIGHT, VK_RMENU, VK_RSHIFT, VK_RWIN, VK_SHIFT,
+    VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetMessageW, SetWindowsHookExW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_KEYDOWN, WM_SYSKEYDOWN,
@@ -23,6 +24,7 @@ use super::events;
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Key {
     Win,
+    Alt,
     T,
     Left,
     Right,
@@ -43,6 +45,7 @@ pub enum NavEvent {
     Window { step: i32 },
     Activate,
     Cancel,
+    OpenTodos,
 }
 
 #[derive(Default, PartialEq, Debug)]
@@ -59,6 +62,7 @@ pub struct Verdict {
 pub struct KeyNav {
     navigating: bool,
     win: bool,
+    alt: bool,
     shift: bool,
     /// A T was swallowed since Win went down.
     t_since_win: bool,
@@ -83,6 +87,7 @@ impl KeyNav {
     /// hook can't see it, and a Win thought held would turn every T typed afterwards into Win+T.
     pub fn forget_held(&mut self) {
         self.win = false;
+        self.alt = false;
         self.shift = false;
         self.t_since_win = false;
         self.held.clear();
@@ -104,10 +109,15 @@ impl KeyNav {
                 self.win = true;
                 return Verdict::default();
             }
+            Key::Alt => {
+                self.alt = true;
+                return Verdict::default();
+            }
             Key::Shift => {
                 self.shift = true;
                 return Verdict::default();
             }
+            Key::T if self.alt && !self.win && dock_on => NavEvent::OpenTodos,
             Key::T if self.win && dock_on => {
                 self.t_since_win = true;
                 if std::mem::replace(&mut self.navigating, true) {
@@ -143,6 +153,7 @@ impl KeyNav {
     fn release(&mut self, key: Key) -> Verdict {
         let swallow = self.held.iter().position(|k| *k == key).map(|i| self.held.remove(i)).is_some();
         match key {
+            Key::Alt => self.alt = false,
             Key::Shift => self.shift = false,
             Key::Win => {
                 self.win = false;
@@ -204,6 +215,7 @@ fn win_physically_down() -> bool {
 fn key_of(vk: u32) -> Key {
     match VIRTUAL_KEY(vk as u16) {
         VK_LWIN | VK_RWIN => Key::Win,
+        VK_MENU | VK_LMENU | VK_RMENU => Key::Alt,
         VK_SHIFT | VK_LSHIFT | VK_RSHIFT => Key::Shift,
         VK_LEFT => Key::Left,
         VK_RIGHT => Key::Right,
@@ -274,7 +286,11 @@ pub fn start(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         for event in rx {
-            let _ = app.emit_to("dock", "keynav", event);
+            if event == NavEvent::OpenTodos {
+                let _ = app.emit_to("dock", "open-request", serde_json::json!({ "target": "widget:todos" }));
+            } else {
+                let _ = app.emit_to("dock", "keynav", event);
+            }
         }
     });
     std::thread::spawn(|| unsafe {
@@ -486,5 +502,19 @@ mod tests {
         assert_eq!(nav.on_key(Key::Enter, true, true).event, Some(NavEvent::Activate));
         assert!(nav.on_key(Key::Enter, false, true).swallow, "Enter's release stays with the dock");
         assert!(!nav.on_key(Key::Left, false, true).swallow, "a release whose press passed, passes");
+    }
+
+    #[test]
+    fn alt_t_opens_todos_when_dock_is_on_and_leaves_navigation_off() {
+        let mut nav = KeyNav::default();
+        nav.on_key(Key::Alt, true, true);
+        let v = tap(&mut nav, Key::T);
+        assert!(v.swallow);
+        assert_eq!(v.event, Some(NavEvent::OpenTodos));
+        assert!(!nav.navigating());
+        nav.on_key(Key::Alt, false, true);
+
+        nav.on_key(Key::Alt, true, false);
+        assert_eq!(nav.on_key(Key::T, true, false), Verdict::default());
     }
 }

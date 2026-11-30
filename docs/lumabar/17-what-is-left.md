@@ -4,10 +4,10 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 
 ## Bilan global en chiffres
 
-- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
+- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **82 / 90 faites**. Sur les 8 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes/minuteurs/tâches), **1 écartée** (`F-089`, build 32 bits) et **4 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **59 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **44 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **60 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **43 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -152,8 +152,9 @@ Dans `src/windows/card/CardWindow.tsx`, `src/design/parts/Card.tsx`, `src-tauri/
 
 Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system/tone.rs`, réglées dans la page *Automations* de Settings :
 - ✅ `F-077` : Alerte avant limite IA, pour Claude : un toast à 80 % puis à 95 % de la session de 5 h ou de la semaine (G-13), une seule fois par fenêtre de limite, même après un redémarrage (mémoire dans le store `automations`). Son bouton *Details* ouvre la carte du widget Claude présent sur le dock. Les autres IA suivront leurs widgets (W-003 à W-010). Tourne dans le dock principal seulement (`useAutomations`)
+- ✅ `F-079` : Demandes de review GitHub → To-Dos (`src/automations/githubReviews.ts`, `useAutomations.ts`, `useTodos`)
 - ✅ `F-080` : Heures calmes, 22:00–08:00 par défaut, désactivées au départ. Elles retiennent chaque toast, qui sort à leur fin ; un toast devenu faux entre-temps (limite remise à zéro) est jeté
-- ✅ `F-081` *(pour les alertes)* : Son d'alerte choisi parmi ceux de `%WINDIR%\Media` (*None*, *Notify*, *Calendar*, *Chimes*, *Ding*, *Tada*, *Alarm*), joué avec chaque toast qui le demande. Minuteurs, Pomodoro, calendrier et To-Do y brancheront le leur (`play_tone`) avec W-013, W-014, W-016 et W-018
+- ✅ `F-081` *(pour les alertes, minuteurs et tâches)* : Son d'alerte choisi parmi ceux de `%WINDIR%\Media` (*None*, *Notify*, *Calendar*, *Chimes*, *Ding*, *Tada*, *Alarm*), joué avec chaque toast qui le demande, les minuteurs (`Pomodoro`, `Timer`) et les échéances `Todos` (`play_tone`)
 
 **Ce qui attend son widget.** Il trouvera prêts `showToast` (prévenir), `play_tone` (sonner), `open-request` (ouvrir sa carte depuis un toast ou un raccourci) et la page *Automations* (son interrupteur) :
 
@@ -220,7 +221,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.2. Catégorie : Productivity (9 widgets — 5 faits, 4 manquants)
+### 2.2. Catégorie : Productivity (9 widgets — 6 faits, 3 manquants)
 
 *(Note : les horloges actuelles de Shelf ouvrent une petite grille mensuelle + météo dans `DateCard.tsx`, mais le vrai widget **Calendar** avec événements iCal et ajout d'événements n'est pas encore construit).*
 
@@ -231,7 +232,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 | **W-013** | P2 | **Pomodoro** | ✅ **Fait** (`src/widgets/pomodoro/`) | Son de fin de session par `play_tone` (`F-081`), toast et enregistrement des sessions (`timers.ts`) |
 | **W-014** | P2 | **Timer** | ✅ **Fait** (`src/widgets/timer/`) | Son de fin par `play_tone` (`F-081`), préréglages et saisie libre |
 | **W-015** | P2 | **Stopwatch** | ✅ **Fait** (`src/widgets/stopwatch/`) | Chronomètre avec tours (*laps*) |
-| **W-016** | P2 | **Todos** | ❌ **Manquant** | Débloque `F-079` (reviews GitHub → tâches) et `F-090` (`Alt+T`, par le crochet de `shell/keys.rs` et `open-request`). Tuile compteur de tâches + carte liste de tâches éditable avec dates d'échéance |
+| **W-016** | P2 | **Todos** | ✅ **Fait** (`src/widgets/todos/`) | Débloque `F-079` (reviews GitHub → tâches) et `F-090` (`Alt+T`). Tuile compteur + carte éditable avec échéances et rappels sonores |
 | **W-017** | P2 | **Notes** | ✅ **Fait** (`src/widgets/notes/`) | Tuile bloc-notes rapide + carte multi-notes éditable localement |
 | **W-018** | P1 | **Calendar** | ❌ **Manquant** | Débloque `F-076` (pause musique avant réunion) et `F-082` (calendrier unifié). Tuile prochain événement + grande carte Calendrier (flux iCal Google/Outlook/iCloud, grille mensuelle avec logos des sources, liste des événements du jour, création d'événement local) |
 | **W-019** | P2 | **Currency** | ✅ **Fait** (`src/widgets/currency/`) | Convertisseur sur 150+ devises avec recherche tolérante aux fautes |

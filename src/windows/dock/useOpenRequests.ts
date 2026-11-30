@@ -30,7 +30,8 @@ function open(target: string): void {
     const parent = folderContaining(id, useLayout.getState().folders);
     const tile =
       document.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`) ??
-      (parent ? document.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(parent)}"]`) : null);
+      (parent ? document.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(parent)}"]`) : null) ??
+      document.querySelector<HTMLElement>(".dock");
     const def = byId(id);
     if (tile && def) openWidgetCard(def, tile);
   }

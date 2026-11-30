@@ -164,7 +164,7 @@ it("keeps a known alert tone", () => {
 });
 
 it("ai limit alerts are on by default", () => {
-  expect(defaults().automations).toEqual({ aiLimits: true });
-  expect(sanitize({ automations: { aiLimits: false } }).automations).toEqual({ aiLimits: false });
-  expect(sanitize({ automations: "off" }).automations).toEqual({ aiLimits: true });
+  expect(defaults().automations).toMatchObject({ aiLimits: true, reviewTodos: false });
+  expect(sanitize({ automations: { aiLimits: false } }).automations).toMatchObject({ aiLimits: false });
+  expect(sanitize({ automations: "off" }).automations).toMatchObject({ aiLimits: true });
 });

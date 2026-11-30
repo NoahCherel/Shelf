@@ -95,11 +95,11 @@ it("remembers warnings across restarts", async () => {
 });
 
 it("does nothing with the automation off or sample data", async () => {
-  useSettings.setState({ automations: { aiLimits: false } });
+  useSettings.setState({ automations: { ...useSettings.getState().automations, aiLimits: false } });
   await mount();
   expect(toasts()).toEqual([]);
   expect(vi.mocked(useProvider).mock.calls.every(([p]) => p === undefined)).toBe(true);
-  useSettings.setState({ automations: { aiLimits: true } });
+  useSettings.setState({ automations: { ...useSettings.getState().automations, aiLimits: true } });
   vi.mocked(useProvider).mockReturnValue(reading(99, "sample") as never);
   await mount();
   expect(toasts()).toEqual([]);

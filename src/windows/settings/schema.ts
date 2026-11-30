@@ -258,6 +258,11 @@ export const SCHEMA: PageDef[] = [
     groups: [
       section("Alerts", [
         toggle("automations.aiLimits", { label: "AI limits", tip: "Warns when a Claude limit reaches 80%, and again at 95%.", isNew: true }),
+        toggle("automations.reviewTodos", {
+          label: "GitHub reviews → To-dos",
+          tip: "Turns open GitHub pull request review requests into tasks in Todos (requires a GitHub token).",
+          isNew: true,
+        }),
         select("alertTone", {
           label: "Alert sound",
           tip: "Played with each alert. Picking one plays it.",

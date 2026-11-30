@@ -19,4 +19,5 @@ export const STORE = {
   seen: "seen",
   timers: "timers",
   notes: "notes",
+  todos: "todos",
 } as const;

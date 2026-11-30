@@ -64,7 +64,7 @@ export interface SettingsData {
   /** The sound alerts play, one of Windows' own, or none. */
   alertTone: AlertTone;
   /** One switch per automation. */
-  automations: { aiLimits: boolean };
+  automations: { aiLimits: boolean; reviewTodos: boolean };
   /** Tag name of an update notice the user dismissed from About. */
   dismissedUpdate: string | null;
   /** Temperature unit for Temperature widget and card. */
@@ -111,7 +111,7 @@ export function defaults(): SettingsData {
     worldClocks: { cities: DEFAULT_WORLD_CITIES.map((c) => ({ ...c })) },
     quietHours: { on: false, from: "22:00", to: "08:00" },
     alertTone: "notify",
-    automations: { aiLimits: true },
+    automations: { aiLimits: true, reviewTodos: false },
     dismissedUpdate: null,
     tempUnit: "C",
     currency: { from: "USD", to: "EUR", amount: 100 },
@@ -184,7 +184,10 @@ export function sanitize(raw: unknown): SettingsData {
     worldClocks: { cities: sanitizeCities(worldClocks.cities) },
     quietHours: { on: bool(quiet.on, d.quietHours.on), from: clock(quiet.from, d.quietHours.from), to: clock(quiet.to, d.quietHours.to) },
     alertTone: oneOf(raw.alertTone, ALERT_TONES, d.alertTone),
-    automations: { aiLimits: bool(automations.aiLimits, d.automations.aiLimits) },
+    automations: {
+      aiLimits: bool(automations.aiLimits, d.automations.aiLimits),
+      reviewTodos: bool(automations.reviewTodos, d.automations.reviewTodos),
+    },
     dismissedUpdate: typeof raw.dismissedUpdate === "string" && raw.dismissedUpdate.trim() ? raw.dismissedUpdate.trim() : null,
     tempUnit: oneOf(raw.tempUnit, ["C", "F"] as const, d.tempUnit),
     currency: {
