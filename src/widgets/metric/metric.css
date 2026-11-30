@@ -1,0 +1,80 @@
+.met-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--t) * 0.14) calc(var(--t) * 0.2);
+}
+
+.met-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.met-tile__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--t) * 0.08);
+}
+
+.met-tile__label {
+  font-size: calc(var(--t) * 0.19);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.met-tile__pill {
+  font-size: calc(var(--t) * 0.16);
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: rgba(48, 209, 88, 0.18);
+  color: #30d158;
+}
+
+.met-tile__pill--neg {
+  background: rgba(255, 69, 58, 0.18);
+  color: #ff453a;
+}
+
+.met-tile__price {
+  font-size: calc(var(--t) * 0.36);
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.met-card__presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.met-card__chip {
+  border: 0;
+  background: var(--hover);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.met-card__chip--on {
+  background: #ff9f0a;
+  color: #111;
+}
+
+.met-card__input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--hover);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: 12px;
+  margin-top: 8px;
+}

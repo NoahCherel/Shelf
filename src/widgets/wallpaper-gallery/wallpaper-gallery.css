@@ -1,0 +1,70 @@
+.wp-tile {
+  padding: 0;
+  overflow: hidden;
+}
+
+.wp-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.wp-card__tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.wp-card__tab {
+  border: 0;
+  background: var(--hover);
+  color: var(--ink-soft);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wp-card__tab--on {
+  background: #0a84ff;
+  color: #fff;
+}
+
+.wp-card__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.wp-card__item {
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 62px;
+  background: var(--hover);
+  cursor: pointer;
+}
+
+.wp-card__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wp-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}

@@ -35,6 +35,33 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "metric") {
+    return (
+      <span className="wglyph" style={{ background: "#ff9f0a", color: "#111", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        ₿
+      </span>
+    );
+  }
+
+  if (id === "wallpaper-gallery") {
+    return (
+      <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="5" width="16" height="14" rx="2.5" />
+          <path d="m7 15 3.5-3.5 3 3 2.5-2.5L19 15" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "leetcode-stats") {
+    return (
+      <span className="wglyph" style={{ background: "#ff9f0a", color: "#111", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        LC
+      </span>
+    );
+  }
+
   if (id === "resend") {
     return (
       <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">

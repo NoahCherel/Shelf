@@ -18,6 +18,7 @@ pub mod theme;
 pub mod toggles;
 pub mod tone;
 pub mod tray;
+pub mod wallpaper;
 pub mod wifi;
 
 use crate::util::lock;

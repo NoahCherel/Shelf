@@ -74,6 +74,10 @@ export interface SettingsData {
   gsc: { siteUrl: string };
   /** Developer widgets preferences. */
   supabase: { projectRef: string };
+  /** Online & Mail widgets preferences. */
+  metric: { symbol: string; customUrl: string };
+  leetcode: { username: string };
+  wallpaper: { schedule: "manual" | "daily" | "weekly" };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -128,6 +132,9 @@ export function defaults(): SettingsData {
     plausible: { domain: "", host: "https://plausible.io" },
     gsc: { siteUrl: "" },
     supabase: { projectRef: "" },
+    metric: { symbol: "BTC", customUrl: "" },
+    leetcode: { username: "" },
+    wallpaper: { schedule: "manual" },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -178,6 +185,9 @@ export function sanitize(raw: unknown): SettingsData {
   const plausible = isObject(raw.plausible) ? raw.plausible : {};
   const gsc = isObject(raw.gsc) ? raw.gsc : {};
   const supabase = isObject(raw.supabase) ? raw.supabase : {};
+  const metric = isObject(raw.metric) ? raw.metric : {};
+  const leetcode = isObject(raw.leetcode) ? raw.leetcode : {};
+  const wallpaper = isObject(raw.wallpaper) ? raw.wallpaper : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -235,6 +245,16 @@ export function sanitize(raw: unknown): SettingsData {
     },
     supabase: {
       projectRef: text(supabase.projectRef, d.supabase.projectRef).trim(),
+    },
+    metric: {
+      symbol: text(metric.symbol, d.metric.symbol).trim().toUpperCase() || "BTC",
+      customUrl: text(metric.customUrl, d.metric.customUrl).trim(),
+    },
+    leetcode: {
+      username: text(leetcode.username, d.leetcode.username).trim(),
+    },
+    wallpaper: {
+      schedule: oneOf(wallpaper.schedule, ["manual", "daily", "weekly"] as const, d.wallpaper.schedule),
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)

@@ -307,17 +307,17 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.8. Catégorie : Online & Mail (7 widgets — 1 fait, 6 manquants)
+### 2.8. Catégorie : Online & Mail (7 widgets — 4 faits, 3 manquants)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-060** | P3 | **Metric** | ❌ **Manquant** | Nombre en direct (ex. cours `BTC / USD` avec variation en % et prix) ou métrique personnalisée |
-| **W-061** | P3 | **Wallpaper Gallery** | ❌ **Manquant** | Galerie de fonds d'écran (onglets Unsplash, Windows et MacBook) avec changement en un clic et planification auto (quotidienne/hebdomadaire) |
+| **W-060** | P3 | **Metric** | ✅ **Fait** (`src/widgets/metric/`) | Nombre en direct (`BTC / USD` ou JSON personnalisé) avec variation en % |
+| **W-061** | P3 | **Wallpaper Gallery** | ✅ **Fait** (`src/widgets/wallpaper-gallery/`, `src-tauri/src/system/wallpaper.rs`) | Galerie Unsplash/Windows/MacBook + changement en un clic (`SPI_SETDESKWALLPAPER`) et planification |
 | **W-062** | P2 | **Gmail** | ❌ **Manquant** | Compteur d'emails non lus + carte boîte de réception (Unread, Inbox, Starred, recherche) via OAuth Google |
 | **W-063** | P1 | **GitHub Activity** | ✅ **Fait** (`src/widgets/github-activity/`) | *(Optionnel : supporter un jeton `ghp_` pour inclure l'activité privée et les notifications)* |
 | **W-064** | P2 | **GitHub** | ❌ **Manquant** | Tuile compacte de statistiques GitHub (notifications non lues, PRs, stars avec token `ghp_`) |
 | **W-065** | P2 | **GitHub Overview** | ❌ **Manquant** | Variante combinant statistiques PRs/issues/stars et activité |
-| **W-066** | P3 | **LeetCode Stats** | ❌ **Manquant** | Problèmes résolus (Easy/Medium/Hard) et série depuis un profil public LeetCode |
+| **W-066** | P3 | **LeetCode Stats** | ✅ **Fait** (`src/widgets/leetcode-stats/`) | Problèmes résolus (Easy/Medium/Hard), série et grille de soumissions depuis un profil LeetCode |
 
 ---
 

@@ -233,6 +233,8 @@ pub fn run() {
             system::screentime::screentime_clear,
             system::brightness::brightness_get,
             system::brightness::brightness_set,
+            system::wallpaper::wallpaper_current,
+            system::wallpaper::wallpaper_set_url,
             system::files::downloads_list,
             system::files::open_local_path,
             system::files::storage_volumes,

@@ -1,0 +1,73 @@
+.lc-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--t) * 0.13) calc(var(--t) * 0.18);
+}
+
+.lc-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(var(--t) * 0.18);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lc-tile__streak {
+  color: #ff9f0a;
+}
+
+.lc-tile__grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  height: calc(var(--t) * 0.42);
+}
+
+.lc-tile__cell {
+  border-radius: 2px;
+  background: var(--hover);
+}
+
+.lc-tile__cell--1 {
+  background: rgba(255, 159, 10, 0.35);
+}
+.lc-tile__cell--2 {
+  background: rgba(255, 159, 10, 0.58);
+}
+.lc-tile__cell--3 {
+  background: rgba(255, 159, 10, 0.8);
+}
+.lc-tile__cell--4 {
+  background: #ff9f0a;
+}
+
+.lc-card__form {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lc-card__input {
+  flex: 1;
+  background: var(--hover);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.lc-card__btn {
+  border: 0;
+  background: #ff9f0a;
+  color: #111;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
