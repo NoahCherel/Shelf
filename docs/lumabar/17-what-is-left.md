@@ -297,13 +297,13 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.7. Catégorie : Developer (3 widgets — 0 fait)
+### 2.7. Catégorie : Developer (3 widgets — 3 faits, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-057** | P3 | **Resend** | ❌ **Manquant** | Emails envoyés sur 7 jours, délivrés, ouverts et bounces (clé `re_`) |
-| **W-058** | P3 | **Linear** | ❌ **Manquant** | Tickets assignés, en cours et courbe des tickets terminés (clé `lin_api_`) |
-| **W-059** | P3 | **Supabase** | ❌ **Manquant** | Requêtes API sur 24h + courbe sur la tuile ; statut de la base, région, utilisateurs, taille de la DB et détail REST/Auth/Storage/Realtime dans la carte (clé `sbp_`) |
+| **W-057** | P3 | **Resend** | ✅ **Fait** (`src/widgets/resend/`) | Emails envoyés sur 7 jours, délivrés, ouverts, bounces et domaines (clé `re_`) |
+| **W-058** | P3 | **Linear** | ✅ **Fait** (`src/widgets/linear/`) | Tickets assignés, en cours et courbe des tickets terminés (clé `lin_api_`) |
+| **W-059** | P3 | **Supabase** | ✅ **Fait** (`src/widgets/supabase/`) | Requêtes API 24h + courbe ; statut, région et détail REST/Auth/Storage/Realtime (clé `sbp_`) |
 
 ---
 

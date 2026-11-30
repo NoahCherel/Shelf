@@ -35,6 +35,30 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "resend") {
+    return (
+      <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        R
+      </span>
+    );
+  }
+
+  if (id === "linear") {
+    return (
+      <span className="wglyph" style={{ background: "#5e6ad2", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        Ln
+      </span>
+    );
+  }
+
+  if (id === "supabase") {
+    return (
+      <span className="wglyph" style={{ background: "#3ecf8e", color: "#fff", fontWeight: 800, fontSize: 12 }} aria-hidden="true">
+        Sb
+      </span>
+    );
+  }
+
   if (id === "datafast-chart") {
     return (
       <span className="wglyph" style={{ background: "#ff6b2c", color: "#fff", fontWeight: 800, fontSize: 11 }} aria-hidden="true">

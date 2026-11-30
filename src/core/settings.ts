@@ -72,6 +72,8 @@ export interface SettingsData {
   /** Analytics widgets preferences. */
   plausible: { domain: string; host: string };
   gsc: { siteUrl: string };
+  /** Developer widgets preferences. */
+  supabase: { projectRef: string };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -125,6 +127,7 @@ export function defaults(): SettingsData {
     finance: { monthlyGoal: 15000, shopifyStore: "" },
     plausible: { domain: "", host: "https://plausible.io" },
     gsc: { siteUrl: "" },
+    supabase: { projectRef: "" },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -174,6 +177,7 @@ export function sanitize(raw: unknown): SettingsData {
   const finance = isObject(raw.finance) ? raw.finance : {};
   const plausible = isObject(raw.plausible) ? raw.plausible : {};
   const gsc = isObject(raw.gsc) ? raw.gsc : {};
+  const supabase = isObject(raw.supabase) ? raw.supabase : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -228,6 +232,9 @@ export function sanitize(raw: unknown): SettingsData {
     },
     gsc: {
       siteUrl: text(gsc.siteUrl, d.gsc.siteUrl).trim(),
+    },
+    supabase: {
+      projectRef: text(supabase.projectRef, d.supabase.projectRef).trim(),
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)
