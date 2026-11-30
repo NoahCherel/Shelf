@@ -305,6 +305,18 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "pomodoro" || id === "timer" || id === "stopwatch") {
+    const bg = id === "pomodoro" ? "#ff453a" : id === "timer" ? "#0a84ff" : "#ff9f0a";
+    return (
+      <span className="wglyph" style={{ background: bg }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round">
+          <circle cx="12" cy="13" r="7.5" />
+          <path d="M12 9v4l2.5 1.5M9.5 3.5h5" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">

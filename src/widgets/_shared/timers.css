@@ -1,0 +1,168 @@
+.tm-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--T) * 0.12);
+  padding: 0 calc(var(--T) * 0.16);
+}
+
+.tm-tile--pomo {
+  box-shadow: inset 0 0 0 2px var(--error);
+}
+
+.tm-tile--timer {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.tm-tile__left {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--T) * 0.02);
+  min-width: 0;
+}
+
+.tm-tile__head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--T) * 0.06);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tm-tile__label--pomo {
+  color: var(--error);
+}
+
+.tm-tile__label--timer {
+  color: var(--accent);
+}
+
+.tm-tile__label--sw {
+  color: var(--warn);
+}
+
+.tm-tile__round {
+  color: var(--muted);
+}
+
+.tm-tile__time {
+  font-size: var(--fs-large);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.tm-tile__btns {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--T) * 0.06);
+  flex: none;
+}
+
+.tm-btn {
+  display: grid;
+  place-items: center;
+  width: calc(var(--T) * 0.44);
+  height: calc(var(--T) * 0.44);
+  border-radius: 50%;
+  background: var(--track);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.tm-btn--pomo {
+  background: var(--error);
+  color: #fff;
+}
+
+.tm-btn--timer {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tm-btn--sw {
+  background: var(--warn);
+  color: #fff;
+}
+
+.tm-btn svg {
+  width: 52%;
+  height: 52%;
+}
+
+/* Timer Cards */
+.tm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tm-card__big {
+  font-size: 36px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1;
+}
+
+.tm-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tm-card__btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--track);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tm-card__btn--primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tm-card__presets,
+.tm-card__inputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tm-card__num {
+  width: 54px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--track);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tm-card__laps {
+  max-height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-card__lap {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

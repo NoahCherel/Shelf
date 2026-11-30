@@ -7,7 +7,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 - **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **54 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **49 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **57 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **46 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -220,7 +220,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.2. Catégorie : Productivity (9 widgets — 0 fait, 9 manquants)
+### 2.2. Catégorie : Productivity (9 widgets — 3 faits, 6 manquants)
 
 *(Note : les horloges actuelles de Shelf ouvrent une petite grille mensuelle + météo dans `DateCard.tsx`, mais le vrai widget **Calendar** avec événements iCal et ajout d'événements n'est pas encore construit).*
 
@@ -228,9 +228,9 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 | --- | --- | --- | --- | --- |
 | **W-011** | P2 | **Day Timeline** | ❌ **Manquant** | Frise horaire de la journée avec curseur de l'heure actuelle et blocs d'événements |
 | **W-012** | P1 | **Screen Time** | ❌ **Manquant** | Débloque `F-083` (résumés quotidiens et hebdomadaires, par `showToast`). Suivi du temps passé par app active (et sites web), tuile résumé + grande carte à 2 colonnes (graphique horaire Jour/Semaine, focus le plus long, changements d'apps, liste des apps les plus utilisées, épinglage d'app) |
-| **W-013** | P2 | **Pomodoro** | ❌ **Manquant** | Son de fin de session par `play_tone` (`F-081`). Minuteur de sessions focus/pause sur le dock + carte de contrôle et réglages de durée |
-| **W-014** | P2 | **Timer** | ❌ **Manquant** | Son de fin par `play_tone` (`F-081`). Compte à rebours rapide avec contrôles |
-| **W-015** | P2 | **Stopwatch** | ❌ **Manquant** | Chronomètre avec tours (*laps*) |
+| **W-013** | P2 | **Pomodoro** | ✅ **Fait** (`src/widgets/pomodoro/`) | Son de fin de session par `play_tone` (`F-081`), toast et enregistrement des sessions (`timers.ts`) |
+| **W-014** | P2 | **Timer** | ✅ **Fait** (`src/widgets/timer/`) | Son de fin par `play_tone` (`F-081`), préréglages et saisie libre |
+| **W-015** | P2 | **Stopwatch** | ✅ **Fait** (`src/widgets/stopwatch/`) | Chronomètre avec tours (*laps*) |
 | **W-016** | P2 | **Todos** | ❌ **Manquant** | Débloque `F-079` (reviews GitHub → tâches) et `F-090` (`Alt+T`, par le crochet de `shell/keys.rs` et `open-request`). Tuile compteur de tâches + carte liste de tâches éditable avec dates d'échéance |
 | **W-017** | P2 | **Notes** | ❌ **Manquant** | Tuile bloc-notes rapide + carte d'édition locale |
 | **W-018** | P1 | **Calendar** | ❌ **Manquant** | Débloque `F-076` (pause musique avant réunion) et `F-082` (calendrier unifié). Tuile prochain événement + grande carte Calendrier (flux iCal Google/Outlook/iCloud, grille mensuelle avec logos des sources, liste des événements du jour, création d'événement local) |
