@@ -1,8 +1,8 @@
 .tr-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.14);
-  padding: 0 calc(var(--t) * 0.18);
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.18);
 }
 
 .tr-tile--full .tr-tile__icon {
@@ -10,9 +10,9 @@
 }
 
 .tr-tile__icon {
-  width: calc(var(--t) * 0.34);
-  height: calc(var(--t) * 0.34);
-  color: var(--ink-soft);
+  width: calc(var(--T) * 0.34);
+  height: calc(var(--T) * 0.34);
+  color: var(--muted);
   flex-shrink: 0;
 }
 
@@ -23,14 +23,14 @@
 }
 
 .tr-tile__title {
-  font-size: calc(var(--t) * 0.21);
+  font-size: calc(var(--T) * 0.21);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .tr-tile__sub {
-  font-size: calc(var(--t) * 0.17);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.17);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -3,6 +3,7 @@ import { refresh } from "../../core/provider";
 import { useSettings } from "../../core/settings";
 import { invoke } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { ConnectCard } from "../../design/parts/ConnectCard";
 import { Tile } from "../../design/parts/Tile";
 import {
@@ -64,63 +65,65 @@ export function WallpaperGalleryCard() {
   };
 
   return (
-    <div className="wp-card">
-      <div className="wp-card__tabs">
-        {(["unsplash", "windows", "macbook"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={`wp-card__tab ${tab === t ? "wp-card__tab--on" : ""}`}
-            onClick={() => setTab(t)}
-          >
-            {t === "unsplash" ? "Unsplash" : t === "windows" ? "Windows" : "MacBook"}
-          </button>
-        ))}
-      </div>
-
-      <div className="wp-card__grid">
-        {items.map((w) => (
-          <button
-            key={w.id}
-            type="button"
-            className="wp-card__item"
-            disabled={busy}
-            title={`Set "${w.title}" as desktop wallpaper`}
-            onClick={() => void applyWallpaper(w.url)}
-          >
-            <img src={w.url} alt={w.title} />
-          </button>
-        ))}
-      </div>
-
-      <div className="wp-card__foot">
-        <span>Auto rotate</span>
+    <Card title="Wallpaper Gallery">
+      <div className="wp-card">
         <div className="wp-card__tabs">
-          {(["manual", "daily", "weekly"] as const).map((s) => (
+          {(["unsplash", "windows", "macbook"] as const).map((t) => (
             <button
-              key={s}
+              key={t}
               type="button"
-              className={`wp-card__tab ${wallpaper.schedule === s ? "wp-card__tab--on" : ""}`}
-              onClick={() => update({ wallpaper: { schedule: s } })}
+              className={`wp-card__tab ${tab === t ? "wp-card__tab--on" : ""}`}
+              onClick={() => setTab(t)}
             >
-              {s}
+              {t === "unsplash" ? "Unsplash" : t === "windows" ? "Windows" : "MacBook"}
             </button>
           ))}
         </div>
-      </div>
 
-      {!hasUnsplashKey && tab === "unsplash" && (
-        <ConnectCard
-          guide="Optional: add an Unsplash Access Key for live landscape searches."
-          fields={[{ id: UNSPLASH_SECRET, label: "Unsplash Access Key", placeholder: "Access Key…", secret: true }]}
-          onConnect={async () => {
-            const list = await searchUnsplashWallpapers();
-            setUnsplashItems(list);
-            setHasUnsplashKey(true);
-          }}
-        />
-      )}
-    </div>
+        <div className="wp-card__grid">
+          {items.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              className="wp-card__item"
+              disabled={busy}
+              title={`Set "${w.title}" as desktop wallpaper`}
+              onClick={() => void applyWallpaper(w.url)}
+            >
+              <img src={w.url} alt={w.title} />
+            </button>
+          ))}
+        </div>
+
+        <div className="wp-card__foot">
+          <span>Auto rotate</span>
+          <div className="wp-card__tabs">
+            {(["manual", "daily", "weekly"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                className={`wp-card__tab ${wallpaper.schedule === s ? "wp-card__tab--on" : ""}`}
+                onClick={() => update({ wallpaper: { schedule: s } })}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {!hasUnsplashKey && tab === "unsplash" && (
+          <ConnectCard
+            guide="Optional: add an Unsplash Access Key for live landscape searches."
+            fields={[{ id: UNSPLASH_SECRET, label: "Unsplash Access Key", placeholder: "Access Key…", secret: true }]}
+            onConnect={async () => {
+              const list = await searchUnsplashWallpapers();
+              setUnsplashItems(list);
+              setHasUnsplashKey(true);
+            }}
+          />
+        )}
+      </div>
+    </Card>
   );
 }
 

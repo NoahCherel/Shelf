@@ -11,9 +11,9 @@
 }
 
 .rb-tile__icon {
-  width: calc(var(--t) * 0.44);
-  height: calc(var(--t) * 0.44);
-  color: var(--ink);
+  width: calc(var(--T) * 0.44);
+  height: calc(var(--T) * 0.44);
+  color: var(--fg);
 }
 
 .rb-tile--full .rb-tile__icon {
@@ -22,15 +22,15 @@
 
 .rb-tile__badge {
   position: absolute;
-  top: calc(var(--t) * 0.12);
-  right: calc(var(--t) * 0.12);
-  min-width: calc(var(--t) * 0.28);
-  height: calc(var(--t) * 0.28);
+  top: calc(var(--T) * 0.12);
+  right: calc(var(--T) * 0.12);
+  min-width: calc(var(--T) * 0.28);
+  height: calc(var(--T) * 0.28);
   padding: 0 4px;
   border-radius: 99px;
   background: #ff453a;
   color: #fff;
-  font-size: calc(var(--t) * 0.16);
+  font-size: calc(var(--T) * 0.16);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -54,7 +54,7 @@
 
 .rb-card__stats {
   font-size: 12px;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .rb-card__actions {
@@ -64,8 +64,8 @@
 
 .rb-card__btn {
   border: 0;
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--fg);
   border-radius: 7px;
   padding: 5px 10px;
   font-size: 11.5px;
@@ -74,7 +74,7 @@
 }
 
 .rb-card__btn:hover {
-  background: var(--pill);
+  background: var(--surface);
 }
 
 .rb-card__btn--danger {
@@ -101,19 +101,19 @@
   gap: 8px;
   padding: 6px 9px;
   border-radius: 8px;
-  background: var(--hover);
+  background: var(--fill);
   font-size: 12px;
 }
 
 .rb-card__name {
-  color: var(--ink);
+  color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .rb-card__size {
-  color: var(--ink-mute);
+  color: var(--muted);
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -121,6 +121,6 @@
 .rb-card__empty {
   text-align: center;
   font-size: 12px;
-  color: var(--ink-mute);
+  color: var(--muted);
   padding: 16px 0;
 }

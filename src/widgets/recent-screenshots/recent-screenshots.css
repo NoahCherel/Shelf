@@ -1,18 +1,18 @@
 .rs-tile {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: calc(var(--t) * 0.08);
-  padding: calc(var(--t) * 0.12);
+  gap: calc(var(--T) * 0.08);
+  padding: calc(var(--T) * 0.12);
   align-items: center;
 }
 
 .rs-tile__thumb {
   width: 100%;
-  height: calc(var(--t) * 0.72);
-  border-radius: calc(var(--t) * 0.14);
+  height: calc(var(--T) * 0.72);
+  border-radius: calc(var(--T) * 0.14);
   overflow: hidden;
-  border: 1px solid var(--hair);
-  background: var(--hover);
+  border: 1px solid var(--hairline);
+  background: var(--fill);
   padding: 0;
   cursor: pointer;
   display: flex;
@@ -28,8 +28,8 @@
 }
 
 .rs-tile__placeholder {
-  font-size: calc(var(--t) * 0.16);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.16);
+  color: var(--muted);
 }
 
 .rs-card {
@@ -51,7 +51,7 @@
   overflow: hidden;
   height: 54px;
   padding: 0;
-  background: var(--hover);
+  background: var(--fill);
   cursor: pointer;
 }
 
@@ -72,8 +72,8 @@
 
 .rs-card__btn {
   border: 0;
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--fg);
   border-radius: 7px;
   padding: 5px 10px;
   font-size: 11.5px;
@@ -87,11 +87,11 @@
 }
 
 .rs-card__ocr {
-  background: var(--hover);
+  background: var(--fill);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 11.5px;
-  color: var(--ink);
+  color: var(--fg);
   white-space: pre-wrap;
   max-height: 120px;
   overflow-y: auto;

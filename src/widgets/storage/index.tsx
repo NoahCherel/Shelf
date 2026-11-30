@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Provider } from "../../core/provider";
 import { invoke } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import { formatBytes } from "../downloads";
 import "./storage.css";
@@ -94,47 +95,49 @@ export function StorageCard({ data }: TileProps<StorageVolume[]>) {
   }, [active?.mount]);
 
   return (
-    <div className="sto-card">
-      <div className="sto-card__drives">
-        {vols.map((v) => (
-          <button
-            key={v.mount}
-            type="button"
-            className={`sto-card__drive ${v.mount === active?.mount ? "sto-card__drive--on" : ""}`}
-            onClick={() => setSelected(v.mount)}
-          >
-            {v.mount.replace(/\\$/, "")} {v.label !== v.mount ? v.label : ""}
-          </button>
-        ))}
-      </div>
-
-      {active && (
-        <div className="sto-card__summary">
-          <span>{formatBytes(active.usedBytes)} used</span>
-          <span>{formatBytes(active.availableBytes)} free</span>
-        </div>
-      )}
-
-      <div className="sto-card__folders">
-        {folders.length === 0 ? (
-          <div className="sto-tile__sub" style={{ textAlign: "center", padding: "12px 0" }}>
-            Scanning top folders…
-          </div>
-        ) : (
-          folders.map((f) => (
+    <Card title="Storage">
+      <div className="sto-card">
+        <div className="sto-card__drives">
+          {vols.map((v) => (
             <button
-              key={f.path}
+              key={v.mount}
               type="button"
-              className="sto-card__folder"
-              onClick={() => void invoke("open_local_path", { path: f.path }).catch(() => {})}
+              className={`sto-card__drive ${v.mount === active?.mount ? "sto-card__drive--on" : ""}`}
+              onClick={() => setSelected(v.mount)}
             >
-              <span>{f.name}</span>
-              <span className="sto-card__fsize">{formatBytes(f.sizeBytes)}</span>
+              {v.mount.replace(/\\$/, "")} {v.label !== v.mount ? v.label : ""}
             </button>
-          ))
+          ))}
+        </div>
+
+        {active && (
+          <div className="sto-card__summary">
+            <span>{formatBytes(active.usedBytes)} used</span>
+            <span>{formatBytes(active.availableBytes)} free</span>
+          </div>
         )}
+
+        <div className="sto-card__folders">
+          {folders.length === 0 ? (
+            <div className="sto-tile__sub" style={{ textAlign: "center", padding: "12px 0" }}>
+              Scanning top folders…
+            </div>
+          ) : (
+            folders.map((f) => (
+              <button
+                key={f.path}
+                type="button"
+                className="sto-card__folder"
+                onClick={() => void invoke("open_local_path", { path: f.path }).catch(() => {})}
+              >
+                <span>{f.name}</span>
+                <span className="sto-card__fsize">{formatBytes(f.sizeBytes)}</span>
+              </button>
+            ))
+          )}
+        </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

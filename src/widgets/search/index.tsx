@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import "./search.css";
 
@@ -25,11 +26,12 @@ export function SearchTile() {
   );
 }
 
-export function SearchCard({ close }: TileProps<null> & { close?: () => void }) {
+export function SearchCard(_props: TileProps<null>) {
   const [query, setQuery] = useState("");
   const [apps, setApps] = useState<SearchItem[]>([]);
   const [files, setFiles] = useState<SearchItem[]>([]);
   const ticketRef = useRef(0);
+  const closeCard = () => void invoke("close_card").catch(() => {});
 
   useEffect(() => {
     void invoke<SearchItem[]>("search_apps")
@@ -67,21 +69,22 @@ export function SearchCard({ close }: TileProps<null> & { close?: () => void }) 
     if (!raw) return;
     if (isLocalPath(raw)) {
       await invoke("open_local_path", { path: raw }).catch(() => {});
-      close?.();
+      closeCard();
       return;
     }
     const first = matchedApps[0] ?? files[0];
     if (first) {
       await invoke("search_open", { id: first.id }).catch(() => {});
-      close?.();
+      closeCard();
       return;
     }
     await invoke("search_web", { query: raw }).catch(() => {});
-    close?.();
+    closeCard();
   };
 
   return (
-    <div className="sr-card">
+    <Card title="Search">
+      <div className="sr-card">
       <form className="sr-card__form" onSubmit={runSubmit}>
         <input
           className="sr-card__input"
@@ -99,7 +102,7 @@ export function SearchCard({ close }: TileProps<null> & { close?: () => void }) 
             className="sr-card__item"
             onClick={() => {
               void invoke("open_local_path", { path: query.trim() }).catch(() => {});
-              close?.();
+              closeCard();
             }}
           >
             <span>Open {query.trim()}</span>
@@ -113,7 +116,7 @@ export function SearchCard({ close }: TileProps<null> & { close?: () => void }) 
             className="sr-card__item"
             onClick={() => {
               void invoke("search_open", { id: item.id }).catch(() => {});
-              close?.();
+              closeCard();
             }}
           >
             <span>{item.name}</span>
@@ -127,7 +130,7 @@ export function SearchCard({ close }: TileProps<null> & { close?: () => void }) 
             className="sr-card__item"
             onClick={() => {
               void invoke("search_open", { id: item.id }).catch(() => {});
-              close?.();
+              closeCard();
             }}
           >
             <span>{item.name}</span>
@@ -140,7 +143,7 @@ export function SearchCard({ close }: TileProps<null> & { close?: () => void }) 
             className="sr-card__item"
             onClick={() => {
               void invoke("search_web", { query: query.trim() }).catch(() => {});
-              close?.();
+              closeCard();
             }}
           >
             <span>Search web for “{query.trim()}”</span>
@@ -148,7 +151,8 @@ export function SearchCard({ close }: TileProps<null> & { close?: () => void }) 
           </button>
         )}
       </div>
-    </div>
+      </div>
+    </Card>
   );
 }
 

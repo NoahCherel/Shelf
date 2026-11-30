@@ -1,14 +1,14 @@
 .gm-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.16);
-  padding: 0 calc(var(--t) * 0.2);
+  gap: calc(var(--T) * 0.16);
+  padding: 0 calc(var(--T) * 0.2);
 }
 
 .gm-tile__badge {
-  width: calc(var(--t) * 0.46);
-  height: calc(var(--t) * 0.46);
-  border-radius: calc(var(--t) * 0.14);
+  width: calc(var(--T) * 0.46);
+  height: calc(var(--T) * 0.46);
+  border-radius: calc(var(--T) * 0.14);
   background: #ea4335;
   color: #fff;
   display: inline-flex;
@@ -18,8 +18,8 @@
 }
 
 .gm-tile__badge svg {
-  width: calc(var(--t) * 0.26);
-  height: calc(var(--t) * 0.26);
+  width: calc(var(--T) * 0.26);
+  height: calc(var(--T) * 0.26);
 }
 
 .gm-tile__meta {
@@ -29,15 +29,15 @@
 }
 
 .gm-tile__count {
-  font-size: calc(var(--t) * 0.36);
+  font-size: calc(var(--T) * 0.36);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .gm-tile__sub {
-  font-size: calc(var(--t) * 0.17);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.17);
+  color: var(--muted);
 }
 
 .gm-card__tabs {
@@ -48,8 +48,8 @@
 
 .gm-card__tab {
   border: 0;
-  background: var(--hover);
-  color: var(--ink-soft);
+  background: var(--fill);
+  color: var(--muted);
   border-radius: 7px;
   padding: 4px 10px;
   font-size: 11.5px;
@@ -65,11 +65,11 @@
 .gm-card__search {
   width: 100%;
   box-sizing: border-box;
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
   padding: 6px 10px;
-  color: var(--ink);
+  color: var(--fg);
   font-size: 12px;
   margin-bottom: 8px;
 }
@@ -87,7 +87,7 @@
   flex-direction: column;
   gap: 2px;
   border: 0;
-  background: var(--hover);
+  background: var(--fill);
   border-radius: 8px;
   padding: 7px 9px;
   text-align: left;
@@ -95,18 +95,18 @@
 }
 
 .gm-card__msg:hover {
-  background: var(--pill);
+  background: var(--surface);
 }
 
 .gm-card__from {
   font-size: 11px;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .gm-card__subj {
   font-size: 12px;
-  color: var(--ink);
+  color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

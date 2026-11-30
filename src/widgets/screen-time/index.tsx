@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSettings } from "../../core/settings";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import {
   formatDuration,
@@ -92,7 +93,8 @@ export function ScreenTimeCard({ data }: TileProps<ScreenTimeSnapshot> & { close
   };
 
   return (
-    <div className="st-card">
+    <Card title="Screen Time">
+      <div className="st-card">
       <div className="st-card__head">
         <div className="st-card__tabs" role="tablist" aria-label="Timeframe">
           <button
@@ -248,7 +250,8 @@ export function ScreenTimeCard({ data }: TileProps<ScreenTimeSnapshot> & { close
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </Card>
   );
 }
 

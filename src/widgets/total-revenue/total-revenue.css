@@ -1,13 +1,13 @@
 .trv-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.16);
-  padding: 0 calc(var(--t) * 0.2);
+  gap: calc(var(--T) * 0.16);
+  padding: 0 calc(var(--T) * 0.2);
 }
 
 .trv-tile__ring {
-  width: calc(var(--t) * 0.62);
-  height: calc(var(--t) * 0.62);
+  width: calc(var(--T) * 0.62);
+  height: calc(var(--T) * 0.62);
   position: relative;
   flex-shrink: 0;
   display: inline-flex;
@@ -23,7 +23,7 @@
 
 .trv-tile__pct {
   position: absolute;
-  font-size: calc(var(--t) * 0.16);
+  font-size: calc(var(--T) * 0.16);
   font-weight: 700;
   color: #30d158;
   font-variant-numeric: tabular-nums;
@@ -37,15 +37,15 @@
 }
 
 .trv-tile__total {
-  font-size: calc(var(--t) * 0.34);
+  font-size: calc(var(--T) * 0.34);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .trv-tile__sub {
-  font-size: calc(var(--t) * 0.17);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.17);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -57,18 +57,18 @@
   justify-content: space-between;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--hairline);
   font-size: 12px;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .trv-card__input {
   width: 110px;
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   border-radius: 6px;
   padding: 4px 8px;
-  color: var(--ink);
+  color: var(--fg);
   font-size: 12px;
   text-align: right;
 }

@@ -44,5 +44,5 @@ export default defineWidget<StockQuote>({
   Tile: StockChartTile,
   Card: StockCard,
   provider: stockProvider,
-  menu: () => [{ label: "Change stock…", onClick: () => void emit("open-request", "widget:stock-chart") }],
+  menu: () => [{ label: "Change stock…", onClick: () => void emit("open-request", { target: "widget:stock-chart" }) }],
 });

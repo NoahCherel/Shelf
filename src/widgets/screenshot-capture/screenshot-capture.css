@@ -2,13 +2,13 @@
   display: flex;
   align-items: center;
   justify-content: space-evenly;
-  padding: 0 calc(var(--t) * 0.14);
-  gap: calc(var(--t) * 0.1);
+  padding: 0 calc(var(--T) * 0.14);
+  gap: calc(var(--T) * 0.1);
 }
 
 .sc-tile__btn {
-  width: calc(var(--t) * 0.56);
-  height: calc(var(--t) * 0.56);
+  width: calc(var(--T) * 0.56);
+  height: calc(var(--T) * 0.56);
   border-radius: 50%;
   border: 0;
   color: #fff;
@@ -25,8 +25,8 @@
 }
 
 .sc-tile__btn svg {
-  width: calc(var(--t) * 0.28);
-  height: calc(var(--t) * 0.28);
+  width: calc(var(--T) * 0.28);
+  height: calc(var(--T) * 0.28);
 }
 
 .sc-tile__btn--window {

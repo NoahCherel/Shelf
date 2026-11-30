@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Provider } from "../../core/provider";
 import { invoke, listen } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import { formatBytes } from "../downloads";
 import "./recycle-bin.css";
@@ -83,48 +84,50 @@ export function RecycleCard({ data, refresh }: TileProps<RecycleStatus>) {
   const status = data ?? SAMPLE_RECYCLE;
 
   return (
-    <div className="rb-card">
-      <div className="rb-card__head">
-        <span className="rb-card__stats">
-          {status.count} {status.count === 1 ? "item" : "items"} · {formatBytes(status.sizeBytes)}
-        </span>
-        <div className="rb-card__actions">
-          <button
-            type="button"
-            className="rb-card__btn"
-            onClick={() => void invoke("recycle_open").catch(() => {})}
-          >
-            Open
-          </button>
-          <button
-            type="button"
-            className="rb-card__btn rb-card__btn--danger"
-            disabled={status.count === 0}
-            onClick={async () => {
-              await invoke("recycle_empty").catch(() => {});
-              refresh?.();
-            }}
-          >
-            Empty
-          </button>
+    <Card title="Recycle Bin">
+      <div className="rb-card">
+        <div className="rb-card__head">
+          <span className="rb-card__stats">
+            {status.count} {status.count === 1 ? "item" : "items"} · {formatBytes(status.sizeBytes)}
+          </span>
+          <div className="rb-card__actions">
+            <button
+              type="button"
+              className="rb-card__btn"
+              onClick={() => void invoke("recycle_open").catch(() => {})}
+            >
+              Open
+            </button>
+            <button
+              type="button"
+              className="rb-card__btn rb-card__btn--danger"
+              disabled={status.count === 0}
+              onClick={async () => {
+                await invoke("recycle_empty").catch(() => {});
+                refresh?.();
+              }}
+            >
+              Empty
+            </button>
+          </div>
+        </div>
+
+        <div className="rb-card__list">
+          {status.items.length === 0 ? (
+            <div className="rb-card__empty">Recycle Bin is empty. Drop files onto the tile to delete them.</div>
+          ) : (
+            status.items.map((item) => (
+              <div key={`${item.originalPath}-${item.deletedMs}`} className="rb-card__row">
+                <span className="rb-card__name" title={item.originalPath}>
+                  {item.name}
+                </span>
+                <span className="rb-card__size">{formatBytes(item.sizeBytes)}</span>
+              </div>
+            ))
+          )}
         </div>
       </div>
-
-      <div className="rb-card__list">
-        {status.items.length === 0 ? (
-          <div className="rb-card__empty">Recycle Bin is empty. Drop files onto the tile to delete them.</div>
-        ) : (
-          status.items.map((item) => (
-            <div key={`${item.originalPath}-${item.deletedMs}`} className="rb-card__row">
-              <span className="rb-card__name" title={item.originalPath}>
-                {item.name}
-              </span>
-              <span className="rb-card__size">{formatBytes(item.sizeBytes)}</span>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
+    </Card>
   );
 }
 

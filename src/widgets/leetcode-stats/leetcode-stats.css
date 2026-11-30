@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--t) * 0.13) calc(var(--t) * 0.18);
+  padding: calc(var(--T) * 0.13) calc(var(--T) * 0.18);
 }
 
 .lc-tile__head {
@@ -10,9 +10,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: calc(var(--t) * 0.18);
+  font-size: calc(var(--T) * 0.18);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .lc-tile__streak {
@@ -24,12 +24,12 @@
   grid-template-columns: repeat(13, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 2px;
-  height: calc(var(--t) * 0.42);
+  height: calc(var(--T) * 0.42);
 }
 
 .lc-tile__cell {
   border-radius: 2px;
-  background: var(--hover);
+  background: var(--fill);
 }
 
 .lc-tile__cell--1 {
@@ -53,11 +53,11 @@
 
 .lc-card__input {
   flex: 1;
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
   padding: 6px 10px;
-  color: var(--ink);
+  color: var(--fg);
   font-size: 12px;
 }
 

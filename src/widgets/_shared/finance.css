@@ -1,13 +1,13 @@
 .fin-logo {
-  width: calc(var(--t) * 0.44);
-  height: calc(var(--t) * 0.44);
+  width: calc(var(--T) * 0.44);
+  height: calc(var(--T) * 0.44);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   font-weight: 800;
-  font-size: calc(var(--t) * 0.22);
+  font-size: calc(var(--T) * 0.22);
   flex-shrink: 0;
 }
 
@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--t) * 0.13) calc(var(--t) * 0.2);
+  padding: calc(var(--T) * 0.13) calc(var(--T) * 0.2);
 }
 
 .fin-chart-tile__head {
@@ -28,17 +28,17 @@
 .fin-chart-tile__brand {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--t) * 0.08);
+  gap: calc(var(--T) * 0.08);
 }
 
 .fin-chart-tile__title {
-  font-size: calc(var(--t) * 0.18);
-  color: var(--ink-soft);
+  font-size: calc(var(--T) * 0.18);
+  color: var(--muted);
   font-weight: 600;
 }
 
 .fin-chart-tile__delta {
-  font-size: calc(var(--t) * 0.17);
+  font-size: calc(var(--T) * 0.17);
   font-weight: 700;
   color: #30d158;
 }
@@ -55,13 +55,13 @@
 }
 
 .fin-chart-tile__amount {
-  font-size: calc(var(--t) * 0.34);
+  font-size: calc(var(--T) * 0.34);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .fin-chart-tile__spark {
-  width: calc(var(--t) * 1.15);
-  height: calc(var(--t) * 0.36);
+  width: calc(var(--T) * 1.15);
+  height: calc(var(--T) * 0.36);
 }

@@ -1,6 +1,7 @@
 import type { Provider } from "../../core/provider";
 import { invoke } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import "./downloads.css";
 
@@ -82,25 +83,27 @@ export function DownloadsTile({ data, preview }: TileProps<DownloadEntry[]>) {
 export function DownloadsCard({ data }: TileProps<DownloadEntry[]>) {
   const list = data ?? SAMPLE_DOWNLOADS;
   return (
-    <div className="dl-card">
-      {list.length === 0 ? (
-        <div className="dl-tile__sub" style={{ textAlign: "center", padding: "14px 0" }}>
-          Downloads folder is empty.
-        </div>
-      ) : (
-        list.map((item) => (
-          <button
-            key={item.path}
-            type="button"
-            className="dl-card__item"
-            onClick={() => void invoke("open_local_path", { path: item.path }).catch(() => {})}
-          >
-            <span className="dl-card__name">{item.name}</span>
-            <span className="dl-card__size">{item.isDir ? "Folder" : formatBytes(item.sizeBytes)}</span>
-          </button>
-        ))
-      )}
-    </div>
+    <Card title="Downloads">
+      <div className="dl-card">
+        {list.length === 0 ? (
+          <div className="dl-tile__sub" style={{ textAlign: "center", padding: "14px 0" }}>
+            Downloads folder is empty.
+          </div>
+        ) : (
+          list.map((item) => (
+            <button
+              key={item.path}
+              type="button"
+              className="dl-card__item"
+              onClick={() => void invoke("open_local_path", { path: item.path }).catch(() => {})}
+            >
+              <span className="dl-card__name">{item.name}</span>
+              <span className="dl-card__size">{item.isDir ? "Folder" : formatBytes(item.sizeBytes)}</span>
+            </button>
+          ))
+        )}
+      </div>
+    </Card>
   );
 }
 

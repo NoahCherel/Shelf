@@ -10,6 +10,7 @@ import { Tile } from "../../design/parts/Tile";
 import { SAMPLE_REVENUE, type RevenueData } from "../../providers/finance";
 import { money } from "../../providers/stripe";
 import "./finance.css";
+import "./stripe.css";
 
 export function BrandBadge({ label, color }: { label: string; color: string }) {
   return (

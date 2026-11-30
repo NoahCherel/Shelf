@@ -1,21 +1,21 @@
 .cmd-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.14);
-  padding: 0 calc(var(--t) * 0.22);
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.22);
 }
 
 .cmd-tile__prompt {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(var(--t) * 0.28);
+  font-size: calc(var(--T) * 0.28);
   font-weight: 700;
   color: #30d158;
 }
 
 .cmd-tile__text {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(var(--t) * 0.22);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.22);
+  color: var(--muted);
 }
 
 .cmd-card {
@@ -28,11 +28,11 @@
 .cmd-card__input {
   width: 100%;
   box-sizing: border-box;
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
   padding: 7px 10px;
-  color: var(--ink);
+  color: var(--fg);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 12px;
   outline: none;
@@ -56,8 +56,8 @@
   justify-content: space-between;
   gap: 8px;
   border: 0;
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--fg);
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
@@ -66,7 +66,7 @@
 }
 
 .cmd-card__item:hover {
-  background: var(--pill);
+  background: var(--surface);
 }
 
 .cmd-card__tag {

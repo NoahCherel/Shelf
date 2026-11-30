@@ -2,45 +2,45 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 calc(var(--t) * 0.16);
-  gap: calc(var(--t) * 0.12);
+  padding: 0 calc(var(--T) * 0.16);
+  gap: calc(var(--T) * 0.12);
 }
 
 .ro-tile__icon {
-  width: calc(var(--t) * 0.32);
-  height: calc(var(--t) * 0.32);
-  color: var(--ink-soft);
+  width: calc(var(--T) * 0.32);
+  height: calc(var(--T) * 0.32);
+  color: var(--muted);
   flex-shrink: 0;
 }
 
 .ro-tile__chips {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.08);
+  gap: calc(var(--T) * 0.08);
   min-width: 0;
   flex: 1;
   justify-content: flex-end;
 }
 
 .ro-tile__chip {
-  width: calc(var(--t) * 0.44);
-  height: calc(var(--t) * 0.44);
-  border-radius: calc(var(--t) * 0.12);
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  width: calc(var(--T) * 0.44);
+  height: calc(var(--T) * 0.44);
+  border-radius: calc(var(--T) * 0.12);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--t) * 0.18);
+  font-size: calc(var(--T) * 0.18);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
 }
 
 .ro-tile__chip:hover {
-  background: var(--pill);
+  background: var(--surface);
 }
 
 .ro-card {
@@ -61,8 +61,8 @@
 
 .ro-card__open {
   border: 0;
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--fg);
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
@@ -74,13 +74,13 @@
 }
 
 .ro-card__open:hover {
-  background: var(--pill);
+  background: var(--surface);
 }
 
 .ro-card__forget {
   border: 0;
   background: transparent;
-  color: var(--ink-mute);
+  color: var(--muted);
   font-size: 11px;
   cursor: pointer;
   padding: 4px 6px;
@@ -88,13 +88,13 @@
 }
 
 .ro-card__forget:hover {
-  color: var(--ink);
-  background: var(--hover);
+  color: var(--fg);
+  background: var(--fill);
 }
 
 .ro-card__empty {
   text-align: center;
   font-size: 12px;
-  color: var(--ink-mute);
+  color: var(--muted);
   padding: 16px 0;
 }

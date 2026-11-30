@@ -1,8 +1,8 @@
 .soc-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.16);
-  padding: 0 calc(var(--t) * 0.2);
+  gap: calc(var(--T) * 0.16);
+  padding: 0 calc(var(--T) * 0.2);
 }
 
 .soc-tile__meta {
@@ -12,15 +12,15 @@
 }
 
 .soc-tile__count {
-  font-size: calc(var(--t) * 0.36);
+  font-size: calc(var(--T) * 0.36);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .soc-tile__sub {
-  font-size: calc(var(--t) * 0.17);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.17);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

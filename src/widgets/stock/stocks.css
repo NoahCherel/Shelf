@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--t) * 0.14);
-  padding: 0 calc(var(--t) * 0.2);
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.2);
 }
 
 .stk-tile__left {
@@ -13,14 +13,14 @@
 }
 
 .stk-tile__sym {
-  font-size: calc(var(--t) * 0.26);
+  font-size: calc(var(--T) * 0.26);
   font-weight: 800;
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .stk-tile__name {
-  font-size: calc(var(--t) * 0.16);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.16);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -33,14 +33,14 @@
 }
 
 .stk-tile__price {
-  font-size: calc(var(--t) * 0.3);
+  font-size: calc(var(--T) * 0.3);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .stk-tile__chg {
-  font-size: calc(var(--t) * 0.16);
+  font-size: calc(var(--T) * 0.16);
   font-weight: 700;
   color: #30d158;
   font-variant-numeric: tabular-nums;
@@ -54,7 +54,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--t) * 0.13) calc(var(--t) * 0.2);
+  padding: calc(var(--T) * 0.13) calc(var(--T) * 0.2);
 }
 
 .stkc-tile__head {
@@ -72,15 +72,15 @@
 }
 
 .stkc-tile__spark {
-  width: calc(var(--t) * 1.15);
-  height: calc(var(--t) * 0.36);
+  width: calc(var(--T) * 1.15);
+  height: calc(var(--T) * 0.36);
 }
 
 .stkw-tile {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: calc(var(--t) * 0.14);
-  padding: calc(var(--t) * 0.13) calc(var(--t) * 0.18);
+  gap: calc(var(--T) * 0.14);
+  padding: calc(var(--T) * 0.13) calc(var(--T) * 0.18);
   align-items: center;
 }
 
@@ -91,15 +91,15 @@
 }
 
 .stkw-tile__sym {
-  font-size: calc(var(--t) * 0.19);
+  font-size: calc(var(--T) * 0.19);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .stkw-tile__price {
-  font-size: calc(var(--t) * 0.22);
+  font-size: calc(var(--T) * 0.22);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,11 +111,11 @@
 
 .stk-card__input {
   flex: 1;
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
   padding: 6px 10px;
-  color: var(--ink);
+  color: var(--fg);
   font-size: 12px;
   text-transform: uppercase;
 }

@@ -5,7 +5,7 @@
 }
 
 .sd-tile__icon {
-  width: calc(var(--t) * 0.44);
-  height: calc(var(--t) * 0.44);
-  color: var(--ink);
+  width: calc(var(--T) * 0.44);
+  height: calc(var(--T) * 0.44);
+  color: var(--fg);
 }

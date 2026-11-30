@@ -1,20 +1,20 @@
 .sr-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.14);
-  padding: 0 calc(var(--t) * 0.22);
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.22);
 }
 
 .sr-tile__icon {
-  width: calc(var(--t) * 0.3);
-  height: calc(var(--t) * 0.3);
-  color: var(--ink-soft);
+  width: calc(var(--T) * 0.3);
+  height: calc(var(--T) * 0.3);
+  color: var(--muted);
   flex-shrink: 0;
 }
 
 .sr-tile__text {
-  font-size: calc(var(--t) * 0.23);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.23);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -34,11 +34,11 @@
 
 .sr-card__input {
   flex: 1;
-  background: var(--hover);
-  border: 1px solid var(--hair);
+  background: var(--fill);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
   padding: 7px 10px;
-  color: var(--ink);
+  color: var(--fg);
   font-size: 12.5px;
   outline: none;
 }
@@ -61,8 +61,8 @@
   justify-content: space-between;
   gap: 8px;
   border: 0;
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--fg);
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
@@ -71,11 +71,11 @@
 }
 
 .sr-card__item:hover {
-  background: var(--pill);
+  background: var(--surface);
 }
 
 .sr-card__kind {
   font-size: 10.5px;
-  color: var(--ink-mute);
+  color: var(--muted);
   text-transform: uppercase;
 }

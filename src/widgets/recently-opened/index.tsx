@@ -1,6 +1,7 @@
 import type { Provider } from "../../core/provider";
 import { invoke } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import "./recently-opened.css";
 
@@ -61,33 +62,35 @@ export function RecentlyOpenedTile({ data, preview }: TileProps<RecentFileItem[]
 export function RecentlyOpenedCard({ data, refresh }: TileProps<RecentFileItem[]>) {
   const items = data ?? SAMPLE_RECENT;
   return (
-    <div className="ro-card">
-      {items.length === 0 ? (
-        <div className="ro-card__empty">No recently opened items.</div>
-      ) : (
-        items.slice(0, 12).map((item) => (
-          <div key={item.id} className="ro-card__row">
-            <button
-              type="button"
-              className="ro-card__open"
-              onClick={() => void invoke("search_open", { id: item.id }).catch(() => {})}
-            >
-              {item.name}
-            </button>
-            <button
-              type="button"
-              className="ro-card__forget"
-              onClick={async () => {
-                await invoke("search_forget_file", { id: item.id }).catch(() => {});
-                refresh?.();
-              }}
-            >
-              Forget
-            </button>
-          </div>
-        ))
-      )}
-    </div>
+    <Card title="Recently Opened">
+      <div className="ro-card">
+        {items.length === 0 ? (
+          <div className="ro-card__empty">No recently opened items.</div>
+        ) : (
+          items.slice(0, 12).map((item) => (
+            <div key={item.id} className="ro-card__row">
+              <button
+                type="button"
+                className="ro-card__open"
+                onClick={() => void invoke("search_open", { id: item.id }).catch(() => {})}
+              >
+                {item.name}
+              </button>
+              <button
+                type="button"
+                className="ro-card__forget"
+                onClick={async () => {
+                  await invoke("search_forget_file", { id: item.id }).catch(() => {});
+                  refresh?.();
+                }}
+              >
+                Forget
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+    </Card>
   );
 }
 

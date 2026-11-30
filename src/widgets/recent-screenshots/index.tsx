@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Provider } from "../../core/provider";
 import { invoke } from "../../core/tauri";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import "./recent-screenshots.css";
 
@@ -89,51 +90,53 @@ export function RecentScreenshotsCard({ data }: TileProps<ScreenshotEntry[]>) {
   };
 
   return (
-    <div className="rs-card">
-      {list.length === 0 ? (
-        <div className="rs-tile__placeholder" style={{ textAlign: "center", padding: "14px 0" }}>
-          No screenshots found in Pictures\Screenshots.
-        </div>
-      ) : (
-        <>
-          <div className="rs-card__strip">
-            {list.slice(0, 6).map((shot, idx) => (
-              <button
-                key={shot.path}
-                type="button"
-                className={`rs-card__pick ${idx === selectedIdx ? "rs-card__pick--on" : ""}`}
-                onClick={() => {
-                  setSelectedIdx(idx);
-                  setOcrText(null);
-                }}
-              >
-                <img src={shot.dataUrl} alt={shot.name} />
-              </button>
-            ))}
+    <Card title="Recent Screenshots">
+      <div className="rs-card">
+        {list.length === 0 ? (
+          <div className="rs-tile__placeholder" style={{ textAlign: "center", padding: "14px 0" }}>
+            No screenshots found in Pictures\Screenshots.
           </div>
-          {selected && (
-            <div className="rs-card__actions">
-              <button
-                type="button"
-                className="rs-card__btn"
-                onClick={() => void invoke("open_local_path", { path: selected.path }).catch(() => {})}
-              >
-                Open
-              </button>
-              <button
-                type="button"
-                className="rs-card__btn rs-card__btn--primary"
-                disabled={busy}
-                onClick={() => void runOcr()}
-              >
-                {busy ? "Reading…" : "Extract text (OCR)"}
-              </button>
+        ) : (
+          <>
+            <div className="rs-card__strip">
+              {list.slice(0, 6).map((shot, idx) => (
+                <button
+                  key={shot.path}
+                  type="button"
+                  className={`rs-card__pick ${idx === selectedIdx ? "rs-card__pick--on" : ""}`}
+                  onClick={() => {
+                    setSelectedIdx(idx);
+                    setOcrText(null);
+                  }}
+                >
+                  <img src={shot.dataUrl} alt={shot.name} />
+                </button>
+              ))}
             </div>
-          )}
-          {ocrText != null && <div className="rs-card__ocr">{ocrText}</div>}
-        </>
-      )}
-    </div>
+            {selected && (
+              <div className="rs-card__actions">
+                <button
+                  type="button"
+                  className="rs-card__btn"
+                  onClick={() => void invoke("open_local_path", { path: selected.path }).catch(() => {})}
+                >
+                  Open
+                </button>
+                <button
+                  type="button"
+                  className="rs-card__btn rs-card__btn--primary"
+                  disabled={busy}
+                  onClick={() => void runOcr()}
+                >
+                  {busy ? "Reading…" : "Extract text (OCR)"}
+                </button>
+              </div>
+            )}
+            {ocrText != null && <div className="rs-card__ocr">{ocrText}</div>}
+          </>
+        )}
+      </div>
+    </Card>
   );
 }
 

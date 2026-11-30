@@ -24,8 +24,8 @@
 
 .wp-card__tab {
   border: 0;
-  background: var(--hover);
-  color: var(--ink-soft);
+  background: var(--fill);
+  color: var(--muted);
   border-radius: 7px;
   padding: 5px 10px;
   font-size: 11.5px;
@@ -50,7 +50,7 @@
   border-radius: 8px;
   overflow: hidden;
   height: 62px;
-  background: var(--hover);
+  background: var(--fill);
   cursor: pointer;
 }
 
@@ -66,5 +66,5 @@
   align-items: center;
   justify-content: space-between;
   font-size: 11.5px;
-  color: var(--ink-soft);
+  color: var(--muted);
 }

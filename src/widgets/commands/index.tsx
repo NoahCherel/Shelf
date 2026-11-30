@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "../../core/tauri";
 import { useTimers } from "../../core/timers";
 import { defineWidget, type TileProps } from "../../core/widget";
+import { Card } from "../../design/parts/Card";
 import { Tile } from "../../design/parts/Tile";
 import "./commands.css";
 
@@ -77,9 +78,10 @@ export function CommandsTile() {
   );
 }
 
-export function CommandsCard({ close }: TileProps<null> & { close?: () => void }) {
+export function CommandsCard(_props: TileProps<null>) {
   const [query, setQuery] = useState("");
   const [apps, setApps] = useState<AppEntry[]>([]);
+  const closeCard = () => void invoke("close_card").catch(() => {});
 
   useEffect(() => {
     void invoke<AppEntry[]>("search_apps")
@@ -110,38 +112,40 @@ export function CommandsCard({ close }: TileProps<null> & { close?: () => void }
     const first = matched[0];
     if (!first) return;
     await first.run();
-    close?.();
+    closeCard();
   };
 
   return (
-    <div className="cmd-card">
-      <form onSubmit={onSubmit}>
-        <input
-          className="cmd-card__input"
-          placeholder="Type a word to launch an app or action…"
-          aria-label="Run command"
-          autoFocus
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </form>
-      <div className="cmd-card__list">
-        {matched.map((cmd) => (
-          <button
-            key={cmd.id}
-            type="button"
-            className="cmd-card__item"
-            onClick={async () => {
-              await cmd.run();
-              close?.();
-            }}
-          >
-            <span>{cmd.label}</span>
-            <span className="cmd-card__tag">{cmd.tag}</span>
-          </button>
-        ))}
+    <Card title="Commands">
+      <div className="cmd-card">
+        <form onSubmit={onSubmit}>
+          <input
+            className="cmd-card__input"
+            placeholder="Type a word to launch an app or action…"
+            aria-label="Run command"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </form>
+        <div className="cmd-card__list">
+          {matched.map((cmd) => (
+            <button
+              key={cmd.id}
+              type="button"
+              className="cmd-card__item"
+              onClick={async () => {
+                await cmd.run();
+                closeCard();
+              }}
+            >
+              <span>{cmd.label}</span>
+              <span className="cmd-card__tag">{cmd.tag}</span>
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+    </Card>
   );
 }
 

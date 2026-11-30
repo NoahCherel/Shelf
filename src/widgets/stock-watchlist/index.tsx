@@ -131,5 +131,5 @@ export default defineWidget<StockQuote[]>({
   Tile: StockWatchlistTile,
   Card: StockWatchlistCard,
   provider: stockWatchlistProvider,
-  menu: () => [{ label: "Edit watchlist…", onClick: () => void emit("open-request", "widget:stock-watchlist") }],
+  menu: () => [{ label: "Edit watchlist…", onClick: () => void emit("open-request", { target: "widget:stock-watchlist" }) }],
 });

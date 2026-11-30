@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--t) * 0.14);
-  padding: 0 calc(var(--t) * 0.22);
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.22);
 }
 
 .ghn-tile__meta {
@@ -13,15 +13,15 @@
 }
 
 .ghn-tile__count {
-  font-size: calc(var(--t) * 0.38);
+  font-size: calc(var(--T) * 0.38);
   font-weight: 700;
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .ghn-tile__sub {
-  font-size: calc(var(--t) * 0.17);
-  color: var(--ink-mute);
+  font-size: calc(var(--T) * 0.17);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30,8 +30,8 @@
 .gho-tile {
   display: flex;
   align-items: center;
-  gap: calc(var(--t) * 0.14);
-  padding: 0 calc(var(--t) * 0.18);
+  gap: calc(var(--T) * 0.14);
+  padding: 0 calc(var(--T) * 0.18);
 }
 
 .gho-tile__rows {
@@ -45,11 +45,11 @@
 .gho-tile__row {
   display: flex;
   justify-content: space-between;
-  font-size: calc(var(--t) * 0.16);
-  color: var(--ink-soft);
+  font-size: calc(var(--T) * 0.16);
+  color: var(--muted);
 }
 
 .gho-tile__row strong {
-  color: var(--ink);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
