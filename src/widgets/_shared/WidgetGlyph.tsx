@@ -183,6 +183,28 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "search") {
+    return (
+      <span className="wglyph" style={{ background: "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="6" />
+          <path d="m19 19-3.5-3.5" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "commands") {
+    return (
+      <span className="wglyph" style={{ background: "#30d158" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 8 4 4-4 4" />
+          <path d="M12 16h6" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "screenshot-capture" || id === "recent-screenshots") {
     return (
       <span className="wglyph" style={{ background: "#bf5af2" }} aria-hidden="true">
