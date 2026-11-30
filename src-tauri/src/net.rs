@@ -20,10 +20,30 @@ pub struct HttpGet {
     secret: Option<SecretRef>,
 }
 
+#[derive(Deserialize)]
+pub struct HttpRequest {
+    method: Option<String>,
+    url: String,
+    headers: Option<HashMap<String, String>>,
+    body: Option<String>,
+    secret: Option<SecretRef>,
+}
+
 #[derive(Serialize)]
 pub struct HttpResponse {
     status: u16,
     body: String,
+}
+
+fn parse_method(method: Option<&str>) -> Result<reqwest::Method, String> {
+    match method.unwrap_or("GET").to_ascii_uppercase().as_str() {
+        "GET" => Ok(reqwest::Method::GET),
+        "POST" => Ok(reqwest::Method::POST),
+        "PUT" => Ok(reqwest::Method::PUT),
+        "PATCH" => Ok(reqwest::Method::PATCH),
+        "DELETE" => Ok(reqwest::Method::DELETE),
+        _ => Err("method not allowed".into()),
+    }
 }
 
 pub fn client() -> reqwest::Client {
@@ -77,16 +97,36 @@ fn failure_text(connect: bool, timeout: bool, chain: &str) -> String {
 /// turn into their own typed error.
 #[tauri::command]
 pub async fn http_get(client: State<'_, reqwest::Client>, req: HttpGet) -> Result<HttpResponse, String> {
-    if !allowed_url(&req.url, req.secret.is_some()) {
+    send(client.inner(), reqwest::Method::GET, req.url, req.headers, None, req.secret).await
+}
+
+#[tauri::command]
+pub async fn http_request(client: State<'_, reqwest::Client>, req: HttpRequest) -> Result<HttpResponse, String> {
+    let method = parse_method(req.method.as_deref())?;
+    send(client.inner(), method, req.url, req.headers, req.body, req.secret).await
+}
+
+async fn send(
+    client: &reqwest::Client,
+    method: reqwest::Method,
+    url: String,
+    headers: Option<HashMap<String, String>>,
+    body: Option<String>,
+    secret: Option<SecretRef>,
+) -> Result<HttpResponse, String> {
+    if !allowed_url(&url, secret.is_some()) {
         return Err("url not allowed".into());
     }
-    let mut request = client.get(&req.url);
-    for (k, v) in req.headers.unwrap_or_default() {
+    let mut request = client.request(method, &url);
+    for (k, v) in headers.unwrap_or_default() {
         request = request.header(k, v);
     }
-    if let Some(secret) = req.secret {
+    if let Some(secret) = secret {
         let value = crate::secrets::get(&secret.id).ok_or("no secret")?;
         request = request.header(secret.header, header_value(secret.prefix.as_deref(), &value));
+    }
+    if let Some(body) = body {
+        request = request.body(body);
     }
     let response = request.send().await.map_err(|e| {
         let (connect, timeout) = (e.is_connect(), e.is_timeout());
@@ -113,6 +153,16 @@ mod tests {
         assert!(!allowed_url("http://api.stripe.com/v1", true));
         assert!(allowed_url("http://example.test", false));
         assert!(!allowed_url("file:///c:/x", false));
+    }
+
+    #[test]
+    fn parse_method_accepts_standard_verbs_only() {
+        assert_eq!(parse_method(None).unwrap(), reqwest::Method::GET);
+        assert_eq!(parse_method(Some("post")).unwrap(), reqwest::Method::POST);
+        assert_eq!(parse_method(Some("PUT")).unwrap(), reqwest::Method::PUT);
+        assert_eq!(parse_method(Some("patch")).unwrap(), reqwest::Method::PATCH);
+        assert_eq!(parse_method(Some("DELETE")).unwrap(), reqwest::Method::DELETE);
+        assert!(parse_method(Some("TRACE")).is_err());
     }
 }
 

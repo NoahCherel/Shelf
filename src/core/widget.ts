@@ -67,6 +67,8 @@ export interface WidgetDef<D = any> {
   cardWidth?: number;
   /** A shared panel to open on click, instead of a card of its own. */
   panel?: "quick";
+  /** Marks newly added widgets with a red dot in the picker until clicked. */
+  isNew?: boolean;
   provider?: Provider<D>;
   sample?: D;
   menu?: (ctx: MenuCtx) => MenuItem[];

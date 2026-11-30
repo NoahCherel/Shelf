@@ -183,6 +183,26 @@
   height: 11px;
 }
 
+.pick__new {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--error);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.side__new {
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--error);
+  flex: none;
+}
+
 .pick__name {
   font-size: 12px;
   font-weight: 500;

@@ -62,3 +62,53 @@ pub fn card_window_state() -> String {
     let h = HWND(h.0);
     unsafe { format!("card window visible {}, minimized {}", IsWindowVisible(h).as_bool(), IsIconic(h).as_bool()) }
 }
+
+fn read_log_tail(path: &std::path::Path, max_lines: usize) -> Vec<String> {
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    let lines: Vec<String> = text.lines().map(String::from).collect();
+    let start = lines.len().saturating_sub(max_lines);
+    lines[start..].to_vec()
+}
+
+#[tauri::command(async)]
+pub fn diag_report() -> serde_json::Value {
+    let log_path = crate::store::app_dir().join("diag.log");
+    serde_json::json!({
+        "os": "Windows",
+        "arch": std::env::consts::ARCH,
+        "displays": crate::shell::displays::displays_list(),
+        "logTail": read_log_tail(&log_path, 120),
+    })
+}
+
+#[tauri::command(async)]
+pub fn diag_save_feedback(report: String) -> Result<String, String> {
+    let dir = crate::store::app_dir().join("feedback");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let ts = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let path = dir.join(format!("feedback-{ts}.txt"));
+    std::fs::write(&path, report.as_bytes()).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn log_tail_keeps_last_lines() {
+        let dir = std::env::temp_dir().join(format!("shelf-diag-test-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let file = dir.join("diag.log");
+        let content = (1..=10).map(|i| format!("line {i}")).collect::<Vec<_>>().join("\n");
+        std::fs::write(&file, content).unwrap();
+        let tail = read_log_tail(&file, 3);
+        assert_eq!(tail, vec!["line 8", "line 9", "line 10"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

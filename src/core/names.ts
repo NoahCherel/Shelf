@@ -16,4 +16,5 @@ export const STORE = {
   automations: "automations",
   deepseekHistory: "deepseek-history",
   glmHistory: "glm-history",
+  seen: "seen",
 } as const;

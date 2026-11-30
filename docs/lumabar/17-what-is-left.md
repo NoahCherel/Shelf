@@ -4,7 +4,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 
 ## Bilan global en chiffres
 
-- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **78 / 90 faites**. Sur les 12 autres : **5 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-060` sans points « Nouveau », `F-068` sans mise à jour ni feedback, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
+- **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
 - **Catalogue de widgets :** **19 / 103 widgets du catalogue** (+ 1 widget propre à Shelf `system-status`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **84 widgets du catalogue** (+ **5 widgets hors-catalogue G-14**) à créer.
@@ -104,7 +104,7 @@ Dans `src/widgets/apps/`, `src-tauri/src/apps/` et `src-tauri/src/shell/keys.rs`
 
 ---
 
-### 1.5. Gestion des widgets (`F-055` à `F-061`) — 6,5 / 7 faits
+### 1.5. Gestion des widgets (`F-055` à `F-061`) — 7 / 7 faits
 
 Dans `src/windows/picker/` :
 - ✅ `F-055` : Menu clic droit sur le dock (`Widgets…`, `Settings`, `Lock dock`, `Quit`)
@@ -112,19 +112,13 @@ Dans `src/windows/picker/` :
 - ✅ `F-057` : Vraies tuiles dans le sélecteur ; clic pour ajouter ou retirer
 - ✅ `F-058` : Badges `−` sur le dock pendant que le sélecteur est ouvert
 - ✅ `F-059` : Glisser pour réordonner les widgets
-- ✅ `F-060` *(en partie)* : Coches (`Check marks`) sur les widgets déjà présents dans la barre (y compris rangés dans un dossier)
+- ✅ `F-060` : Coches (`Check marks`) sur les widgets déjà présents dans la barre (y compris rangés dans un dossier) et points rouges « Nouveau » (*Red new dots*) sur les nouveaux widgets dans le sélecteur et les nouvelles options dans Settings (`src/core/seen.ts`)
 - ✅ `F-061` : Affichage de données d'exemple tant qu'un compte n'est pas connecté
 - ✅ `F-061b` : **Dossiers de widgets** (façon macOS/iOS) : glisser-maintenir un widget sur un autre (ou via clic droit *New folder* / *Move to*) pour les regrouper dans une tuile carrée à grille 2×2 ; clic pour ouvrir la carte dossier avec tuiles live, titre éditable, navigation vers les cartes de détail avec bouton retour, sortie vers le dock et dégroupage (`src/core/folderWidget.tsx`, `src/widgets/_shared/FolderCard.tsx`)
 
-**Ce qu'il reste à faire :**
-
-| ID | Priorité | Fonctionnalité Lumabar | État dans Shelf |
-| --- | --- | --- | --- |
-| **F-060** *(partiel)* | P2 | **Points rouges « Nouveau » (*Red new dots*)** sur les nouveaux widgets dans le sélecteur et les nouvelles options dans Settings | ❌ **Absent** |
-
 ---
 
-### 1.6. Réglages / Settings (`F-062` à `F-068`) — 6 / 7 faits
+### 1.6. Réglages / Settings (`F-062` à `F-068`) — 7 / 7 faits
 
 Dans `src/windows/settings/schema.ts` :
 - ✅ `F-062` : Fenêtre style Réglages Système Mac
@@ -133,14 +127,9 @@ Dans `src/windows/settings/schema.ts` :
 - ✅ `F-065` : Mode barre des tâches Windows et lancement au démarrage
 - ✅ `F-066` : Format 12/24 heures et affichage des secondes
 - ✅ `F-067` : Interrupteurs pour les noms au survol et les aperçus de fenêtres
+- ✅ `F-068` : Vérification de mise à jour (GitHub Releases, notice conservée si fermée) et formulaire de Feedback (message, captures, rapport diagnostic avec logs/config sans clés) dans `About` (`controls.tsx`, `diag.rs`)
 - ✅ *(Lié à F-017..019)* : Réglage `Displays` (`One screen`, `All screens`, `Follow pointer`) et liste `Screen` dans la section Dock
 - ✅ *(Lié à F-076..081)* : Page `Automations`, entre General et About : *AI limits*, *Alert sound* (choisir un son le joue) et *Quiet hours* (*From* / *To*). Les automatisations qui attendent leur widget y ajouteront leur interrupteur
-
-**Ce qu'il reste à faire :**
-
-| ID | Priorité | Fonctionnalité Lumabar | État dans Shelf |
-| --- | --- | --- | --- |
-| **F-068** *(partiel)* | P3 | **Vérification de mise à jour, notice de mise à jour et formulaire de Feedback** (message, captures, rapport avec logs/config) dans `About` | ⚠️ **Partiel** (`About` affiche la version statique ; pas d'auto-updater ni de formulaire de feedback, conformément à G-17 pour un outil privé) |
 
 ---
 

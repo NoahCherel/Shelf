@@ -3,8 +3,9 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { invoke } from "../../core/tauri";
 import { followLook } from "../../core/look";
 import { defaults, useSettings } from "../../core/settings";
+import { useSeen } from "../../core/seen";
 import { SettingsWindow } from "./SettingsWindow";
-import { Section } from "./controls";
+import { isNewerVersion, Section } from "./controls";
 import { ACCENTS, section, SCHEMA, slider, toggle } from "./schema";
 
 vi.mock("../../core/tauri", () => ({
@@ -22,6 +23,7 @@ beforeEach(() => {
   mockInvoke.mockReset();
   mockInvoke.mockResolvedValue(null);
   useSettings.setState({ ...defaults() });
+  useSeen.setState({ widgets: [], settings: [], loaded: true });
 });
 
 it("a switch Windows refuses goes back to what Windows says", async () => {
@@ -302,4 +304,49 @@ it("rereads launch at startup when the window comes back", async () => {
   on = false; // turned off in Task Manager meanwhile
   fireEvent.focus(window);
   await waitFor(() => expect(toggleEl.getAttribute("aria-checked")).toBe("false"));
+});
+
+describe("update check, feedback and red new dots", () => {
+  it("compares semantic versions accurately", () => {
+    expect(isNewerVersion("v1.3.0", "1.2.3")).toBe(true);
+    expect(isNewerVersion("1.2.3", "1.2.3")).toBe(false);
+    expect(isNewerVersion("1.2.2", "1.2.3")).toBe(false);
+  });
+
+  it("checks for updates and allows dismissing an available update", async () => {
+    mockInvoke.mockImplementation(async (cmd) => {
+      if (cmd === "http_get") return { status: 200, body: JSON.stringify({ tag_name: "v2.0.0", html_url: "https://example.test/rel" }) };
+      return null;
+    });
+    render(<SettingsWindow />);
+    open("About");
+    fireEvent.click(screen.getByRole("button", { name: "Check for updates" }));
+    await screen.findByText("Update available: v2.0.0");
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(useSettings.getState().dismissedUpdate).toBe("v2.0.0");
+  });
+
+  it("saves feedback with diagnostics", async () => {
+    mockInvoke.mockImplementation(async (cmd) => {
+      if (cmd === "diag_report") return { os: "Windows", arch: "x86_64", displays: [], logTail: [] };
+      if (cmd === "diag_save_feedback") return "C:\\Shelf\\feedback\\feedback-1.txt";
+      return null;
+    });
+    render(<SettingsWindow />);
+    open("About");
+    fireEvent.change(screen.getByRole("textbox", { name: "Feedback message" }), { target: { value: "Glass looks great" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save report" }));
+    await screen.findByText(/Saved: C:\\Shelf\\feedback\\feedback-1\.txt/);
+    expect(mockInvoke).toHaveBeenCalledWith("diag_save_feedback", { report: expect.stringContaining("Glass looks great") });
+  });
+
+  it("shows red new dots on new settings and clears them when leaving the page", () => {
+    render(<SettingsWindow />);
+    expect(screen.getByRole("button", { name: "Dock" }).querySelector(".side__new")).toBeTruthy();
+    open("Dock");
+    expect(document.querySelector(".setting__new")).toBeTruthy();
+    open("General");
+    expect(useSeen.getState().settings).toContain("display");
+    expect(screen.getByRole("button", { name: "Dock" }).querySelector(".side__new")).toBeNull();
+  });
 });

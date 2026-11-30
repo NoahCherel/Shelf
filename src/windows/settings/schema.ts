@@ -16,6 +16,8 @@ interface Common {
   onChange?: (value: never) => void;
   /** Shown but out of use while this holds, as when another setting overrides it. */
   disabledWhen?: (s: SettingsData) => boolean;
+  /** Marks a recently added setting with a red dot until seen. */
+  isNew?: boolean;
 }
 
 export type RowDef =
@@ -29,7 +31,9 @@ export type RowDef =
   | (Common & { kind: "time" })
   | (Common & { kind: "image" })
   | (Common & { kind: "action"; run: () => void; danger?: boolean })
-  | (Common & { kind: "version" });
+  | (Common & { kind: "version" })
+  | (Common & { kind: "update" })
+  | (Common & { kind: "feedback" });
 
 export interface SectionDef {
   title?: string;
@@ -114,7 +118,7 @@ export const SCHEMA: PageDef[] = [
             { value: "light", label: "Light" },
           ],
         }),
-        { kind: "accent", key: "accent", label: "Accent", tip: "Used for switches, rings, the open-app dots and highlights. Album art follows the cover of what's playing." },
+        { kind: "accent", key: "accent", label: "Accent", tip: "Used for switches, rings, the open-app dots and highlights. Album art follows the cover of what's playing.", isNew: true },
       ]),
     ],
   },
@@ -141,6 +145,7 @@ export const SCHEMA: PageDef[] = [
             { value: "follow", label: "Follow pointer" },
           ],
           onChange: moveDock,
+          isNew: true,
         }),
         {
           kind: "screen",
@@ -252,7 +257,7 @@ export const SCHEMA: PageDef[] = [
     title: "Automations",
     groups: [
       section("Alerts", [
-        toggle("automations.aiLimits", { label: "AI limits", tip: "Warns when a Claude limit reaches 80%, and again at 95%." }),
+        toggle("automations.aiLimits", { label: "AI limits", tip: "Warns when a Claude limit reaches 80%, and again at 95%.", isNew: true }),
         select("alertTone", {
           label: "Alert sound",
           tip: "Played with each alert. Picking one plays it.",
@@ -266,10 +271,11 @@ export const SCHEMA: PageDef[] = [
             { value: "alarm", label: "Alarm" },
           ],
           onChange: (name: never) => void invoke("play_tone", { name }).catch(() => {}),
+          isNew: true,
         }),
       ]),
       section("Quiet hours", [
-        toggle("quietHours.on", { label: "Quiet hours", tip: "Holds every alert during these hours. Held alerts show when quiet hours end." }),
+        toggle("quietHours.on", { label: "Quiet hours", tip: "Holds every alert during these hours. Held alerts show when quiet hours end.", isNew: true }),
         time("quietHours.from", { label: "From", tip: "Quiet hours can run past midnight.", disabledWhen: quietOff }),
         time("quietHours.to", { label: "To", tip: "Quiet hours can run past midnight.", disabledWhen: quietOff }),
       ]),
@@ -279,7 +285,13 @@ export const SCHEMA: PageDef[] = [
     id: "about",
     title: "About",
     groups: [
-      section(undefined, [{ kind: "version", key: "version", label: "Version", tip: "A private build, rebuilt from source." }]),
+      section(undefined, [
+        { kind: "version", key: "version", label: "Version", tip: "A private build, rebuilt from source." },
+        { kind: "update", key: "update", label: "Updates", tip: "Checks GitHub Releases for a newer version of Shelf." },
+      ]),
+      section("Feedback", [
+        { kind: "feedback", key: "feedback", label: "Send feedback", tip: "Describe a bug or idea, attach screenshots, and bundle a diagnostic report without any API keys." },
+      ]),
     ],
   },
 ];

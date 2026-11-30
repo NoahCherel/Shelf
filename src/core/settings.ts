@@ -52,6 +52,8 @@ export interface SettingsData {
   alertTone: AlertTone;
   /** One switch per automation. */
   automations: { aiLimits: boolean };
+  /** Tag name of an update notice the user dismissed from About. */
+  dismissedUpdate: string | null;
 }
 
 export const ALERT_TONES = ["none", "notify", "calendar", "chimes", "ding", "tada", "alarm"] as const;
@@ -92,6 +94,7 @@ export function defaults(): SettingsData {
     quietHours: { on: false, from: "22:00", to: "08:00" },
     alertTone: "notify",
     automations: { aiLimits: true },
+    dismissedUpdate: null,
   };
 }
 
@@ -138,6 +141,7 @@ export function sanitize(raw: unknown): SettingsData {
     quietHours: { on: bool(quiet.on, d.quietHours.on), from: clock(quiet.from, d.quietHours.from), to: clock(quiet.to, d.quietHours.to) },
     alertTone: oneOf(raw.alertTone, ALERT_TONES, d.alertTone),
     automations: { aiLimits: bool(automations.aiLimits, d.automations.aiLimits) },
+    dismissedUpdate: typeof raw.dismissedUpdate === "string" && raw.dismissedUpdate.trim() ? raw.dismissedUpdate.trim() : null,
   };
 }
 

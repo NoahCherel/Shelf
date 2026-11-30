@@ -1,13 +1,32 @@
 import { saveStartImage, shrinkImage } from "../../core/startImage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSeen } from "../../core/seen";
 import { appVersion, invoke, listen } from "../../core/tauri";
 import { Switch } from "../../design/parts/Switch";
 import { useSettings } from "../../core/settings";
+import { httpGet } from "../../providers/http";
 import { ACCENTS, readPath, writePath, type RowDef, type SectionDef } from "./schema";
+
+export function isNewerVersion(latest: string, current: string): boolean {
+  const parse = (v: string) => v.trim().replace(/^v/i, "").split("-")[0].split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const a = parse(latest);
+  const b = parse(current);
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    const x = a[i] ?? 0;
+    const y = b[i] ?? 0;
+    if (x > y) return true;
+    if (x < y) return false;
+  }
+  return false;
+}
 
 function useValue<V>(key: string): [V, (value: V) => void] {
   const value = useSettings(() => readPath(key)) as V;
-  return [value, (next) => writePath(key, next)];
+  return [value, (next) => {
+    useSeen.getState().markSetting(key);
+    writePath(key, next);
+  }];
 }
 
 function ToggleRow({ row }: { row: Extract<RowDef, { kind: "toggle" }> }) {
@@ -215,6 +234,161 @@ function VersionRow() {
   return <span className="version">{version}</span>;
 }
 
+function UpdateRow() {
+  const dismissed = useSettings((s) => s.dismissedUpdate);
+  const updateSettings = useSettings((s) => s.update);
+  const [state, setState] = useState<{ kind: "idle" | "checking" | "latest" | "available" | "error"; tag?: string; url?: string; message?: string }>({
+    kind: "idle",
+  });
+
+  const check = async () => {
+    setState({ kind: "checking" });
+    try {
+      const current = (await appVersion()) || "0.1.0";
+      const res = await httpGet({
+        url: "https://api.github.com/repos/NoahCherel/Shelf/releases/latest",
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (res.status === 404) {
+        setState({ kind: "latest" });
+        return;
+      }
+      if (res.status >= 400) {
+        setState({ kind: "error", message: `Could not check (${res.status}).` });
+        return;
+      }
+      const data = JSON.parse(res.body) as { tag_name?: string; html_url?: string };
+      const tag = data.tag_name ?? "";
+      if (tag && isNewerVersion(tag, current)) {
+        setState({ kind: "available", tag, url: data.html_url ?? "https://github.com/NoahCherel/Shelf/releases" });
+      } else {
+        setState({ kind: "latest" });
+      }
+    } catch (e) {
+      const msg = typeof e === "object" && e && "message" in e ? String((e as { message: string }).message) : "Could not check for updates.";
+      setState({ kind: "error", message: msg });
+    }
+  };
+
+  return (
+    <div className="update-row">
+      {state.kind === "available" && state.tag ? (
+        <>
+          <span className="update-row__status">Update available: {state.tag}</span>
+          <button type="button" className="field-button" onClick={() => void invoke("search_open", { target: state.url }).catch(() => {})}>
+            Open release
+          </button>
+          <button type="button" className="field-button" onClick={() => updateSettings({ dismissedUpdate: state.tag ?? null })}>
+            Dismiss
+          </button>
+        </>
+      ) : (
+        <>
+          {state.kind === "latest" && <span className="update-row__status">Up to date</span>}
+          {state.kind === "error" && <span className="update-row__status update-row__status--error">{state.message}</span>}
+          {state.kind === "idle" && dismissed && (
+            <span className="update-row__status">Update {dismissed} available</span>
+          )}
+          <button type="button" className="field-button" disabled={state.kind === "checking"} onClick={() => void check()}>
+            {state.kind === "checking" ? "Checking…" : "Check for updates"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function FeedbackRow() {
+  const [message, setMessage] = useState("");
+  const [shots, setShots] = useState<string[]>([]);
+  const [includeDiag, setIncludeDiag] = useState(true);
+  const [status, setStatus] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const buildReport = async () => {
+    const version = (await appVersion().catch(() => "")) || "unknown";
+    const lines = [`Shelf Feedback (${version})`, "", message.trim() || "(no message)"];
+    if (shots.length > 0) lines.push("", `Screenshots: ${shots.join(", ")}`);
+    if (includeDiag) {
+      const diag = await invoke("diag_report").catch(() => null);
+      const { update: _u, load: _l, ...settings } = useSettings.getState();
+      lines.push("", "--- Diagnostics ---", JSON.stringify({ version, settings, diag }, null, 2));
+    }
+    return lines.join("\n");
+  };
+
+  const copyReport = async () => {
+    const text = await buildReport();
+    await navigator.clipboard?.writeText(text).catch(() => {});
+    setStatus("Copied to clipboard");
+  };
+
+  const saveReport = async () => {
+    const text = await buildReport();
+    try {
+      const path = await invoke<string>("diag_save_feedback", { report: text });
+      setStatus(`Saved: ${path}`);
+    } catch {
+      setStatus("Could not save report");
+    }
+  };
+
+  return (
+    <div className="feedback-box">
+      <textarea
+        className="feedback-box__text"
+        aria-label="Feedback message"
+        placeholder="Describe what happened or what you'd like to see…"
+        rows={3}
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+      />
+      <div className="feedback-box__meta">
+        <label className="feedback-box__check">
+          <input type="checkbox" checked={includeDiag} onChange={(e) => setIncludeDiag(e.target.checked)} />
+          Include diagnostic report
+        </label>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          aria-label="Attach screenshots"
+          onChange={(e) => {
+            const names = [...(e.target.files ?? [])].map((f) => f.name);
+            if (names.length) setShots((prev) => [...prev, ...names]);
+          }}
+        />
+        <button type="button" className="field-button" onClick={() => fileRef.current?.click()}>
+          Attach screenshots
+        </button>
+      </div>
+      {shots.length > 0 && (
+        <div className="feedback-box__shots">
+          {shots.map((name, i) => (
+            <span key={`${name}-${i}`} className="feedback-box__shot">
+              {name}
+              <button type="button" aria-label={`Remove ${name}`} onClick={() => setShots((prev) => prev.filter((_, j) => j !== i))}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="feedback-box__actions">
+        <button type="button" className="field-button" onClick={() => void copyReport()}>
+          Copy report
+        </button>
+        <button type="button" className="field-button" onClick={() => void saveReport()}>
+          Save report
+        </button>
+        {status && <span className="feedback-box__status">{status}</span>}
+      </div>
+    </div>
+  );
+}
+
 /** A picture of the owner's, made small here and kept in Shelf's own storage. */
 function ImageRow({ row }: { row: RowDef }) {
   const input = useRef<HTMLInputElement>(null);
@@ -256,6 +430,10 @@ function Control({ row }: { row: RowDef }) {
       return <TimeRow row={row} />;
     case "version":
       return <VersionRow />;
+    case "update":
+      return <UpdateRow />;
+    case "feedback":
+      return <FeedbackRow />;
     case "action":
       return null;
   }
@@ -281,6 +459,7 @@ function Tip({ text }: { text: string }) {
 }
 
 function Row({ row }: { row: RowDef }) {
+  const seen = useSeen((s) => s.settings.includes(row.key));
   if (row.kind === "action") {
     return (
       <div className="setting setting--action">
@@ -291,10 +470,22 @@ function Row({ row }: { row: RowDef }) {
       </div>
     );
   }
+  if (row.kind === "feedback") {
+    return (
+      <div className="setting setting--stack">
+        <span className="setting__label">
+          {row.label}
+          <Tip text={row.tip} />
+        </span>
+        <Control row={row} />
+      </div>
+    );
+  }
   return (
     <div className="setting">
       <span className="setting__label">
         {row.label}
+        {row.isNew && !seen && <span className="setting__new" aria-hidden="true" />}
         <Tip text={row.tip} />
       </span>
       <Usable row={row}>

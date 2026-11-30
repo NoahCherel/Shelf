@@ -162,6 +162,7 @@ pub fn run() {
             secrets::secret_has,
             secrets::secret_delete,
             net::http_get,
+            net::http_request,
             events::shell_status,
             shell::dock::set_dock_width,
             shell::dock::dock_drag,
@@ -266,6 +267,8 @@ pub fn run() {
             opencode_usage,
             cursor_usage,
             diag::diag_note,
+            diag::diag_report,
+            diag::diag_save_feedback,
             quit,
         ])
         .on_window_event(|window, event| match (event, window.label()) {

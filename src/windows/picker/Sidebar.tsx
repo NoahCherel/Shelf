@@ -5,11 +5,12 @@ interface SidebarProps {
   query: string;
   onQuery: (query: string) => void;
   available: Set<Category>;
+  newCategories?: Set<Category>;
   selected: Category | "all";
   onSelect: (category: Category | "all") => void;
 }
 
-export function Sidebar({ query, onQuery, available, selected, onSelect }: SidebarProps) {
+export function Sidebar({ query, onQuery, available, newCategories, selected, onSelect }: SidebarProps) {
   const row = (id: Category | "all", label: string, color: string) => (
     <button
       key={id}
@@ -19,6 +20,7 @@ export function Sidebar({ query, onQuery, available, selected, onSelect }: Sideb
     >
       <i className="side__icon" style={{ background: color }} aria-hidden="true" />
       {label}
+      {id !== "all" && newCategories?.has(id) && <span className="side__new" aria-hidden="true" />}
     </button>
   );
   return (

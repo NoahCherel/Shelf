@@ -2,12 +2,18 @@ import type { WidgetDef } from "../../core/widget";
 import { widthOf } from "../../core/widget";
 import { CATEGORIES } from "../../core/categories";
 import { allWidgetIds, useLayout } from "../../core/layout";
+import { useSeen } from "../../core/seen";
 
 function Pick({ def }: { def: WidgetDef }) {
   const inBar = useLayout((s) => allWidgetIds(s.ids, s.folders).includes(def.id));
+  const seen = useSeen((s) => s.widgets.includes(def.id));
   const { add, remove } = useLayout.getState();
   const C = def.Tile;
-  const toggle = () => (inBar ? remove(def.id) : add(def.id));
+  const toggle = () => {
+    useSeen.getState().markWidget(def.id);
+    if (inBar) remove(def.id);
+    else add(def.id);
+  };
   return (
     <div
       role="button"
@@ -33,6 +39,7 @@ function Pick({ def }: { def: WidgetDef }) {
             </svg>
           </span>
         )}
+        {!inBar && def.isNew && !seen && <span className="pick__new" aria-hidden="true" />}
       </div>
       <span className="pick__name">{def.name}</span>
     </div>

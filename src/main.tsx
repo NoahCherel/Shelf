@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import "./design";
 import { syncLayout } from "./core/layout";
 import { followLook } from "./core/look";
+import { syncSeen } from "./core/seen";
 import { syncSettings } from "./core/settings";
 
 const PICKER_T = 62;
@@ -41,6 +42,7 @@ const ready = name === "bench" ? import("./windows/bench/prepare").then((m) => m
 ready
   .then(syncSettings)
   .then(() => {
+    void syncSeen();
     // The picker's tiles stay one size whatever size the dock is.
     followLook(name === "picker" ? PICKER_T : undefined);
     return (views[name] ?? views.dock)();

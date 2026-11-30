@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { allWidgetIds, useLayout } from "../../core/layout";
 import { byCategory, widgets } from "../../core/registry";
+import { useSeen } from "../../core/seen";
 import { invoke } from "../../core/tauri";
 import type { Category, WidgetDef } from "../../core/widget";
 import { Sidebar } from "./Sidebar";
@@ -16,7 +17,21 @@ function matches(def: WidgetDef, query: string): boolean {
 export function PickerWindow() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Category | "all">("all");
-  const inBar = useLayout((s) => allWidgetIds(s.ids, s.folders).length);
+  const ids = useLayout((s) => s.ids);
+  const folders = useLayout((s) => s.folders);
+  const inBarIds = useMemo(() => allWidgetIds(ids, folders), [ids, folders]);
+  const inBar = inBarIds.length;
+  const seenWidgets = useSeen((s) => s.widgets);
+
+  const newCategories = useMemo(() => {
+    const out = new Set<Category>();
+    for (const def of widgets) {
+      if (def.isNew && !seenWidgets.includes(def.id) && !inBarIds.includes(def.id)) {
+        out.add(def.category);
+      }
+    }
+    return out;
+  }, [seenWidgets, inBarIds]);
 
   const groups = useMemo(() => {
     const out = new Map<string, WidgetDef[]>();
@@ -35,7 +50,14 @@ export function PickerWindow() {
 
   return (
     <div className="picker">
-      <Sidebar query={query} onQuery={setQuery} available={new Set(byCategory().keys())} selected={selected} onSelect={select} />
+      <Sidebar
+        query={query}
+        onQuery={setQuery}
+        available={new Set(byCategory().keys())}
+        newCategories={newCategories}
+        selected={selected}
+        onSelect={select}
+      />
       <main className="picker__main">
         <header className="picker__head" data-tauri-drag-region>
           <h1 className="picker__title">All Widgets</h1>
