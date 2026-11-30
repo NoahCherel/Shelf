@@ -48,6 +48,18 @@ const NIGHT = glyph(
   </>,
 );
 const LEAF = glyph(<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7" />);
+const AWAKE = glyph(
+  <>
+    <path d="M18 8h1a3 3 0 0 1 0 6h-1M4 8h14v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Z" />
+    <path d="M8 3v2M12 3v2" />
+  </>,
+);
+const DESKTOP = glyph(
+  <>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </>,
+);
 const CHEVRON = (
   <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4.500 2.500 8 6l-3.500 3.500" />
@@ -86,6 +98,8 @@ const SETTINGS: { kind: ToggleKind; label: string; icon: ReactNode; page: string
   { kind: "dnd", label: "Do not disturb", icon: MOON, page: "quiethours" },
   { kind: "night_light", label: "Night light", icon: NIGHT, page: "nightlight" },
   { kind: "energy_saver", label: "Energy saver", icon: LEAF, page: "batterysaver" },
+  { kind: "keep_awake", label: "Keep awake", icon: AWAKE, page: "powersleep" },
+  { kind: "desktop_icons", label: "Desktop icons", icon: DESKTOP, page: "personalization" },
 ];
 
 export function QuickCard() {

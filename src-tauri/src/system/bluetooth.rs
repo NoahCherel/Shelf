@@ -10,6 +10,7 @@ pub struct Device {
     id: String,
     name: String,
     connected: bool,
+    battery: Option<u8>,
 }
 
 /// One row per name, connected first. A device can show up once as classic and once as low energy.
@@ -17,7 +18,10 @@ fn tidy(found: Vec<Device>) -> Vec<Device> {
     let mut rows: Vec<Device> = Vec::new();
     for device in found.into_iter().filter(|d| !d.name.is_empty()) {
         match rows.iter_mut().find(|r| r.name == device.name) {
-            Some(row) => row.connected |= device.connected,
+            Some(row) => {
+                row.connected |= device.connected;
+                row.battery = row.battery.or(device.battery);
+            }
             None => rows.push(device),
         }
     }
@@ -26,13 +30,22 @@ fn tidy(found: Vec<Device>) -> Vec<Device> {
 }
 
 fn paired(selector: windows::core::Result<windows::core::HSTRING>, connected: impl Fn(&windows::core::HSTRING) -> bool) -> Vec<Device> {
+    use windows::core::Interface;
+    let props = windows::core::h!("System.Devices.Aep.Bluetooth.Le.BatteryLevel");
     let found = selector.and_then(|s| DeviceInformation::FindAllAsyncAqsFilter(&s)?.get());
     let Ok(found) = found else { return Vec::new() };
     found
         .into_iter()
         .filter_map(|info| {
             let id = info.Id().ok()?;
-            Some(Device { connected: connected(&id), name: info.Name().ok()?.to_string(), id: id.to_string() })
+            let battery = info
+                .Properties()
+                .ok()
+                .and_then(|map| map.Lookup(props).ok())
+                .and_then(|val| val.cast::<windows::Foundation::IPropertyValue>().ok())
+                .and_then(|pv| pv.GetUInt8().ok())
+                .filter(|&b| b <= 100);
+            Some(Device { connected: connected(&id), name: info.Name().ok()?.to_string(), id: id.to_string(), battery })
         })
         .collect()
 }
@@ -59,7 +72,7 @@ mod tests {
     use super::*;
 
     fn device(id: &str, name: &str, connected: bool) -> Device {
-        Device { id: id.into(), name: name.into(), connected }
+        Device { id: id.into(), name: name.into(), connected, battery: None }
     }
 
     #[test]
@@ -71,9 +84,12 @@ mod tests {
 
     #[test]
     fn a_device_seen_as_classic_and_low_energy_has_one_row() {
-        let rows = tidy(vec![device("1", "Headset", false), device("2", "Headset", true)]);
+        let mut d2 = device("2", "Headset", true);
+        d2.battery = Some(85);
+        let rows = tidy(vec![device("1", "Headset", false), d2]);
         assert_eq!(rows.len(), 1);
         assert!(rows[0].connected);
+        assert_eq!(rows[0].battery, Some(85));
     }
 
     #[test]

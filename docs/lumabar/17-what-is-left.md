@@ -7,7 +7,7 @@ Ce document compare, fonctionnalité par fonctionnalité (**F-001 à F-090**) et
 - **Fonctionnalités socle (Barre, Styles, Apps, Cartes, Réglages, Automatisations, Plateforme) :** **80 / 90 faites**. Sur les 10 autres : **3 partielles** (`F-023` mesure faite et correction en attente d'un redémarrage, `F-046` sans *End task*, `F-081` pour les alertes seulement), **1 écartée** (`F-089`, build 32 bits) et **6 en attente de leur widget** (`F-076` et `F-082` Calendar, `F-078` suivi d'abonnements, `F-079` et `F-090` Todos, `F-083` Screen Time). Hors catalogue, les raccourcis `Win+A/S/N` ont été essayés puis écartés (voir 1.9).
 - **Lots terminés :** 1.1 à 1.4 avec `docs/superpowers/plans/2026-11-13-finir-1-1-a-1-4.md` (PR #11) ; 1.7 à 1.9 avec `docs/superpowers/plans/2026-11-16-finir-1-7-a-1-9.md` (PR #12 toasts, #13 automatisations, #14 plateforme, puis #15 qui retire `Win+A/S/N`). Ce qu'il reste à essayer à la main est dans `docs/manual-checks.md`.
 - **Panneaux système (Spécificité Shelf) :** Shelf possède déjà ses propres cartes natives **Sound**, **Wi-Fi**, **Bluetooth**, **Quick Settings**, **Search** et **Notifications** dans `src/panels/`, regroupées derrière la tuile `system-status` et la loupe d'`apps`.
-- **Catalogue de widgets :** **52 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **51 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
+- **Catalogue de widgets :** **54 / 103 widgets du catalogue** (+ 3 propres à Shelf `system-status`, `minimal-theme`, `microphone`, les widgets dynamiques d'apps/dossiers `pin:*` et les dossiers de widgets `folder:*`) sont présents dans `src/widgets/`. Il reste **49 widgets du catalogue** (+ **3 widgets hors-catalogue G-14**) à créer.
 
 ---
 
@@ -260,7 +260,7 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.4. Catégorie : System (14 widgets — 2 faits + 1 propre à Shelf, 12 manquants en tant que tuiles)
+### 2.4. Catégorie : System (14 widgets — 14 faits + 2 propres à Shelf, 0 manquant)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
@@ -272,8 +272,8 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 | **W-040** | P2 | **RAM** | ✅ **Fait** (`src/widgets/ram/`) | Tuile carrée (1:1) dédiée à la RAM seule (anneau bleu + icône mémoire) |
 | **W-041** | P2 | **Network** | ✅ **Fait** (`src/widgets/network/`) | Tuile large affichant les débits descendant/montant en direct avec double courbe |
 | **W-042** | P1 | **Battery** | ✅ **Fait** (`src/widgets/battery/`) | — |
-| **W-043** | P1 | **Quick Toggles** | ⚠️ **Carte faite (`QuickCard`), tuile absente** | Créer la tuile large `Quick Toggles` (pilules Wi-Fi/BT + boutons ronds Hotspot/Avion sur le dock), compléter les toggles (*Ethernet*, *Microphone*, *Camera*, *Keep Awake*, *Desktop Icons*, *Display Mode*) et ajouter le % de batterie des appareils dans `BluetoothCard` |
-| **W-044** | P2 | **Brightness** | ⚠️ **Dans `QuickCard`, tuile absente** | Créer la tuile large curseur de luminosité sur le dock + contrôles du mode d'affichage |
+| **W-043** | P1 | **Quick Toggles** | ✅ **Fait** (`src/widgets/quick-toggles/`) | Tuile large (pilules Wi-Fi/BT + boutons Keep Awake/Avion), toggles supplémentaires (*Keep Awake*, *Desktop Icons*, *Ethernet*, *Camera*, *Display Mode*) et % batterie Bluetooth dans `BluetoothCard` |
+| **W-044** | P2 | **Brightness** | ✅ **Fait** (`src/widgets/brightness/`) | Tuile large curseur de luminosité sur le dock + carte avec contrôles du mode d'affichage (`DisplaySwitch.exe`) |
 | **W-045** | P2 | **Theme Toggle** | ✅ **Fait** (`src/widgets/theme-toggle/`) | Tuile pilule Soleil/Lune basculant Windows entre clair et sombre (`theme.rs`) |
 | **W-046** | P2 | **Month Progress** | ✅ **Fait** (`src/widgets/month-progress/`) | Tuile à 3 rangées de points montrant l'avancement du mois en % |
 | **W-047** | P2 | **Day Progress** | ✅ **Fait** (`src/widgets/day-progress/`) | Tuile de points montrant l'avancement de la journée en % |

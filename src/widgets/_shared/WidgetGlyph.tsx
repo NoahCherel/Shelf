@@ -294,6 +294,17 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
     );
   }
 
+  if (id === "quick-toggles" || id === "brightness") {
+    return (
+      <span className="wglyph" style={{ background: id === "brightness" ? "#ff9f0a" : "#0a84ff" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4" fill="#ffffff" stroke="none" />
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+        </svg>
+      </span>
+    );
+  }
+
   if (id === "system-status") {
     return (
       <span className="wglyph" style={{ background: "#5e5ce6" }} aria-hidden="true">

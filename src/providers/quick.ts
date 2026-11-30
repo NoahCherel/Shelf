@@ -6,13 +6,16 @@ export interface RadioInfo {
   on: boolean;
 }
 
-export type ToggleKind = "airplane" | "dnd" | "night_light" | "energy_saver";
+export type ToggleKind = "airplane" | "dnd" | "night_light" | "energy_saver" | "keep_awake" | "desktop_icons";
 
 export interface QuickState {
   radios: RadioInfo[];
   brightness: number | null;
   /** Null when Windows won't say, and the card links to Settings instead. */
-  toggles: Record<ToggleKind, boolean | null>;
+  toggles: Partial<Record<ToggleKind, boolean | null>> & {
+    ethernet?: boolean | null;
+    camera_blocked?: boolean | null;
+  };
 }
 
 export const quickProvider: Provider<QuickState> = {

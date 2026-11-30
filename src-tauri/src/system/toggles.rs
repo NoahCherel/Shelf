@@ -3,6 +3,7 @@
 //! back None and the card links to Settings instead of showing a switch that does nothing.
 
 use std::ffi::c_void;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
@@ -10,9 +11,11 @@ use windows::core::{interface, w, IUnknown, IUnknown_Vtbl, BOOL, GUID, HRESULT};
 use windows::Win32::Foundation::{LocalFree, HLOCAL};
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
 use windows::Win32::System::Power::{
-    GetSystemPowerStatus, PowerGetActiveScheme, PowerReadDCValueIndex, PowerSetActiveScheme, PowerWriteDCValueIndex, SYSTEM_POWER_STATUS,
+    GetSystemPowerStatus, PowerGetActiveScheme, PowerReadDCValueIndex, PowerSetActiveScheme, PowerWriteDCValueIndex, SetThreadExecutionState,
+    ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, SYSTEM_POWER_STATUS,
 };
-use windows::Win32::System::Registry::{RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_BINARY, RRF_RT_REG_BINARY};
+use windows::Win32::System::Registry::{RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_BINARY, REG_DWORD, RRF_RT_REG_BINARY, RRF_RT_REG_DWORD, RRF_RT_REG_SZ};
+use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Toggle {
@@ -20,6 +23,8 @@ enum Toggle {
     Dnd,
     NightLight,
     EnergySaver,
+    KeepAwake,
+    DesktopIcons,
 }
 
 /// Only these, whatever the page asks.
@@ -29,6 +34,8 @@ fn toggle_kind(kind: &str) -> Option<Toggle> {
         "dnd" => Some(Toggle::Dnd),
         "night_light" => Some(Toggle::NightLight),
         "energy_saver" => Some(Toggle::EnergySaver),
+        "keep_awake" => Some(Toggle::KeepAwake),
+        "desktop_icons" => Some(Toggle::DesktopIcons),
         _ => None,
     }
 }
@@ -39,6 +46,10 @@ pub struct Toggles {
     dnd: Option<bool>,
     night_light: Option<bool>,
     energy_saver: Option<bool>,
+    keep_awake: Option<bool>,
+    desktop_icons: Option<bool>,
+    ethernet: Option<bool>,
+    camera_blocked: Option<bool>,
 }
 
 // Night light: a binary state in the registry. Byte 18 says which, and "on" has two more bytes.
@@ -231,6 +242,121 @@ fn energy_saver_set(on: bool) -> Result<(), String> {
     }
 }
 
+static KEEP_AWAKE: AtomicBool = AtomicBool::new(false);
+
+fn keep_awake_read() -> Option<bool> {
+    Some(KEEP_AWAKE.load(Ordering::Relaxed))
+}
+
+fn keep_awake_set(on: bool) -> Result<(), String> {
+    let flags = if on {
+        ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+    } else {
+        ES_CONTINUOUS
+    };
+    unsafe {
+        SetThreadExecutionState(flags);
+    }
+    KEEP_AWAKE.store(on, Ordering::Relaxed);
+    Ok(())
+}
+
+const EXPLORER_ADVANCED_KEY: windows::core::PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced");
+
+fn desktop_icons_read() -> Option<bool> {
+    unsafe {
+        let mut val = 0u32;
+        let mut size = std::mem::size_of::<u32>() as u32;
+        let ok = RegGetValueW(
+            HKEY_CURRENT_USER,
+            EXPLORER_ADVANCED_KEY,
+            w!("HideIcons"),
+            RRF_RT_REG_DWORD,
+            None,
+            Some(&mut val as *mut u32 as *mut c_void),
+            Some(&mut size),
+        )
+        .is_ok();
+        Some(if ok { val == 0 } else { true })
+    }
+}
+
+fn desktop_icons_set(on: bool) -> Result<(), String> {
+    let val: u32 = if on { 0 } else { 1 };
+    let bytes = val.to_le_bytes();
+    unsafe {
+        let status = RegSetKeyValueW(
+            HKEY_CURRENT_USER,
+            EXPLORER_ADVANCED_KEY,
+            w!("HideIcons"),
+            REG_DWORD.0,
+            Some(bytes.as_ptr() as *const c_void),
+            bytes.len() as u32,
+        );
+        if status.is_err() {
+            return Err("Windows couldn't change desktop icons.".into());
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None);
+    }
+    Ok(())
+}
+
+fn ethernet_read() -> Option<bool> {
+    let nets = sysinfo::Networks::new_with_refreshed_list();
+    let up = nets.iter().any(|(name, data)| {
+        let lower = name.to_lowercase();
+        (lower.contains("ethernet") || lower.starts_with("eth")) && (data.total_received() > 0 || data.total_transmitted() > 0)
+    });
+    Some(up)
+}
+
+fn camera_blocked_read() -> Option<bool> {
+    unsafe {
+        let mut buf = [0u16; 32];
+        let mut size = (buf.len() * 2) as u32;
+        let ok = RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!("Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam"),
+            w!("Value"),
+            RRF_RT_REG_SZ,
+            None,
+            Some(buf.as_mut_ptr() as *mut c_void),
+            Some(&mut size),
+        )
+        .is_ok();
+        if !ok {
+            return None;
+        }
+        let len = (size as usize / 2).saturating_sub(1);
+        let text = String::from_utf16_lossy(&buf[..len]);
+        Some(text.eq_ignore_ascii_case("Deny"))
+    }
+}
+
+pub fn display_mode_flag(mode: &str) -> Option<&'static str> {
+    match mode {
+        "internal" => Some("/internal"),
+        "clone" => Some("/clone"),
+        "extend" => Some("/extend"),
+        "external" => Some("/external"),
+        _ => None,
+    }
+}
+
+#[tauri::command(async)]
+pub fn display_mode_set(mode: String) -> Result<(), String> {
+    crate::preview::guard()?;
+    let flag = display_mode_flag(&mode).ok_or_else(|| "unknown display mode".to_string())?;
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    std::process::Command::new("DisplaySwitch.exe")
+        .arg(flag)
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[tauri::command(async)]
 pub fn toggles_state() -> Toggles {
     Toggles {
@@ -238,6 +364,10 @@ pub fn toggles_state() -> Toggles {
         dnd: dnd_read(),
         night_light: night_light_read().as_deref().and_then(night_light_state),
         energy_saver: energy_saver_read(),
+        keep_awake: keep_awake_read(),
+        desktop_icons: desktop_icons_read(),
+        ethernet: ethernet_read(),
+        camera_blocked: camera_blocked_read(),
     }
 }
 
@@ -249,6 +379,8 @@ pub fn toggle_set(kind: String, on: bool) -> Result<(), String> {
         Toggle::Dnd => dnd_set(on),
         Toggle::NightLight => night_light_set(on),
         Toggle::EnergySaver => energy_saver_set(on),
+        Toggle::KeepAwake => keep_awake_set(on),
+        Toggle::DesktopIcons => desktop_icons_set(on),
     }
 }
 
@@ -335,7 +467,11 @@ mod tests {
         assert_eq!(toggle_kind("dnd"), Some(Toggle::Dnd));
         assert_eq!(toggle_kind("night_light"), Some(Toggle::NightLight));
         assert_eq!(toggle_kind("energy_saver"), Some(Toggle::EnergySaver));
+        assert_eq!(toggle_kind("keep_awake"), Some(Toggle::KeepAwake));
+        assert_eq!(toggle_kind("desktop_icons"), Some(Toggle::DesktopIcons));
         assert_eq!(toggle_kind("calc.exe"), None);
+        assert_eq!(display_mode_flag("extend"), Some("/extend"));
+        assert_eq!(display_mode_flag("bogus"), None);
     }
 
     #[test]

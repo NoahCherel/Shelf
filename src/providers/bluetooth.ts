@@ -6,6 +6,7 @@ interface BluetoothDevice {
   id: string;
   name: string;
   connected: boolean;
+  battery?: number | null;
 }
 
 export interface BluetoothState {

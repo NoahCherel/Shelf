@@ -64,7 +64,9 @@ export function BluetoothCard() {
               onClick={() => invoke("open_settings", { page: SETTINGS_PAGE }).catch(() => {})}
             >
               <span className="bt__name">{device.name}</span>
-              <span className={device.connected ? "bt__state bt__state--on" : "bt__state"}>{device.connected ? "Connected" : "Paired"}</span>
+              <span className={device.connected ? "bt__state bt__state--on" : "bt__state"}>
+                {device.connected ? (device.battery != null ? `${device.battery}%` : "Connected") : "Paired"}
+              </span>
             </button>
           ))}
         </div>
