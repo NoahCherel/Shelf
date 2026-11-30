@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: var(--fs-micro);
+  font-size: var(--fs-second);
   line-height: 1;
 }
 
@@ -17,8 +17,11 @@
 }
 
 .dt-tile__summary {
-  color: var(--error);
+  color: var(--muted);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dt-tile__bar {

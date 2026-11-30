@@ -1,53 +1,34 @@
-.stk-tile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--T) * 0.14);
-  padding: 0 calc(var(--T) * 0.2);
+.stk-up {
+  color: var(--good);
+  font-weight: 600;
 }
 
-.stk-tile__left {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.stk-down {
+  color: var(--error);
+  font-weight: 600;
 }
 
+/* Symbol, price and change, as Stock Chart and Stock Watchlist show them. */
 .stk-tile__sym {
-  font-size: calc(var(--T) * 0.26);
+  font-size: var(--fs-value);
   font-weight: 800;
-  color: var(--fg);
-}
-
-.stk-tile__name {
-  font-size: calc(var(--T) * 0.16);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stk-tile__right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
 }
 
 .stk-tile__price {
-  font-size: calc(var(--T) * 0.3);
+  font-size: var(--fs-value);
   font-weight: 700;
-  color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .stk-tile__chg {
-  font-size: calc(var(--T) * 0.16);
+  font-size: var(--fs-second);
   font-weight: 700;
-  color: #30d158;
+  color: var(--good);
   font-variant-numeric: tabular-nums;
 }
 
 .stk-tile__chg--neg {
-  color: #ff453a;
+  color: var(--error);
 }
 
 .stkc-tile {
@@ -122,7 +103,7 @@
 
 .stk-card__btn {
   border: 0;
-  background: #30d158;
+  background: var(--good);
   color: #111;
   font-weight: 700;
   border-radius: 8px;

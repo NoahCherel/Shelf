@@ -13,8 +13,8 @@ import "./calendar.css";
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 const LEGEND: { kind: UnifiedKind; label: string; color: string }[] = [
-  { kind: "event", label: "Events", color: "#0a84ff" },
-  { kind: "all-day", label: "All day", color: "#30d158" },
+  { kind: "event", label: "Events", color: "var(--accent)" },
+  { kind: "all-day", label: "All day", color: "var(--good)" },
   { kind: "renewal", label: "Renewals", color: "#ff9f0a" },
   { kind: "payout", label: "Payouts", color: "#635aff" },
   { kind: "due", label: "Due dates", color: "#ff375f" },
@@ -27,7 +27,9 @@ function relativeLabel(startMs: number, nowMs: number): string {
   if (diffMin <= 0) return `${time} · now`;
   if (diffMin < 60) return `${time} · in ${diffMin} min`;
   const h = Math.floor(diffMin / 60);
-  return `${time} · in ${h}h`;
+  if (h < 24) return `${time} · in ${h}h`;
+  // Past a day, "in 600h" means nothing: the day says it better.
+  return `${new Date(startMs).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })} · ${time}`;
 }
 
 function CalendarTile({ data, preview }: TileProps<CalendarEvent[]>) {

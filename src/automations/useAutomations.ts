@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { refresh } from "../core/provider";
 import { allWidgetIds, useLayout } from "../core/layout";
 import { STORE } from "../core/names";
 import { useSettings } from "../core/settings";
@@ -9,6 +10,7 @@ import { useTodos } from "../core/todos";
 import { useProvider } from "../core/useProvider";
 import { windowLabel } from "../core/windowLabel";
 import { calendarProvider } from "../providers/calendar";
+import { CURATED_WALLPAPERS, wallpaperProvider } from "../providers/online";
 import { formatDuration, type ScreenTimeSnapshot } from "../providers/screentime";
 import { fetchReviewRequests } from "./githubReviews";
 import { chatgptProvider } from "../providers/chatgpt";
@@ -28,6 +30,20 @@ function claudeOnDock(): string | null {
 
 const LIMIT_TOAST = /^ai-limit-(.+)$/;
 
+let automationsWrite: Promise<void> = Promise.resolve();
+
+/**
+ * Changes some keys of the automations file, one change at a time: AI limits, Screen Time and the
+ * wallpaper each save there, and a whole-file save from one would undo what another just wrote.
+ */
+function patchAutomations(patch: Record<string, unknown>): Promise<void> {
+  automationsWrite = automationsWrite.then(async () => {
+    const cur = (await invoke<Record<string, unknown> | null>("store_load", { name: STORE.automations }).catch(() => null)) ?? {};
+    await invoke("store_save", { name: STORE.automations, value: { ...cur, ...patch } }).catch(() => {});
+  });
+  return automationsWrite;
+}
+
 /**
  * The automations, run by the main dock only. A warning counts as given once its toast has shown:
  * then it's kept in the store, so a restart doesn't warn again. One still held by quiet hours or a
@@ -41,6 +57,7 @@ export function useAutomations(): void {
   const renewalsOn = useSettings((s) => s.automations.renewals) && main;
   const screenTimeSummary = useSettings((s) => s.automations.screenTimeSummary) && main;
   const dailySummaryTime = useSettings((s) => s.screenTime.dailySummaryTime);
+  const wallpaperSchedule = useSettings((s) => s.wallpaper.schedule);
   const pausedMeetings = useRef(new Set<string>());
   const sentSummaries = useRef(new Set<string>());
   const dockIds = useLayout((s) => s.ids);
@@ -74,11 +91,8 @@ export function useAutomations(): void {
       const given = name ? pending.current[name] : undefined;
       if (!name || !given) return;
       delete pending.current[name];
-      setWarned((now) => {
-        const next = { ...now, [name]: given };
-        invoke("store_save", { name: STORE.automations, value: next }).catch(() => {});
-        return next;
-      });
+      setWarned((now) => ({ ...now, [name]: given }));
+      void patchAutomations({ [name]: given });
     });
     return () => {
       live = false;
@@ -283,16 +297,20 @@ export function useAutomations(): void {
 
   useEffect(() => {
     if (!screenTimeSummary) return;
+    let alive = true;
     const checkSummary = async () => {
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       if (hhmm < dailySummaryTime) return;
+      const saved = (await invoke<Record<string, unknown> | null>("store_load", { name: STORE.automations }).catch(() => null)) ?? {};
+      if (!alive) return;
       const snap = await invoke<ScreenTimeSnapshot | null>("screentime_snapshot", { trackWebsites: false }).catch(() => null);
-      if (!snap || snap.totalSecs <= 0) return;
+      if (!alive || !snap || snap.totalSecs <= 0) return;
 
       const dailyKey = `daily-${snap.date}`;
-      if (!sentSummaries.current.has(dailyKey)) {
+      if (!sentSummaries.current.has(dailyKey) && saved.screenTimeDaily !== snap.date) {
         sentSummaries.current.add(dailyKey);
+        void patchAutomations({ screenTimeDaily: snap.date });
         const top = snap.topApps[0];
         showToast({
           id: `screentime-${dailyKey}`,
@@ -305,8 +323,9 @@ export function useAutomations(): void {
 
       if (now.getDay() === 1 && snap.weekTotalSecs > 0) {
         const weeklyKey = `weekly-${snap.date}`;
-        if (!sentSummaries.current.has(weeklyKey)) {
+        if (!sentSummaries.current.has(weeklyKey) && saved.screenTimeWeekly !== snap.date) {
           sentSummaries.current.add(weeklyKey);
+          void patchAutomations({ screenTimeWeekly: snap.date });
           showToast({
             id: `screentime-${weeklyKey}`,
             title: `Weekly Screen Time: ${formatDuration(snap.weekTotalSecs)}`,
@@ -319,6 +338,29 @@ export function useAutomations(): void {
     };
     void checkSummary();
     const id = setInterval(() => void checkSummary(), 60_000);
-    return () => clearInterval(id);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, [screenTimeSummary, dailySummaryTime]);
+
+  useEffect(() => {
+    if (!main || wallpaperSchedule === "manual") return;
+    const periodMs = wallpaperSchedule === "weekly" ? 7 * 86_400_000 : 86_400_000;
+    const checkRotate = async () => {
+      const saved = (await invoke<Record<string, unknown> | null>("store_load", { name: STORE.automations }).catch(() => null)) ?? {};
+      const lastAt = typeof saved.wallpaperRotatedAt === "number" ? saved.wallpaperRotatedAt : 0;
+      const now = Date.now();
+      if (now - lastAt < periodMs) return;
+      const idx = (typeof saved.wallpaperIndex === "number" ? saved.wallpaperIndex + 1 : 0) % CURATED_WALLPAPERS.length;
+      const next = CURATED_WALLPAPERS[idx];
+      if (!next) return;
+      await invoke("wallpaper_set_url", { url: next.url }).catch(() => {});
+      await patchAutomations({ wallpaperRotatedAt: now, wallpaperIndex: idx });
+      refresh(wallpaperProvider);
+    };
+    void checkRotate();
+    const id = setInterval(() => void checkRotate(), 60 * 60_000);
+    return () => clearInterval(id);
+  }, [main, wallpaperSchedule]);
 }

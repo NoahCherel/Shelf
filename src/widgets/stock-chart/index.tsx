@@ -24,7 +24,7 @@ export function StockChartTile({ data, preview }: TileProps<StockQuote>) {
         <span className="stk-tile__price">{q ? `$${q.price.toFixed(2)}` : "—"}</span>
         {q && (
           <div className="stkc-tile__spark">
-            <Sparkline values={q.history} color={pos ? "#30d158" : "#ff453a"} />
+            <Sparkline values={q.history} color={pos ? "var(--good)" : "var(--error)"} />
           </div>
         )}
       </div>

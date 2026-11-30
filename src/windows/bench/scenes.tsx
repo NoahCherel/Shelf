@@ -433,6 +433,36 @@ export const scenes: Scene[] = [
     },
   },
   { id: "settings-dock", size: [950, 700], wallpaper: "ribbons", theme: "dark", view: "settings", scale: 1, steps: [{ click: ".side__row:nth-of-type(2)" }] },
+  { id: "settings-automations", size: [950, 900], wallpaper: "ribbons", theme: "dark", view: "settings", scale: 1, steps: [{ click: ".side__row:nth-of-type(4)" }] },
+  { id: "settings-about", size: [950, 900], wallpaper: "ribbons", theme: "dark", view: "settings", scale: 1, steps: [{ click: ".side__row:nth-of-type(5)" }] },
+  // Widgets added on 30 Nov, in a real bar: their tiles must sit like the originals beside them.
+  { id: "dock-new-widgets", size: WIDE, wallpaper: "glow", theme: "dark", dock: ["stripe-chart", "polar", "instagram", "github-overview", "gmail", "cpu", "ram", "pomodoro"] },
+  { id: "dock-new-widgets-2", size: WIDE, wallpaper: "ribbons", theme: "dark", dock: ["downloads", "screenshot-capture", "recycle-bin", "trash", "now-playing", "world-clock", "calendar"] },
+  { id: "dock-new-widgets-light", size: WIDE, wallpaper: "pale", theme: "light", dock: ["stripe-chart", "polar", "instagram", "github-overview", "cpu", "downloads", "storage", "stock"] },
+  // One card per family of the widgets added on 30 Nov, as they open before anything is connected.
+  ...[
+    "polar",
+    "total-revenue",
+    "instagram",
+    "plausible",
+    "linear",
+    "github",
+    "gmail",
+    "stock",
+    "screen-time",
+    "recycle-bin",
+    "storage",
+    "downloads",
+    "pomodoro",
+    "calendar",
+    "todos",
+    "weather-forecast",
+    "now-playing",
+    "cpu",
+    "world-clock",
+    "currency",
+    "notes",
+  ].map((id): Scene => ({ id: `card-${id}`, size: TALL, wallpaper: "glow", theme: "dark", dock: [id], card: id })),
 ];
 
 /** Our own test scenes: bright curves on dark, so bending shows up at the bar's edges. */

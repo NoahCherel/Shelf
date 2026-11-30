@@ -1,9 +1,10 @@
 import { useSettings } from "../../core/settings";
 import { defineWidget, type TileProps } from "../../core/widget";
 import { fetchShopify, SAMPLE_REVENUE, SHOPIFY_SECRET, shopifyProvider, type RevenueData } from "../../providers/finance";
-import { BrandBadge, makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-export const ShopifyLogo = () => <BrandBadge label="S" color="#95bf47" />;
+export const ShopifyLogo = () => <BrandLogo brand="shopify" />;
 
 const BaseShopifyCard = makeRevenueCard({
   title: "Shopify",
@@ -28,16 +29,7 @@ export function ShopifyCard(props: TileProps<RevenueData>) {
             placeholder="my-store.myshopify.com"
             value={finance.shopifyStore}
             onChange={(e) => update({ finance: { ...finance, shopifyStore: e.target.value } })}
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              background: "var(--hover)",
-              border: "1px solid var(--hair)",
-              borderRadius: 8,
-              padding: "6px 10px",
-              color: "var(--ink)",
-              fontSize: 12,
-            }}
+            className="card-field"
           />
         </div>
       )}

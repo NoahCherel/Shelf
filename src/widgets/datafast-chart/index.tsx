@@ -7,9 +7,9 @@ import {
   type AnalyticsSnapshot,
 } from "../../providers/analytics";
 import { AnalyticsTile, makeAnalyticsCard } from "../_shared/AnalyticsParts";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const DatafastLogo = () => <BrandBadge label="DF" color="#ff6b2c" />;
+const DatafastLogo = () => <BrandLogo brand="datafast" />;
 
 export const DatafastCard = makeAnalyticsCard({
   title: "DataFast",
@@ -29,7 +29,6 @@ export function DatafastTile(props: TileProps<AnalyticsSnapshot>) {
       sample={SAMPLE_DATAFAST}
       logo={<DatafastLogo />}
       subtitle="Visitors · 7 days"
-      color="#ff6b2c"
       width={3.12}
     />
   );

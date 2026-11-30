@@ -1,8 +1,9 @@
 import { defineWidget, type TileProps } from "../../core/widget";
 import { fetchPolar, POLAR_SECRET, polarProvider, SAMPLE_REVENUE, type RevenueData } from "../../providers/finance";
-import { BrandBadge, makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-export const PolarLogo = () => <BrandBadge label="P" color="#0062ff" />;
+export const PolarLogo = () => <BrandLogo brand="polar" />;
 
 export const PolarCard = makeRevenueCard({
   title: "Polar",

@@ -6,10 +6,10 @@ import {
   X_SECRET,
   xProfileProvider,
 } from "../../providers/social";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 import { makeSocialCard, SocialTile } from "../_shared/SocialParts";
 
-const XLogo = () => <BrandBadge label="𝕏" color="#111111" />;
+const XLogo = () => <BrandLogo brand="x" />;
 
 export const XProfileCard = makeSocialCard({
   title: "X Profile",

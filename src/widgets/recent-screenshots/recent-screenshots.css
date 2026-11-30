@@ -56,7 +56,7 @@
 }
 
 .rs-card__pick--on {
-  border-color: #0a84ff;
+  border-color: var(--accent);
 }
 
 .rs-card__pick img {
@@ -82,7 +82,7 @@
 }
 
 .rs-card__btn--primary {
-  background: #0a84ff;
+  background: var(--accent);
   color: #fff;
 }
 

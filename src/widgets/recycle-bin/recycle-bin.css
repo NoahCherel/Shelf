@@ -1,41 +1,29 @@
+/* A glass tile like the others; a full bin shows its count as a red badge. */
 .rb-tile {
-  position: relative;
-  display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.rb-tile--full {
-  background: rgba(255, 69, 58, 0.22);
-  border-color: rgba(255, 69, 58, 0.55);
-}
-
 .rb-tile__icon {
-  width: calc(var(--T) * 0.44);
-  height: calc(var(--T) * 0.44);
+  width: 46%;
+  height: 46%;
   color: var(--fg);
-}
-
-.rb-tile--full .rb-tile__icon {
-  color: #ff453a;
 }
 
 .rb-tile__badge {
   position: absolute;
-  top: calc(var(--T) * 0.12);
-  right: calc(var(--T) * 0.12);
-  min-width: calc(var(--T) * 0.28);
-  height: calc(var(--T) * 0.28);
-  padding: 0 4px;
-  border-radius: 99px;
-  background: #ff453a;
+  top: calc(var(--T) * 0.1);
+  right: calc(var(--T) * 0.1);
+  min-width: calc(var(--T) * 0.26);
+  height: calc(var(--T) * 0.26);
+  padding: 0 calc(var(--T) * 0.06);
+  border-radius: 999px;
+  background: var(--error);
   color: #fff;
-  font-size: calc(var(--T) * 0.16);
+  font-size: var(--fs-micro);
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-variant-numeric: tabular-nums;
+  line-height: calc(var(--T) * 0.26);
+  text-align: center;
 }
 
 .rb-card {
@@ -78,7 +66,7 @@
 }
 
 .rb-card__btn--danger {
-  background: #ff453a;
+  background: var(--error);
   color: #fff;
 }
 

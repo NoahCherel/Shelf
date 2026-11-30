@@ -20,7 +20,9 @@ export function GithubOverviewTile({ data, preview }: TileProps<GithubOverviewDa
   const v = data ?? (preview ? SAMPLE_GITHUB_OVERVIEW : null);
   return (
     <Tile width={2.83} className="gho-tile">
-      <GithubLogo />
+      <div className="gho-tile__logo">
+        <GithubLogo />
+      </div>
       <div className="gho-tile__rows">
         <div className="gho-tile__row">
           <span>Unread</span>

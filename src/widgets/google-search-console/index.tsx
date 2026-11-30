@@ -8,9 +8,9 @@ import {
   type AnalyticsSnapshot,
 } from "../../providers/analytics";
 import { AnalyticsTile, makeAnalyticsCard } from "../_shared/AnalyticsParts";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const GscLogo = () => <BrandBadge label="G" color="#4285f4" />;
+const GscLogo = () => <BrandLogo brand="gsc" />;
 
 function GscSiteConfig() {
   const gsc = useSettings((s) => s.gsc);
@@ -22,16 +22,7 @@ function GscSiteConfig() {
         placeholder="https://example.com/"
         value={gsc.siteUrl}
         onChange={(e) => update({ gsc: { siteUrl: e.target.value } })}
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          background: "var(--hover)",
-          border: "1px solid var(--hair)",
-          borderRadius: 8,
-          padding: "6px 10px",
-          color: "var(--ink)",
-          fontSize: 12,
-        }}
+        className="card-field"
       />
     </div>
   );
@@ -56,7 +47,6 @@ export function GscTile(props: TileProps<AnalyticsSnapshot>) {
       sample={SAMPLE_GSC}
       logo={<GscLogo />}
       subtitle="clicks · 7 days"
-      color="#4285f4"
     />
   );
 }

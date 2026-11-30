@@ -68,7 +68,6 @@ export function DownloadsTile({ data, preview }: TileProps<DownloadEntry[]>) {
         </svg>
       </span>
       <div className="dl-tile__meta">
-        <span className="dl-tile__kicker">DOWNLOADS</span>
         <span className="dl-tile__name">{latest ? latest.name : "No files"}</span>
         <span className="dl-tile__sub">
           {latest

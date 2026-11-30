@@ -4,7 +4,7 @@ import { RevenueChartTile } from "../_shared/FinanceParts";
 import { PolarCard, PolarLogo } from "../polar";
 
 export function PolarChartTile(props: TileProps<RevenueData>) {
-  return <RevenueChartTile {...props} logo={<PolarLogo />} color="#0062ff" />;
+  return <RevenueChartTile {...props} logo={<PolarLogo />} />;
 }
 
 export default defineWidget<RevenueData>({

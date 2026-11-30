@@ -43,7 +43,7 @@ function NetworkTile({ data, preview }: TileProps<NetworkData>) {
       <svg viewBox="0 0 80 34" className="net-tile__chart" aria-hidden="true">
         {d && (
           <>
-            <polyline fill="none" stroke="#0a84ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={pointsFor(d.downHistory, maxVal, 80, 34)} />
+            <polyline fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={pointsFor(d.downHistory, maxVal, 80, 34)} />
             <polyline fill="none" stroke="#bf5af2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={pointsFor(d.upHistory, maxVal, 80, 34)} />
           </>
         )}

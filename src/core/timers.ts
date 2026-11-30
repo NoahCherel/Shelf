@@ -3,6 +3,7 @@ import { STORE } from "./names";
 import { useSettings } from "./settings";
 import { invoke, listen } from "./tauri";
 import { showToast } from "./toast";
+import { windowLabel } from "./windowLabel";
 
 export type PomodoroPhase = "focus" | "shortBreak" | "longBreak";
 
@@ -145,6 +146,8 @@ export const useTimers = create<TimersStore>((set, get) => ({
     });
   },
   tick(now = Date.now()) {
+    // Only the main dock ends a countdown, so it rings once; other windows draw from endsAt.
+    if (windowLabel() !== "dock") return;
     const s = get();
     let changed = false;
     let nextPomo = s.pomodoro;
@@ -301,6 +304,8 @@ export const useTimers = create<TimersStore>((set, get) => ({
 
 export async function syncTimers(): Promise<void> {
   await useTimers.getState().load();
+  // Rings even when no timer tile is on screen, such as one inside a closed folder.
+  if (windowLabel() === "dock") setInterval(() => useTimers.getState().tick(), 1000);
   listen<string>("store-changed", (name) => {
     if (name === STORE.timers) void useTimers.getState().load();
   });

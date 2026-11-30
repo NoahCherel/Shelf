@@ -9,7 +9,7 @@ import { Row } from "../../design/parts/Row";
 import { Tile } from "../../design/parts/Tile";
 import { formatCompactCount, type SocialProfile } from "../../providers/social";
 import type { ConnectField } from "./FinanceParts";
-import "./social.css";
+import "./stat-tiles.css";
 
 export function SocialTile({
   data,
@@ -20,12 +20,10 @@ export function SocialTile({
 }: TileProps<SocialProfile> & { sample: SocialProfile; logo: ReactNode; width?: number }) {
   const v = data ?? (preview ? sample : null);
   return (
-    <Tile width={width} className="soc-tile">
-      {logo}
-      <div className="soc-tile__meta">
-        <span className="soc-tile__count">{v ? formatCompactCount(v.primaryCount) : "—"}</span>
-        <span className="soc-tile__sub">{v ? v.primaryLabel : "Connect"}</span>
-      </div>
+    <Tile width={width} className="st">
+      <div className="st__logo">{logo}</div>
+      <span className="st__amount">{v ? formatCompactCount(v.primaryCount) : "–"}</span>
+      <span className="st__label">{v ? v.primaryLabel : "Connect"}</span>
     </Tile>
   );
 }
@@ -80,17 +78,7 @@ export function makeSocialCard(spec: {
             placeholder={spec.handlePlaceholder}
             value={social[spec.handleKey]}
             onChange={(e) => update({ social: { ...social, [spec.handleKey]: e.target.value } })}
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              background: "var(--hover)",
-              border: "1px solid var(--hair)",
-              borderRadius: 8,
-              padding: "6px 10px",
-              color: "var(--ink)",
-              fontSize: 12,
-              marginBottom: 8,
-            }}
+            className="card-field"
           />
           {spec.fields.length > 0 ? (
             <ConnectCard
@@ -110,7 +98,7 @@ export function makeSocialCard(spec: {
               }}
               style={{
                 border: 0,
-                background: "#0a84ff",
+                background: "var(--accent)",
                 color: "#fff",
                 borderRadius: 8,
                 padding: "7px 12px",

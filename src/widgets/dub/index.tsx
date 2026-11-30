@@ -7,9 +7,9 @@ import {
   type AnalyticsSnapshot,
 } from "../../providers/analytics";
 import { AnalyticsTile, makeAnalyticsCard } from "../_shared/AnalyticsParts";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const DubLogo = () => <BrandBadge label="d" color="#111111" />;
+const DubLogo = () => <BrandLogo brand="dub" />;
 
 export const DubCard = makeAnalyticsCard({
   title: "Dub",
@@ -29,7 +29,6 @@ export function DubTile(props: TileProps<AnalyticsSnapshot>) {
       sample={SAMPLE_DUB}
       logo={<DubLogo />}
       subtitle="clicks · 7 days"
-      color="#0a84ff"
     />
   );
 }

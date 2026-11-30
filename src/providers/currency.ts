@@ -205,16 +205,21 @@ export const SAMPLE_RATES: CurrencyRates = {
   updatedAt: Date.now(),
 };
 
+/** How much of each currency one `base` buys. */
+export async function fetchRates(base: string): Promise<Record<string, number>> {
+  const res = await httpGet({ url: `https://open.er-api.com/v6/latest/${encodeURIComponent(base)}` });
+  ensureOk(res, {});
+  const body = JSON.parse(res.body) as { rates?: Record<string, number> };
+  if (!body.rates) throw { kind: "other", message: "Unexpected currency response." };
+  return body.rates;
+}
+
 export const currencyProvider: Provider<CurrencyRates> = {
   id: "currency",
   intervalMs: 60 * 60_000,
   fetch: async () => {
     const base = useSettings.getState().currency.from;
-    const res = await httpGet({ url: `https://open.er-api.com/v6/latest/${encodeURIComponent(base)}` });
-    ensureOk(res, {});
-    const body = JSON.parse(res.body) as { result?: string; base_code?: string; rates?: Record<string, number> };
-    if (!body.rates) throw { kind: "other", message: "Unexpected currency response." };
-    return { base: body.base_code ?? base, rates: body.rates, updatedAt: Date.now() };
+    return { base, rates: await fetchRates(base), updatedAt: Date.now() };
   },
 };
 

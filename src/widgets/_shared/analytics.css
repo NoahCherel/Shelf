@@ -16,22 +16,33 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--T) * 0.09);
+  min-width: 0;
+}
+
+.ana-tile__logo {
+  flex: none;
+  width: calc(var(--T) * 0.21);
+  height: calc(var(--T) * 0.21);
 }
 
 .ana-tile__sub {
-  font-size: calc(var(--T) * 0.17);
+  font-size: var(--fs-second);
   color: var(--muted);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ana-tile__delta {
-  font-size: calc(var(--T) * 0.17);
-  font-weight: 700;
-  color: #30d158;
+  font-size: var(--fs-second);
+  font-weight: 600;
+  color: var(--good);
+  white-space: nowrap;
 }
 
 .ana-tile__delta--neg {
-  color: #ff453a;
+  color: var(--error);
 }
 
 .ana-tile__body {
@@ -42,7 +53,9 @@
 }
 
 .ana-tile__num {
-  font-size: calc(var(--T) * 0.34);
+  font-size: var(--fs-large);
+  line-height: 1;
+  letter-spacing: -0.01em;
   font-weight: 700;
   color: var(--fg);
   font-variant-numeric: tabular-nums;

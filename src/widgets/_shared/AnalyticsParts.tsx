@@ -17,13 +17,11 @@ export function AnalyticsTile({
   sample,
   logo,
   subtitle,
-  color,
   width = 3.69,
 }: TileProps<AnalyticsSnapshot> & {
   sample: AnalyticsSnapshot;
   logo: ReactNode;
   subtitle: string;
-  color: string;
   width?: number;
 }) {
   const v = data ?? (preview ? sample : null);
@@ -33,7 +31,7 @@ export function AnalyticsTile({
     <Tile width={width} className="ana-tile">
       <div className="ana-tile__head">
         <span className="ana-tile__brand">
-          {logo}
+          <span className="ana-tile__logo">{logo}</span>
           <span className="ana-tile__sub">{subtitle}</span>
         </span>
         {delta != null && (
@@ -46,7 +44,7 @@ export function AnalyticsTile({
         <span className="ana-tile__num">{v ? v.primaryCount.toLocaleString() : "—"}</span>
         {v && (
           <div className="ana-tile__spark">
-            <Sparkline values={v.series} color={color} />
+            <Sparkline values={v.series} color="var(--accent)" />
           </div>
         )}
       </div>

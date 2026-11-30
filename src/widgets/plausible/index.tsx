@@ -8,9 +8,9 @@ import {
   type AnalyticsSnapshot,
 } from "../../providers/analytics";
 import { AnalyticsTile, makeAnalyticsCard } from "../_shared/AnalyticsParts";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const PlausibleLogo = () => <BrandBadge label="Pl" color="#5850ec" />;
+const PlausibleLogo = () => <BrandLogo brand="plausible" />;
 
 function PlausibleDomainConfig() {
   const plausible = useSettings((s) => s.plausible);
@@ -22,28 +22,14 @@ function PlausibleDomainConfig() {
         placeholder="example.com"
         value={plausible.domain}
         onChange={(e) => update({ plausible: { ...plausible, domain: e.target.value } })}
-        style={{
-          background: "var(--hover)",
-          border: "1px solid var(--hair)",
-          borderRadius: 8,
-          padding: "6px 10px",
-          color: "var(--ink)",
-          fontSize: 12,
-        }}
+        className="card-field"
       />
       <input
         aria-label="Plausible host"
         placeholder="https://plausible.io"
         value={plausible.host}
         onChange={(e) => update({ plausible: { ...plausible, host: e.target.value } })}
-        style={{
-          background: "var(--hover)",
-          border: "1px solid var(--hair)",
-          borderRadius: 8,
-          padding: "6px 10px",
-          color: "var(--ink)",
-          fontSize: 12,
-        }}
+        className="card-field"
       />
     </div>
   );
@@ -68,7 +54,6 @@ export function PlausibleTile(props: TileProps<AnalyticsSnapshot>) {
       sample={SAMPLE_PLAUSIBLE}
       logo={<PlausibleLogo />}
       subtitle="visitors · 7 days"
-      color="#5850ec"
     />
   );
 }

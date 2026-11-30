@@ -311,7 +311,8 @@ function FeedbackRow() {
     if (shots.length > 0) lines.push("", `Screenshots: ${shots.join(", ")}`);
     if (includeDiag) {
       const diag = await invoke("diag_report").catch(() => null);
-      const { update: _u, load: _l, ...settings } = useSettings.getState();
+      // iCal links carry a private key to the whole calendar, so they never go into a report.
+      const { update: _u, load: _l, calendar: _c, ...settings } = useSettings.getState();
       lines.push("", "--- Diagnostics ---", JSON.stringify({ version, settings, diag }, null, 2));
     }
     return lines.join("\n");
@@ -344,10 +345,10 @@ function FeedbackRow() {
         onChange={(e) => setMessage(e.target.value)}
       />
       <div className="feedback-box__meta">
-        <label className="feedback-box__check">
-          <input type="checkbox" checked={includeDiag} onChange={(e) => setIncludeDiag(e.target.checked)} />
+        <span className="feedback-box__check">
+          <Switch label="Include diagnostic report" on={includeDiag} onFlip={() => setIncludeDiag((on) => !on)} />
           Include diagnostic report
-        </label>
+        </span>
         <input
           ref={fileRef}
           type="file"

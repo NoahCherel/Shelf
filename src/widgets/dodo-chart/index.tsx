@@ -4,7 +4,7 @@ import { RevenueChartTile } from "../_shared/FinanceParts";
 import { DodoCard, DodoLogo } from "../dodo-payments";
 
 export function DodoChartTile(props: TileProps<RevenueData>) {
-  return <RevenueChartTile {...props} logo={<DodoLogo />} color="#30d158" />;
+  return <RevenueChartTile {...props} logo={<DodoLogo />} />;
 }
 
 export default defineWidget<RevenueData>({

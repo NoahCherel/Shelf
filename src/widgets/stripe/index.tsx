@@ -1,19 +1,10 @@
 import { defineWidget, type TileProps } from "../../core/widget";
-import { Tile } from "../../design/parts/Tile";
-import { compactMoney, STRIPE_SAMPLE, stripeProvider, type StripeData } from "../../providers/stripe";
+import { STRIPE_SAMPLE, stripeProvider, type StripeData } from "../../providers/stripe";
+import { RevenueTile } from "../_shared/FinanceParts";
 import { StripeCard, StripeLogo, stripeMenu } from "../_shared/StripeCard";
-import "./stripe-tile.css";
 
-function StripeTile({ data }: TileProps<StripeData>) {
-  return (
-    <Tile width={2.35} className="st">
-      <div className="st__logo">
-        <StripeLogo />
-      </div>
-      <span className="st__amount">{data ? compactMoney(data.month30, data.currency) : "–"}</span>
-      <span className="st__label">net revenue · 30 days</span>
-    </Tile>
-  );
+function StripeTile(props: TileProps<StripeData>) {
+  return <RevenueTile {...props} logo={<StripeLogo />} />;
 }
 
 export default defineWidget<StripeData>({

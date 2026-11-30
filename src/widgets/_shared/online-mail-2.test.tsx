@@ -26,7 +26,7 @@ describe("Online & Mail 8.2 widgets", () => {
   it("renders GitHub notifications and GitHub Overview tiles", () => {
     render(<GithubTile data={SAMPLE_GITHUB_NOTIFICATIONS} status="ready" preview />);
     render(<GithubOverviewTile data={SAMPLE_GITHUB_OVERVIEW} status="ready" preview />);
-    expect(screen.getByText(/Unread · octocat/)).toBeTruthy();
+    expect(screen.getByText(/unread · octocat/)).toBeTruthy();
     expect(screen.getByText("428")).toBeTruthy();
   });
 });

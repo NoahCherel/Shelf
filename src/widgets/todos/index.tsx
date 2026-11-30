@@ -23,7 +23,7 @@ function TodosTile({ preview }: TileProps<null>) {
 
   return (
     <Tile width={3.57} className="todos-tile">
-      <Ring percent={pct} size={0.74} color="#0a84ff">
+      <Ring percent={pct} size={0.74} color="var(--accent)">
         <span className="todos-tile__count">{open.length}</span>
       </Ring>
       <div className="todos-tile__body">

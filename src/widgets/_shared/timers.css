@@ -6,14 +6,6 @@
   padding: 0 calc(var(--T) * 0.16);
 }
 
-.tm-tile--pomo {
-  box-shadow: inset 0 0 0 2px var(--error);
-}
-
-.tm-tile--timer {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
 .tm-tile__left {
   display: flex;
   flex-direction: column;

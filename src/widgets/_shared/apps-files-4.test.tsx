@@ -31,7 +31,7 @@ describe("Apps & Files 5.4 Search & Commands", () => {
 
   it("renders Commands tile and runs built-in command", () => {
     render(<CommandsTile />);
-    expect(screen.getByText("command")).toBeTruthy();
+    expect(screen.getByText("Run a command")).toBeTruthy();
 
     render(<CommandsCard data={null} status="ready" />);
     const input = screen.getByLabelText("Run command");

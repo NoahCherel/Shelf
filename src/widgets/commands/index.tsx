@@ -73,7 +73,7 @@ export function CommandsTile() {
       <span className="cmd-tile__prompt" aria-hidden="true">
         &gt;_
       </span>
-      <span className="cmd-tile__text">command</span>
+      <span className="cmd-tile__text">Run a command</span>
     </Tile>
   );
 }

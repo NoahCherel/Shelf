@@ -284,8 +284,8 @@ export const SCHEMA: PageDef[] = [
           disabledWhen: (s) => !s.automations.screenTimeSummary,
         }),
         toggle("screenTime.trackWebsites", {
-          label: "Track browser page names",
-          tip: "Records page/site names from browser window titles locally without storing URLs.",
+          label: "Track websites in Screen Time",
+          tip: "Keeps only the site's name, such as YouTube, from browser window titles: never the page, the address, or a private window. Stays on this PC.",
           isNew: true,
         }),
         select("alertTone", {

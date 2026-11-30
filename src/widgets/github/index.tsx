@@ -13,20 +13,21 @@ import {
   SAMPLE_GITHUB_NOTIFICATIONS,
   type GithubNotificationsData,
 } from "../../providers/github";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
+import "../_shared/stat-tiles.css";
 import "./github.css";
 
-export const GithubLogo = () => <BrandBadge label="GH" color="#24292f" />;
+export const GithubLogo = () => <BrandLogo brand="github" />;
 
 export function GithubTile({ data, preview }: TileProps<GithubNotificationsData>) {
   const v = data ?? (preview ? SAMPLE_GITHUB_NOTIFICATIONS : null);
   return (
-    <Tile width={2.98} className="ghn-tile">
-      <div className="ghn-tile__meta">
-        <span className="ghn-tile__count">{v ? v.unread : "—"}</span>
-        <span className="ghn-tile__sub">{v ? `Unread · ${v.user}` : "GitHub"}</span>
+    <Tile width={2.98} className="st">
+      <div className="st__logo">
+        <GithubLogo />
       </div>
-      <GithubLogo />
+      <span className="st__amount">{v ? v.unread : "–"}</span>
+      <span className="st__label">{v ? `unread · ${v.user}` : "GitHub"}</span>
     </Tile>
   );
 }

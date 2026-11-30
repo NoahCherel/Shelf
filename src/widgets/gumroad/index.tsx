@@ -1,8 +1,9 @@
 import { defineWidget, type TileProps } from "../../core/widget";
 import { fetchGumroad, GUMROAD_SECRET, gumroadProvider, SAMPLE_REVENUE, type RevenueData } from "../../providers/finance";
-import { BrandBadge, makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-export const GumroadLogo = () => <BrandBadge label="G" color="#ff90e8" />;
+export const GumroadLogo = () => <BrandLogo brand="gumroad" />;
 
 export const GumroadCard = makeRevenueCard({
   title: "Gumroad",

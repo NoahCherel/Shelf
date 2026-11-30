@@ -58,7 +58,7 @@ export async function fetchXProfile(): Promise<SocialProfile> {
 export const SAMPLE_TIKTOK: SocialProfile = {
   handle: "@yourname",
   primaryCount: 28_400,
-  primaryLabel: "@yourname",
+  primaryLabel: "followers",
   stats: [
     { label: "Followers", value: "28,400" },
     { label: "Likes", value: "340,100" },
@@ -77,7 +77,7 @@ export async function fetchTikTok(): Promise<SocialProfile> {
   return {
     handle: `@${handle}`,
     primaryCount: followers,
-    primaryLabel: `@${handle}`,
+    primaryLabel: `followers · @${handle}`,
     stats: [
       { label: "Followers", value: followers.toLocaleString() },
       { label: "Likes", value: likes.toLocaleString() },
@@ -90,7 +90,7 @@ export const YOUTUBE_SECRET = "youtube_key";
 export const SAMPLE_YOUTUBE: SocialProfile = {
   handle: "@yourchannel",
   primaryCount: 42_500,
-  primaryLabel: "@yourchannel",
+  primaryLabel: "subscribers",
   stats: [
     { label: "Subscribers", value: "42,500" },
     { label: "Videos", value: "118" },
@@ -115,7 +115,7 @@ export async function fetchYouTube(): Promise<SocialProfile> {
   return {
     handle: `@${handle}`,
     primaryCount: subs,
-    primaryLabel: `@${handle}`,
+    primaryLabel: `subscribers · @${handle}`,
     stats: [
       { label: "Subscribers", value: subs.toLocaleString() },
       { label: "Videos", value: Number(st.videoCount ?? 0).toLocaleString() },
@@ -128,7 +128,7 @@ export const INSTAGRAM_SECRET = "instagram_token";
 export const SAMPLE_INSTAGRAM: SocialProfile = {
   handle: "@handle",
   primaryCount: 19_600,
-  primaryLabel: "@handle",
+  primaryLabel: "followers",
   stats: [
     { label: "Followers", value: "19,600" },
     { label: "Posts", value: "214" },
@@ -148,7 +148,7 @@ export async function fetchInstagram(): Promise<SocialProfile> {
   return {
     handle: `@${user}`,
     primaryCount: followers,
-    primaryLabel: `@${user}`,
+    primaryLabel: `followers · @${user}`,
     stats: [
       { label: "Followers", value: followers.toLocaleString() },
       { label: "Posts", value: (json.media_count ?? 0).toLocaleString() },

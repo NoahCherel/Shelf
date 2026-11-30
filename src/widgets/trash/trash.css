@@ -1,4 +1,5 @@
 .tr-tile {
+  flex-direction: row;
   display: flex;
   align-items: center;
   gap: calc(var(--T) * 0.14);
@@ -6,13 +7,13 @@
 }
 
 .tr-tile--full .tr-tile__icon {
-  color: #ff453a;
+  color: var(--error);
 }
 
 .tr-tile__icon {
   width: calc(var(--T) * 0.34);
   height: calc(var(--T) * 0.34);
-  color: var(--muted);
+  color: var(--fg);
   flex-shrink: 0;
 }
 
@@ -23,13 +24,13 @@
 }
 
 .tr-tile__title {
-  font-size: calc(var(--T) * 0.21);
-  font-weight: 600;
+  font-size: var(--fs-label);
+  font-weight: 700;
   color: var(--fg);
 }
 
 .tr-tile__sub {
-  font-size: calc(var(--T) * 0.17);
+  font-size: var(--fs-second);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;

@@ -41,6 +41,38 @@ it("parses iCal VEVENTs including folded lines and RRULE expansion", () => {
   expect(events[3].allDay).toBe(true);
 });
 
+it("keeps an old weekly meeting, reads its time zone, and drops cancelled or moved occurrences", () => {
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "BEGIN:VEVENT",
+    "UID:standup",
+    "SUMMARY:Standup",
+    "DTSTART;TZID=America/New_York:20240108T090000",
+    "DTEND;TZID=America/New_York:20240108T091500",
+    "RRULE:FREQ=WEEKLY;BYDAY=MO",
+    "EXDATE;TZID=America/New_York:20261109T090000",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:standup",
+    "RECURRENCE-ID;TZID=America/New_York:20261116T090000",
+    "SUMMARY:Standup (moved)",
+    "DTSTART;TZID=America/New_York:20261117T100000",
+    "DTEND;TZID=America/New_York:20261117T101500",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const events = parseIcs(ics, Date.UTC(2026, 10, 1), Date.UTC(2026, 10, 30, 23, 59));
+  const starts = events.map((e) => new Date(e.startMs).toISOString());
+  // Started in 2024: the old loop gave up after 400 days and showed nothing.
+  expect(starts).toContain("2026-11-02T14:00:00.000Z");
+  expect(starts).not.toContain("2026-11-09T14:00:00.000Z");
+  expect(starts).not.toContain("2026-11-16T14:00:00.000Z");
+  expect(starts).toContain("2026-11-17T15:00:00.000Z");
+  expect(starts).toContain("2026-11-23T14:00:00.000Z");
+  expect(events.find((e) => e.startMs === Date.UTC(2026, 10, 17, 15))?.title).toBe("Standup (moved)");
+});
+
 it("detects due subscription renewals within 3 days", () => {
   const now = new Date(2026, 9, 10, 12, 0);
   const due = dueRenewals(

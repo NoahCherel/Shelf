@@ -162,7 +162,7 @@ export function ScreenTimeCard({ data }: TileProps<ScreenTimeSnapshot> & { close
       </div>
 
       <div className="st-card__head">
-        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)" }}>Most used</span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--fg)" }}>Most used</span>
         <div className="st-card__tabs" role="tablist" aria-label="Breakdown">
           <button
             type="button"

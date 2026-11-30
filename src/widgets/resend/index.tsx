@@ -2,9 +2,9 @@ import { defineWidget, type TileProps } from "../../core/widget";
 import type { AnalyticsSnapshot } from "../../providers/analytics";
 import { fetchResend, RESEND_SECRET, resendProvider, SAMPLE_RESEND } from "../../providers/developer";
 import { AnalyticsTile, makeAnalyticsCard } from "../_shared/AnalyticsParts";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const ResendLogo = () => <BrandBadge label="R" color="#111111" />;
+const ResendLogo = () => <BrandLogo brand="resend" />;
 
 export const ResendCard = makeAnalyticsCard({
   title: "Resend",
@@ -24,7 +24,6 @@ export function ResendTile(props: TileProps<AnalyticsSnapshot>) {
       sample={SAMPLE_RESEND}
       logo={<ResendLogo />}
       subtitle="emails · 7 days"
-      color="#30d158"
     />
   );
 }

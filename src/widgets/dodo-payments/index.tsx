@@ -1,8 +1,9 @@
 import { defineWidget, type TileProps } from "../../core/widget";
 import { DODO_SECRET, dodoProvider, fetchDodo, SAMPLE_REVENUE, type RevenueData } from "../../providers/finance";
-import { BrandBadge, makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-export const DodoLogo = () => <BrandBadge label="D" color="#111111" />;
+export const DodoLogo = () => <BrandLogo brand="dodo" />;
 
 export const DodoCard = makeRevenueCard({
   title: "Dodo Payments",

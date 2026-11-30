@@ -1,8 +1,9 @@
 import { defineWidget, type TileProps } from "../../core/widget";
 import { fetchPaddle, PADDLE_SECRET, paddleProvider, SAMPLE_REVENUE, type RevenueData } from "../../providers/finance";
-import { BrandBadge, makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-export const PaddleLogo = () => <BrandBadge label="Pa" color="#3b82f6" />;
+export const PaddleLogo = () => <BrandLogo brand="paddle" />;
 
 export const PaddleCard = makeRevenueCard({
   title: "Paddle",

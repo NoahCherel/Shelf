@@ -332,12 +332,15 @@ describe("update check, feedback and red new dots", () => {
       if (cmd === "diag_save_feedback") return "C:\\Shelf\\feedback\\feedback-1.txt";
       return null;
     });
+    useSettings.getState().update({ calendar: { icalUrls: ["https://calendar.example/private-SECRETKEY/basic.ics"] } });
     render(<SettingsWindow />);
     open("About");
     fireEvent.change(screen.getByRole("textbox", { name: "Feedback message" }), { target: { value: "Glass looks great" } });
     fireEvent.click(screen.getByRole("button", { name: "Save report" }));
     await screen.findByText(/Saved: C:\\Shelf\\feedback\\feedback-1\.txt/);
     expect(mockInvoke).toHaveBeenCalledWith("diag_save_feedback", { report: expect.stringContaining("Glass looks great") });
+    const saved = mockInvoke.mock.calls.find(([cmd]) => cmd === "diag_save_feedback")?.[1] as { report: string };
+    expect(saved.report).not.toContain("SECRETKEY");
   });
 
   it("shows red new dots on new settings and clears them when leaving the page", () => {

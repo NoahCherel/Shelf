@@ -131,7 +131,7 @@ export function defaults(): SettingsData {
     quietHours: { on: false, from: "22:00", to: "08:00" },
     alertTone: "notify",
     automations: { aiLimits: true, reviewTodos: false, meetingPause: true, renewals: true, screenTimeSummary: true },
-    screenTime: { pinnedApp: null, trackWebsites: true, dailySummaryTime: "18:00" },
+    screenTime: { pinnedApp: null, trackWebsites: false, dailySummaryTime: "18:00" },
     finance: { monthlyGoal: 15000, shopifyStore: "" },
     plausible: { domain: "", host: "https://plausible.io" },
     gsc: { siteUrl: "" },

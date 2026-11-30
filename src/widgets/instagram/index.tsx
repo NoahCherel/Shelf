@@ -6,10 +6,10 @@ import {
   SAMPLE_INSTAGRAM,
   type SocialProfile,
 } from "../../providers/social";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 import { makeSocialCard, SocialTile } from "../_shared/SocialParts";
 
-const InstagramLogo = () => <BrandBadge label="IG" color="#e1306c" />;
+const InstagramLogo = () => <BrandLogo brand="instagram" />;
 
 export const InstagramCard = makeSocialCard({
   title: "Instagram",

@@ -21,7 +21,7 @@ export function ScreenshotCaptureTile({ preview }: TileProps<null>) {
     <Tile width={2.29} className="sc-tile">
       <button
         type="button"
-        className="sc-tile__btn sc-tile__btn--window"
+        className="sc-tile__btn"
         title="Capture window"
         aria-label="Capture window"
         onClick={(e) => {
@@ -37,7 +37,7 @@ export function ScreenshotCaptureTile({ preview }: TileProps<null>) {
 
       <button
         type="button"
-        className="sc-tile__btn sc-tile__btn--region"
+        className="sc-tile__btn"
         title="Capture region"
         aria-label="Capture region"
         onClick={(e) => {
@@ -53,7 +53,7 @@ export function ScreenshotCaptureTile({ preview }: TileProps<null>) {
 
       <button
         type="button"
-        className="sc-tile__btn sc-tile__btn--screen"
+        className="sc-tile__btn"
         title="Capture full screen"
         aria-label="Capture full screen"
         onClick={(e) => {

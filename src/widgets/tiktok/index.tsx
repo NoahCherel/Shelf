@@ -5,10 +5,10 @@ import {
   type SocialProfile,
   tiktokProvider,
 } from "../../providers/social";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 import { makeSocialCard, SocialTile } from "../_shared/SocialParts";
 
-const TikTokLogo = () => <BrandBadge label="TT" color="#111111" />;
+const TikTokLogo = () => <BrandLogo brand="tiktok" />;
 
 export const TikTokCard = makeSocialCard({
   title: "TikTok",

@@ -14,9 +14,9 @@ import {
   SAMPLE_LINEAR,
   type LinearSnapshot,
 } from "../../providers/developer";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const LinearLogo = () => <BrandBadge label="Ln" color="#5e6ad2" />;
+const LinearLogo = () => <BrandLogo brand="linear" />;
 
 export function LinearTile({ data, preview }: TileProps<LinearSnapshot>) {
   const v = data ?? (preview ? SAMPLE_LINEAR : null);
@@ -24,7 +24,9 @@ export function LinearTile({ data, preview }: TileProps<LinearSnapshot>) {
     <Tile width={3.84} className="ana-tile">
       <div className="ana-tile__head">
         <span className="ana-tile__brand">
-          <LinearLogo />
+          <span className="ana-tile__logo">
+            <LinearLogo />
+          </span>
           <span className="ana-tile__sub">
             {v ? `assigned · ${v.inProgress} in progress` : "Linear"}
           </span>
@@ -34,7 +36,7 @@ export function LinearTile({ data, preview }: TileProps<LinearSnapshot>) {
         <span className="ana-tile__num">{v ? v.assigned : "—"}</span>
         {v && (
           <div className="ana-tile__spark">
-            <Sparkline values={v.wave} color="#8e8e93" />
+            <Sparkline values={v.wave} color="var(--accent)" />
           </div>
         )}
       </div>

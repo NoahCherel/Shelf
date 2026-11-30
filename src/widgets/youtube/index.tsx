@@ -6,10 +6,10 @@ import {
   YOUTUBE_SECRET,
   youtubeProvider,
 } from "../../providers/social";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 import { makeSocialCard, SocialTile } from "../_shared/SocialParts";
 
-const YouTubeLogo = () => <BrandBadge label="YT" color="#ff0000" />;
+const YouTubeLogo = () => <BrandLogo brand="youtube" />;
 
 export const YouTubeCard = makeSocialCard({
   title: "YouTube",

@@ -55,10 +55,10 @@ it("renders Temperature tile and card with C/F toggle", () => {
 
 it("renders CPU, RAM, System Stats card, Network, and Microphone", () => {
   render(<cpuWidget.Tile data={{ cpu: 33, memory: 60, battery: null }} status="ready" />);
-  expect(screen.getByText("33%")).toBeTruthy();
+  expect(screen.getByText("33")).toBeTruthy();
 
   render(<ramWidget.Tile data={{ cpu: 33, memory: 60, battery: null }} status="ready" />);
-  expect(screen.getByText("60%")).toBeTruthy();
+  expect(screen.getByText("60")).toBeTruthy();
 
   const SysCard = systemStatsWidget.Card!;
   render(<SysCard data={{ cpu: 33, memory: 60, battery: { percent: 80, charging: true } }} status="ready" />);

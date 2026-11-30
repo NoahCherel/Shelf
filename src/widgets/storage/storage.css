@@ -21,7 +21,7 @@
 .sto-tile__icon {
   width: calc(var(--T) * 0.24);
   height: calc(var(--T) * 0.24);
-  color: #ff453a;
+  color: var(--muted);
 }
 
 .sto-tile__title {
@@ -52,10 +52,19 @@
   overflow: hidden;
 }
 
+/* Like the house bar: calm until the disk is nearly full. */
 .sto-tile__fill {
   height: 100%;
   border-radius: 99px;
-  background: #ff453a;
+  background: var(--accent);
+}
+
+.sto-tile__fill[data-level="warn"] {
+  background: var(--warn);
+}
+
+.sto-tile__fill[data-level="full"] {
+  background: var(--error);
 }
 
 .sto-card {
@@ -83,7 +92,7 @@
 }
 
 .sto-card__drive--on {
-  background: #ff453a;
+  background: var(--accent);
   color: #fff;
 }
 

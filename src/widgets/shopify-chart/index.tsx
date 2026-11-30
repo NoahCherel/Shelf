@@ -4,7 +4,7 @@ import { RevenueChartTile } from "../_shared/FinanceParts";
 import { ShopifyCard, ShopifyLogo } from "../shopify";
 
 export function ShopifyChartTile(props: TileProps<RevenueData>) {
-  return <RevenueChartTile {...props} logo={<ShopifyLogo />} color="#95bf47" />;
+  return <RevenueChartTile {...props} logo={<ShopifyLogo />} />;
 }
 
 export default defineWidget<RevenueData>({

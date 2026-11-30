@@ -168,6 +168,25 @@
   box-shadow: 0 0 0 2px var(--accent);
 }
 
+/* A card's own text field or list, looking like the Connect fields above. */
+.card-field {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  outline: none;
+  background: var(--track);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  user-select: text;
+}
+
+.card-field:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 .connect__error {
   margin: 0;
   color: var(--error);

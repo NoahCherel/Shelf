@@ -6,10 +6,11 @@ import { Card } from "../../design/parts/Card";
 import { ConnectCard } from "../../design/parts/ConnectCard";
 import { Tile } from "../../design/parts/Tile";
 import { fetchGmail, GMAIL_SECRET, gmailProvider, SAMPLE_GMAIL, type GmailData } from "../../providers/gmail";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
+import "../_shared/stat-tiles.css";
 import "./gmail.css";
 
-const GmailLogo = () => <BrandBadge label="M" color="#ea4335" />;
+const GmailLogo = () => <BrandLogo brand="gmail" />;
 
 function shortCount(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
@@ -19,17 +20,12 @@ function shortCount(n: number): string {
 export function GmailTile({ data, preview }: TileProps<GmailData>) {
   const v = data ?? (preview ? SAMPLE_GMAIL : null);
   return (
-    <Tile width={2.83} className="gm-tile">
-      <span className="gm-tile__badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="2.5" />
-          <path d="m4 7 8 6 8-6" />
-        </svg>
-      </span>
-      <div className="gm-tile__meta">
-        <span className="gm-tile__count">{v ? shortCount(v.unread) : "—"}</span>
-        <span className="gm-tile__sub">{v ? `Unread · +${v.todayAdded} today` : "Gmail"}</span>
+    <Tile width={2.83} className="st">
+      <div className="st__logo">
+        <GmailLogo />
       </div>
+      <span className="st__amount">{v ? shortCount(v.unread) : "–"}</span>
+      <span className="st__label">{v ? `unread · +${v.todayAdded} today` : "Gmail"}</span>
     </Tile>
   );
 }

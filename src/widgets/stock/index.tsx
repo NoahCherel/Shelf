@@ -15,29 +15,25 @@ import {
   stockProvider,
   type StockQuote,
 } from "../../providers/stocks";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
+import "../_shared/stat-tiles.css";
 import "./stocks.css";
 
-export const StockLogo = () => <BrandBadge label="$" color="#30d158" />;
+export const StockLogo = () => <BrandLogo brand="stock" />;
 
 export function StockTile({ data, preview }: TileProps<StockQuote>) {
   const q = data ?? (preview ? SAMPLE_STOCK : null);
   const pos = (q?.changePct ?? 0) >= 0;
   return (
-    <Tile width={2.58} className="stk-tile">
-      <div className="stk-tile__left">
-        <span className="stk-tile__sym">{q?.symbol ?? "AAPL"}</span>
-        <span className="stk-tile__name">{q?.name ?? "Finnhub"}</span>
+    <Tile width={2.58} className="st">
+      <div className="st__logo">
+        <StockLogo />
       </div>
-      <div className="stk-tile__right">
-        <span className="stk-tile__price">{q ? `$${q.price.toFixed(2)}` : "—"}</span>
-        {q && (
-          <span className={`stk-tile__chg ${pos ? "" : "stk-tile__chg--neg"}`}>
-            {pos ? "+" : ""}
-            {q.changePct.toFixed(2)}%
-          </span>
-        )}
-      </div>
+      <span className="st__amount">{q ? `$${q.price.toFixed(2)}` : "–"}</span>
+      <span className="st__label">
+        {q?.symbol ?? "Stock"}
+        {q && <span className={pos ? "stk-up" : "stk-down"}>{` ${pos ? "+" : ""}${q.changePct.toFixed(2)}%`}</span>}
+      </span>
     </Tile>
   );
 }
@@ -90,7 +86,7 @@ export function StockCard({ data, status, error }: TileProps<StockQuote>) {
       <Row label="Price" value={`$${data.price.toFixed(2)}`} />
       <Row label="Change" value={`${data.change >= 0 ? "+" : ""}${data.change.toFixed(2)} (${data.changePct.toFixed(2)}%)`} />
       <div style={{ height: 42, marginTop: 6 }}>
-        <Sparkline values={data.history} color={data.changePct >= 0 ? "#30d158" : "#ff453a"} />
+        <Sparkline values={data.history} color={data.changePct >= 0 ? "var(--good)" : "var(--error)"} />
       </div>
       <form
         className="stk-card__form"

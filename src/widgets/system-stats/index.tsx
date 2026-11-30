@@ -1,20 +1,9 @@
 import { defineWidget, type TileProps } from "../../core/widget";
-import { Ring } from "../../design/parts/Ring";
+import { Gauge } from "../_shared/Gauge";
 import { Tile } from "../../design/parts/Tile";
 import { systemProvider, type SystemData } from "../../providers/system";
 import { SystemCard } from "../_shared/SystemCard";
-import "./system-stats.css";
 
-function Gauge({ value, label }: { value: number | undefined; label: string }) {
-  return (
-    <Ring percent={value ?? 0} size={0.8}>
-      <div className="stats__text">
-        <span className="stats__value">{value ?? "–"}</span>
-        <span className="stats__label">{label}</span>
-      </div>
-    </Ring>
-  );
-}
 
 function SystemStatsTile({ data }: TileProps<SystemData>) {
   return (

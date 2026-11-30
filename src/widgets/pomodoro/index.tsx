@@ -35,7 +35,7 @@ function PomodoroTile({ preview }: TileProps<null>) {
   const phaseLabel = pomo.phase === "focus" ? "Focus" : pomo.phase === "shortBreak" ? "Break" : "Long Break";
 
   return (
-    <Tile width={3.16} className="tm-tile tm-tile--pomo">
+    <Tile width={3.16} className="tm-tile">
       <div className="tm-tile__left">
         <div className="tm-tile__head">
           <span className="tm-tile__label--pomo">{preview ? "Focus" : phaseLabel}</span>

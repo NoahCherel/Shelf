@@ -34,7 +34,7 @@
 }
 
 .wp-card__tab--on {
-  background: #0a84ff;
+  background: var(--accent);
   color: #fff;
 }
 

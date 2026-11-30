@@ -4,7 +4,7 @@ import { RevenueChartTile } from "../_shared/FinanceParts";
 import { LemonLogo, LemonSqueezyCard } from "../lemon-squeezy";
 
 export function LemonSqueezyChartTile(props: TileProps<RevenueData>) {
-  return <RevenueChartTile {...props} logo={<LemonLogo />} color="#ffc233" />;
+  return <RevenueChartTile {...props} logo={<LemonLogo />} />;
 }
 
 export default defineWidget<RevenueData>({

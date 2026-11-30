@@ -111,31 +111,6 @@
   letter-spacing: 0.04em;
 }
 
-/* CPU & RAM square rings */
-.ring-tile {
-  align-items: center;
-  justify-content: center;
-}
-
-.ring-tile__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.ring-tile__icon {
-  width: calc(var(--T) * 0.24);
-  height: calc(var(--T) * 0.24);
-}
-
-.ring-tile__val {
-  font-size: calc(var(--T) * 0.17);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Temperature */
 .temp-tile {
   flex-direction: row;
@@ -235,7 +210,7 @@
 }
 
 .net-tile__arrow--down {
-  color: #0a84ff;
+  color: var(--accent);
 }
 
 .net-tile__arrow--up {
@@ -299,7 +274,7 @@
 }
 
 .syscard__fill--ram {
-  background: #0a84ff;
+  background: var(--accent);
 }
 
 .syscard__fill--bat {

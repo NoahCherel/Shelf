@@ -6,9 +6,10 @@ import {
   SAMPLE_REVENUE,
   type RevenueData,
 } from "../../providers/finance";
-import { BrandBadge, makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { makeRevenueCard, RevenueTile } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-export const LemonLogo = () => <BrandBadge label="L" color="#ffc233" />;
+export const LemonLogo = () => <BrandLogo brand="lemon-squeezy" />;
 
 export const LemonSqueezyCard = makeRevenueCard({
   title: "Lemon Squeezy",

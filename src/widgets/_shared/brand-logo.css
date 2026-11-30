@@ -1,0 +1,19 @@
+/* Same form as .stripe-logo: a circle that fills its box. */
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Black marks would vanish into a dark tile without an edge. */
+.brand-logo--ring {
+  box-shadow: inset 0 0 0 1px #ffffff2e;
+}
+
+.brand-logo svg {
+  width: 100%;
+  height: 100%;
+}

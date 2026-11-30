@@ -21,6 +21,8 @@ interface FolderSize {
   name: string;
   path: string;
   sizeBytes: number;
+  /** Counting stopped early, so the folder holds at least this much. */
+  partial?: boolean;
 }
 
 const SAMPLE_VOLUMES: StorageVolume[] = [
@@ -67,7 +69,7 @@ export function StorageTile({ data, preview }: TileProps<StorageVolume[]>) {
           : "Loading drives…"}
       </div>
       <div className="sto-tile__track">
-        <div className="sto-tile__fill" style={{ width: `${Math.min(100, Math.max(4, pct))}%` }} />
+        <div className="sto-tile__fill" data-level={pct >= 90 ? "full" : pct >= 75 ? "warn" : undefined} style={{ width: `${Math.min(100, Math.max(4, pct))}%` }} />
       </div>
     </Tile>
   );
@@ -131,7 +133,7 @@ export function StorageCard({ data }: TileProps<StorageVolume[]>) {
                 onClick={() => void invoke("open_local_path", { path: f.path }).catch(() => {})}
               >
                 <span>{f.name}</span>
-                <span className="sto-card__fsize">{formatBytes(f.sizeBytes)}</span>
+                <span className="sto-card__fsize">{f.partial ? "≥ " : ""}{formatBytes(f.sizeBytes)}</span>
               </button>
             ))
           )}

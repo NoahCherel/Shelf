@@ -4,7 +4,7 @@ import { RevenueChartTile } from "../_shared/FinanceParts";
 import { GumroadCard, GumroadLogo } from "../gumroad";
 
 export function GumroadChartTile(props: TileProps<RevenueData>) {
-  return <RevenueChartTile {...props} logo={<GumroadLogo />} color="#ff90e8" />;
+  return <RevenueChartTile {...props} logo={<GumroadLogo />} />;
 }
 
 export default defineWidget<RevenueData>({

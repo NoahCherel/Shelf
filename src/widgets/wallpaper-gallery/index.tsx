@@ -24,7 +24,7 @@ export function WallpaperGalleryTile({ data, preview }: TileProps<WallpaperInfo>
       {info.dataUrl ? (
         <img className="wp-tile__img" src={info.dataUrl} alt="Current wallpaper" />
       ) : (
-        <span style={{ fontSize: 11, color: "var(--ink-mute)" }}>Wallpaper</span>
+        <span style={{ fontSize: 11, color: "var(--muted)" }}>Wallpaper</span>
       )}
     </Tile>
   );

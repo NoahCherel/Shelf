@@ -1,21 +1,26 @@
+/* Like a search field: a prompt and a muted hint. */
 .cmd-tile {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: calc(var(--T) * 0.14);
   padding: 0 calc(var(--T) * 0.22);
+  line-height: 1;
 }
 
 .cmd-tile__prompt {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(var(--T) * 0.28);
+  color: var(--accent);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--fs-value);
   font-weight: 700;
-  color: #30d158;
 }
 
 .cmd-tile__text {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: calc(var(--T) * 0.22);
   color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cmd-card {
@@ -39,7 +44,7 @@
 }
 
 .cmd-card__input:focus {
-  border-color: #30d158;
+  border-color: var(--good);
 }
 
 .cmd-card__list {
@@ -71,6 +76,6 @@
 
 .cmd-card__tag {
   font-size: 10.5px;
-  color: #30d158;
+  color: var(--good);
   font-weight: 600;
 }

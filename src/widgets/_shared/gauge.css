@@ -1,3 +1,4 @@
+/* A tile of gauges side by side: System Stats, CPU, RAM. */
 .stats {
   flex-direction: row;
   align-items: center;

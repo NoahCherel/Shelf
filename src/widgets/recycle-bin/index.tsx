@@ -47,11 +47,10 @@ export function useRecycleDrop(ref: React.RefObject<HTMLDivElement | null>, prev
       }
       const rect = ref.current.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
+      // Tauri sends physical pixels; testing them unscaled too made a second, wrong drop zone at 125 %.
       const lx = payload.x / dpr;
       const ly = payload.y / dpr;
-      const hit =
-        (lx >= rect.left && lx <= rect.right && ly >= rect.top && ly <= rect.bottom) ||
-        (payload.x >= rect.left && payload.x <= rect.right && payload.y >= rect.top && payload.y <= rect.bottom);
+      const hit = lx >= rect.left && lx <= rect.right && ly >= rect.top && ly <= rect.bottom;
       void invoke("recycle_drag_hover", { over: hit }).catch(() => {});
     });
     const unlistenChanged = listen("recycle-changed", () => {
@@ -73,7 +72,7 @@ export function RecycleBinTile({ data, preview, refresh }: TileProps<RecycleStat
 
   return (
     <div ref={wrapRef} data-recycle-drop="true">
-      <Tile width={1} className={`rb-tile ${full ? "rb-tile--full" : ""}`}>
+      <Tile width={1} className="rb-tile">
         <svg className="rb-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 7h16" />
           <path d="M9 4h6" />

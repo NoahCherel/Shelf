@@ -8,63 +8,43 @@ import { Row } from "../../design/parts/Row";
 import { Sparkline } from "../../design/parts/Sparkline";
 import { Tile } from "../../design/parts/Tile";
 import { SAMPLE_REVENUE, type RevenueData } from "../../providers/finance";
-import { money } from "../../providers/stripe";
-import "./finance.css";
+import { compactMoney, money } from "../../providers/stripe";
+import "./stat-tiles.css";
 import "./stripe.css";
 
-export function BrandBadge({ label, color }: { label: string; color: string }) {
-  return (
-    <span className="fin-logo" style={{ background: color }} aria-hidden="true">
-      {label}
-    </span>
-  );
-}
-
-export function RevenueTile({
-  data,
-  preview,
-  logo,
-}: TileProps<RevenueData> & { logo: ReactNode }) {
+/** The Stripe tile's form for any payment service: 30-day net revenue, logo in the corner. */
+export function RevenueTile({ data, preview, logo }: TileProps<RevenueData> & { logo: ReactNode }) {
   const v = data ?? (preview ? SAMPLE_REVENUE : null);
   return (
-    <Tile width={2.35} className="stripe">
-      <div className="stripe__body">
-        <span className="stripe__amount">{v ? money(v.month30, v.currency) : "—"}</span>
-        <span className="stripe__label">net revenue · 30 days</span>
-      </div>
-      {logo}
+    <Tile width={2.35} className="st">
+      <div className="st__logo">{logo}</div>
+      <span className="st__amount">{v ? compactMoney(v.month30, v.currency) : "–"}</span>
+      <span className="st__label">net revenue · 30 days</span>
     </Tile>
   );
 }
 
-export function RevenueChartTile({
-  data,
-  preview,
-  logo,
-  color = "#30d158",
-}: TileProps<RevenueData> & { logo: ReactNode; color?: string }) {
+function Change({ value }: { value: number | null }) {
+  if (value === null) return null;
+  const up = value >= 0;
+  return <span className={up ? "sc__change" : "sc__change sc__change--down"}>{`${up ? "▲" : "▼"} ${Math.abs(value)}%`}</span>;
+}
+
+/** The Stripe Chart tile's form for any payment service: this week, its change, and 14 days. */
+export function RevenueChartTile({ data, preview, logo }: TileProps<RevenueData> & { logo: ReactNode }) {
   const v = data ?? (preview ? SAMPLE_REVENUE : null);
-  const delta = v?.change;
   return (
-    <Tile width={3.12} className="fin-chart-tile">
-      <div className="fin-chart-tile__head">
-        <span className="fin-chart-tile__brand">
-          {logo}
-          <span className="fin-chart-tile__title">Net revenue</span>
-        </span>
-        {delta != null && (
-          <span className={`fin-chart-tile__delta ${delta < 0 ? "fin-chart-tile__delta--neg" : ""}`}>
-            {delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}%
-          </span>
-        )}
+    <Tile width={3.12} className="sc">
+      <div className="sc__head">
+        <div className="sc__logo">{logo}</div>
+        <span className="sc__label">Net revenue</span>
+        <div className="sc__numbers">
+          <span className="sc__amount">{v ? compactMoney(v.week, v.currency) : "–"}</span>
+          <Change value={v?.change ?? null} />
+        </div>
       </div>
-      <div className="fin-chart-tile__body">
-        <span className="fin-chart-tile__amount">{v ? money(v.week, v.currency) : "—"}</span>
-        {v && (
-          <div className="fin-chart-tile__spark">
-            <Sparkline values={v.daily} color={color} />
-          </div>
-        )}
+      <div className="sc__line">
+        <Sparkline values={v?.daily ?? []} color="var(--good)" fill />
       </div>
     </Tile>
   );
@@ -141,7 +121,7 @@ export function makeRevenueCard(spec: RevenueCardSpec) {
         {row("7 days", data.week, data.payments.week)}
         {row("30 days", data.month30, data.payments.month30)}
         <div style={{ height: 42, marginTop: 6 }}>
-          <Sparkline values={data.daily} color={spec.color ?? "#30d158"} />
+          <Sparkline values={data.daily} color={spec.color ?? "var(--good)"} />
         </div>
       </Card>
     );

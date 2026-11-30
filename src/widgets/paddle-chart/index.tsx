@@ -4,7 +4,7 @@ import { RevenueChartTile } from "../_shared/FinanceParts";
 import { PaddleCard, PaddleLogo } from "../paddle";
 
 export function PaddleChartTile(props: TileProps<RevenueData>) {
-  return <RevenueChartTile {...props} logo={<PaddleLogo />} color="#3b82f6" />;
+  return <RevenueChartTile {...props} logo={<PaddleLogo />} />;
 }
 
 export default defineWidget<RevenueData>({

@@ -5,10 +5,10 @@ import { Card } from "../../design/parts/Card";
 import { Row } from "../../design/parts/Row";
 import { Tile } from "../../design/parts/Tile";
 import { metricProvider, SAMPLE_METRIC, type MetricData } from "../../providers/online";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 import "./metric.css";
 
-const MetricLogo = () => <BrandBadge label="₿" color="#ff9f0a" />;
+const MetricLogo = ({ label }: { label?: string }) => <BrandLogo brand={!label || label.startsWith("BTC") ? "bitcoin" : "stock"} />;
 
 export function MetricTile({ data, preview }: TileProps<MetricData>) {
   const v = data ?? (preview ? SAMPLE_METRIC : null);
@@ -23,7 +23,9 @@ export function MetricTile({ data, preview }: TileProps<MetricData>) {
     <Tile width={3.21} className="met-tile">
       <div className="met-tile__head">
         <span className="met-tile__brand">
-          <MetricLogo />
+          <span className="met-tile__logo">
+            <MetricLogo label={v?.label} />
+          </span>
           <span className="met-tile__label">{v?.label ?? "BTC / USD"}</span>
         </span>
         {delta != null && (

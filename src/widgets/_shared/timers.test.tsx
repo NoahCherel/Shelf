@@ -6,11 +6,14 @@ import { defaultTimers, formatCountdown, formatStopwatch, useTimers } from "../.
 import pomodoroWidget from "../pomodoro";
 import timerWidget from "../timer";
 import stopwatchWidget from "../stopwatch";
+import { windowLabel } from "../../core/windowLabel";
 
 vi.mock("../../core/tauri", () => ({ invoke: vi.fn(async () => null), listen: vi.fn(async () => () => {}), emit: vi.fn(async () => {}) }));
+vi.mock("../../core/windowLabel", () => ({ windowLabel: vi.fn(() => "dock") }));
 
 beforeEach(() => {
   vi.mocked(invoke).mockClear();
+  vi.mocked(windowLabel).mockReturnValue("dock");
   useSettings.setState({ ...defaults(), alertTone: "ding" });
   useTimers.setState({ ...defaultTimers() });
 });
@@ -38,6 +41,17 @@ it("plays alert tone and shows toast when Pomodoro or Timer finishes", () => {
   expect(invoke).toHaveBeenCalledWith("play_tone", { name: "ding" });
   expect(invoke).toHaveBeenCalledWith("toast_show", expect.objectContaining({ toast: expect.objectContaining({ id: "pomodoro-done" }) }));
   expect(invoke).toHaveBeenCalledWith("toast_show", expect.objectContaining({ toast: expect.objectContaining({ id: "timer-done" }) }));
+});
+
+it("rings only from the main dock, so an open card doesn't ring a second time", () => {
+  vi.mocked(windowLabel).mockReturnValue("card");
+  const now = 1_000_000;
+  useTimers.setState({ ...defaultTimers(), timer: { ...defaultTimers().timer, running: true, endsAt: now - 10 } });
+
+  useTimers.getState().tick(now);
+
+  expect(useTimers.getState().timer.running).toBe(true);
+  expect(invoke).not.toHaveBeenCalledWith("play_tone", expect.anything());
 });
 
 it("renders Pomodoro, Timer, and Stopwatch tiles and records laps", () => {

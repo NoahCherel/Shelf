@@ -6,10 +6,10 @@ import { Card } from "../../design/parts/Card";
 import { Row } from "../../design/parts/Row";
 import { Tile } from "../../design/parts/Tile";
 import { leetcodeProvider, SAMPLE_LEETCODE, type LeetCodeData } from "../../providers/online";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 import "./leetcode-stats.css";
 
-const LeetCodeLogo = () => <BrandBadge label="LC" color="#ff9f0a" />;
+const LeetCodeLogo = () => <BrandLogo brand="leetcode" />;
 
 export function LeetCodeTile({ data, preview }: TileProps<LeetCodeData>) {
   const v = data ?? (preview ? SAMPLE_LEETCODE : null);

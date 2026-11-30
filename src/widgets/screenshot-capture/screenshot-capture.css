@@ -1,42 +1,26 @@
+/* Three round buttons in a row: window, region, whole screen. */
 .sc-tile {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-evenly;
-  padding: 0 calc(var(--T) * 0.14);
-  gap: calc(var(--T) * 0.1);
+  padding: 0 calc(var(--T) * 0.1);
 }
 
 .sc-tile__btn {
-  width: calc(var(--T) * 0.56);
-  height: calc(var(--T) * 0.56);
+  display: grid;
+  place-items: center;
+  width: calc(var(--T) * 0.52);
+  height: calc(var(--T) * 0.52);
   border-radius: 50%;
-  border: 0;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.12s ease;
-  padding: 0;
+  background: var(--track);
+  color: var(--fg);
 }
 
 .sc-tile__btn:hover {
-  transform: scale(1.07);
+  filter: brightness(1.25);
 }
 
 .sc-tile__btn svg {
-  width: calc(var(--T) * 0.28);
-  height: calc(var(--T) * 0.28);
-}
-
-.sc-tile__btn--window {
-  background: #0a84ff;
-}
-
-.sc-tile__btn--region {
-  background: #30d158;
-}
-
-.sc-tile__btn--screen {
-  background: #bf5af2;
+  width: 50%;
+  height: 50%;
 }

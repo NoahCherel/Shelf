@@ -8,9 +8,9 @@ import {
   supabaseProvider,
 } from "../../providers/developer";
 import { AnalyticsTile, makeAnalyticsCard } from "../_shared/AnalyticsParts";
-import { BrandBadge } from "../_shared/FinanceParts";
+import { BrandLogo } from "../_shared/BrandLogo";
 
-const SupabaseLogo = () => <BrandBadge label="Sb" color="#3ecf8e" />;
+const SupabaseLogo = () => <BrandLogo brand="supabase" />;
 
 function SupabaseProjectConfig() {
   const supabase = useSettings((s) => s.supabase);
@@ -22,16 +22,7 @@ function SupabaseProjectConfig() {
         placeholder="Optional project ref (e.g. abcdefghij)"
         value={supabase.projectRef}
         onChange={(e) => update({ supabase: { projectRef: e.target.value } })}
-        style={{
-          width: "100%",
-          boxSizing: "border-box",
-          background: "var(--hover)",
-          border: "1px solid var(--hair)",
-          borderRadius: 8,
-          padding: "6px 10px",
-          color: "var(--ink)",
-          fontSize: 12,
-        }}
+        className="card-field"
       />
     </div>
   );
@@ -56,7 +47,6 @@ export function SupabaseTile(props: TileProps<AnalyticsSnapshot>) {
       sample={SAMPLE_SUPABASE}
       logo={<SupabaseLogo />}
       subtitle="API requests · 24 hours"
-      color="#3ecf8e"
       width={3.81}
     />
   );

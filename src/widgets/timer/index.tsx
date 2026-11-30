@@ -28,7 +28,7 @@ function TimerTile({ preview }: TileProps<null>) {
       : timer.remainingMs;
 
   return (
-    <Tile width={2.97} className="tm-tile tm-tile--timer">
+    <Tile width={2.97} className="tm-tile">
       <div className="tm-tile__left">
         <div className="tm-tile__head">
           <span className="tm-tile__label--timer">Timer</span>

@@ -1,56 +1,47 @@
+/* The newest download: an icon, its name, and when and how big. */
 .dl-tile {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: calc(var(--T) * 0.14);
-  padding: 0 calc(var(--T) * 0.2);
+  padding: 0 calc(var(--T) * 0.18) 0 calc(var(--T) * 0.16);
+  line-height: 1;
 }
 
 .dl-tile__badge {
-  width: calc(var(--T) * 0.44);
-  height: calc(var(--T) * 0.44);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--T) * 0.5);
+  height: calc(var(--T) * 0.5);
   border-radius: 50%;
-  background: rgba(10, 132, 255, 0.16);
-  color: #0a84ff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  background: var(--accent);
+  color: #fff;
 }
 
 .dl-tile__badge svg {
-  width: calc(var(--T) * 0.24);
-  height: calc(var(--T) * 0.24);
+  width: 52%;
+  height: 52%;
 }
 
 .dl-tile__meta {
   display: flex;
   flex-direction: column;
+  gap: calc(var(--T) * 0.07);
   min-width: 0;
-  gap: 1px;
-}
-
-.dl-tile__kicker {
-  font-size: calc(var(--T) * 0.15);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #0a84ff;
 }
 
 .dl-tile__name {
-  font-size: calc(var(--T) * 0.22);
-  font-weight: 600;
-  color: var(--fg);
+  font-size: var(--fs-label);
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .dl-tile__sub {
-  font-size: calc(var(--T) * 0.17);
   color: var(--muted);
+  font-size: var(--fs-second);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .dl-card {
