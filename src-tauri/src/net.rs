@@ -9,8 +9,10 @@ use tauri::State;
 #[derive(Deserialize)]
 pub struct SecretRef {
     id: String,
-    header: String,
+    header: Option<String>,
     prefix: Option<String>,
+    #[serde(rename = "queryParam")]
+    query_param: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -123,7 +125,12 @@ async fn send(
     }
     if let Some(secret) = secret {
         let value = crate::secrets::get(&secret.id).ok_or("no secret")?;
-        request = request.header(secret.header, header_value(secret.prefix.as_deref(), &value));
+        if let Some(header) = secret.header {
+            request = request.header(header, header_value(secret.prefix.as_deref(), &value));
+        }
+        if let Some(qp) = secret.query_param {
+            request = request.query(&[(qp, value)]);
+        }
     }
     if let Some(body) = body {
         request = request.body(body);
@@ -140,6 +147,16 @@ async fn send(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn secret_ref_accepts_header_or_query_param() {
+        let h: SecretRef = serde_json::from_str(r#"{"id":"x","header":"Authorization","prefix":"Bearer "}"#).unwrap();
+        assert_eq!(h.header.as_deref(), Some("Authorization"));
+        assert!(h.query_param.is_none());
+        let q: SecretRef = serde_json::from_str(r#"{"id":"x","queryParam":"access_token"}"#).unwrap();
+        assert_eq!(q.query_param.as_deref(), Some("access_token"));
+        assert!(q.header.is_none());
+    }
 
     #[test]
     fn secret_header_value_joins_prefix_and_secret() {

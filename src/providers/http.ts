@@ -9,7 +9,7 @@ export interface HttpRequest {
   headers?: Record<string, string>;
   body?: string;
   /** Filled in by Rust, so the key never reaches this page. */
-  secret?: { id: string; header: string; prefix?: string };
+  secret?: { id: string; header?: string; prefix?: string; queryParam?: string };
 }
 
 export interface HttpResponse {

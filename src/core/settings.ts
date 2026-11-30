@@ -67,6 +67,8 @@ export interface SettingsData {
   automations: { aiLimits: boolean; reviewTodos: boolean; meetingPause: boolean; renewals: boolean; screenTimeSummary: boolean };
   /** Screen Time widget preferences. */
   screenTime: { pinnedApp: string | null; trackWebsites: boolean; dailySummaryTime: string };
+  /** Finance widgets preferences. */
+  finance: { monthlyGoal: number; shopifyStore: string };
   /** iCal feed URLs for the Calendar widget. */
   calendar: { icalUrls: string[] };
   /** Tag name of an update notice the user dismissed from About. */
@@ -117,6 +119,7 @@ export function defaults(): SettingsData {
     alertTone: "notify",
     automations: { aiLimits: true, reviewTodos: false, meetingPause: true, renewals: true, screenTimeSummary: true },
     screenTime: { pinnedApp: null, trackWebsites: true, dailySummaryTime: "18:00" },
+    finance: { monthlyGoal: 15000, shopifyStore: "" },
     calendar: { icalUrls: [] },
     dismissedUpdate: null,
     tempUnit: "C",
@@ -163,6 +166,7 @@ export function sanitize(raw: unknown): SettingsData {
   const quiet = isObject(raw.quietHours) ? raw.quietHours : {};
   const automations = isObject(raw.automations) ? raw.automations : {};
   const screenTime = isObject(raw.screenTime) ? raw.screenTime : {};
+  const finance = isObject(raw.finance) ? raw.finance : {};
   return {
     style: oneOf(raw.style, STYLES, d.style),
     clearMaterial: oneOf(raw.clearMaterial, ["black", "white", "frosted"] as const, d.clearMaterial),
@@ -203,6 +207,13 @@ export function sanitize(raw: unknown): SettingsData {
       pinnedApp: typeof screenTime.pinnedApp === "string" && screenTime.pinnedApp.trim() ? screenTime.pinnedApp.trim() : null,
       trackWebsites: bool(screenTime.trackWebsites, d.screenTime.trackWebsites),
       dailySummaryTime: clock(screenTime.dailySummaryTime, d.screenTime.dailySummaryTime),
+    },
+    finance: {
+      monthlyGoal:
+        typeof finance.monthlyGoal === "number" && Number.isFinite(finance.monthlyGoal) && finance.monthlyGoal > 0
+          ? finance.monthlyGoal
+          : d.finance.monthlyGoal,
+      shopifyStore: text(finance.shopifyStore, d.finance.shopifyStore).trim(),
     },
     calendar: {
       icalUrls: Array.isArray(calendar.icalUrls)

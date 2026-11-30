@@ -231,19 +231,19 @@ Dans `src/automations/`, `src-tauri/src/shell/toast.rs` et `src-tauri/src/system
 
 ---
 
-### 2.3. Catégorie : Finance (15 widgets — 2 faits, 13 manquants)
+### 2.3. Catégorie : Finance (15 widgets — 9 faits, 6 manquants)
 
 | ID | P | Widget | État dans Shelf | Ce qu'il faut faire |
 | --- | --- | --- | --- | --- |
-| **W-020** | P2 | **Total Revenue** | ❌ **Manquant** | Agrégateur de revenus multi-sources avec objectif mensuel (*monthly goal*) |
-| **W-021** | P3 | **Polar** | ❌ **Manquant** | Revenus Polar sur 7 jours + variation (`polar_oat_`) |
-| **W-022** | P3 | **Polar Chart** | ❌ **Manquant** | Revenus Polar sur 7 jours avec courbe sur 14 jours (`Sparkline`) |
+| **W-020** | P2 | **Total Revenue** | ✅ **Fait** (`src/widgets/total-revenue/`) | Agrégateur multi-sources avec anneau et objectif mensuel (*monthly goal*) |
+| **W-021** | P3 | **Polar** | ✅ **Fait** (`src/widgets/polar/`) | Revenus Polar 30 jours + test/live (`polar_oat_`) |
+| **W-022** | P3 | **Polar Chart** | ✅ **Fait** (`src/widgets/polar-chart/`) | Revenus Polar 7 jours + variation + courbe 14 jours (`Sparkline`) |
 | **W-023** | P1 | **Stripe** | ✅ **Fait** (`src/widgets/stripe/`) | — |
 | **W-024** | P1 | **Stripe Chart** | ✅ **Fait** (`src/widgets/stripe-chart/`) | — |
-| **W-025** | P3 | **Dodo Payments** | ❌ **Manquant** | Revenus Dodo Payments sur 7 jours + variation |
-| **W-026** | P3 | **Dodo Chart** | ❌ **Manquant** | Revenus 7 jours + courbe 14 jours Dodo Payments |
-| **W-027** | P3 | **Shopify** | ❌ **Manquant** | Ventes nettes Shopify sur 7 jours (`shpat_` ou Client ID/Secret) |
-| **W-028** | P3 | **Shopify Chart** | ❌ **Manquant** | Ventes 7 jours + courbe 14 jours Shopify |
+| **W-025** | P3 | **Dodo Payments** | ✅ **Fait** (`src/widgets/dodo-payments/`) | Revenus Dodo Payments 30 jours + live/test |
+| **W-026** | P3 | **Dodo Chart** | ✅ **Fait** (`src/widgets/dodo-chart/`) | Revenus 7 jours + courbe 14 jours Dodo Payments |
+| **W-027** | P3 | **Shopify** | ✅ **Fait** (`src/widgets/shopify/`) | Ventes nettes Shopify (`shpat_`) |
+| **W-028** | P3 | **Shopify Chart** | ✅ **Fait** (`src/widgets/shopify-chart/`) | Ventes 7 jours + courbe 14 jours Shopify |
 | **W-029** | P3 | **Lemon Squeezy** | ❌ **Manquant** | Revenus nets Lemon Squeezy sur 7 jours |
 | **W-030** | P3 | **Lemon Squeezy Chart** | ❌ **Manquant** | Revenus 7 jours + courbe 14 jours Lemon Squeezy |
 | **W-031** | P3 | **Paddle** | ❌ **Manquant** | Revenus nets Paddle sur 7 jours (`pdl_live_apikey_`) |

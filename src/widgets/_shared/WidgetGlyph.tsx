@@ -35,6 +35,41 @@ export function WidgetGlyph({ def }: { def: WidgetDef | undefined }) {
 
   if (id === "claude-usage" || id === "claude-plan-usage") return <ClaudeLogo />;
   if (id === "opencode-usage" || id === "opencode-plan-usage") return <OpenCodeLogo />;
+  if (id === "total-revenue") {
+    return (
+      <span className="wglyph" style={{ background: "#30d158" }} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 7v10M14.5 9.5c0-1-1.1-1.5-2.5-1.5s-2.5.6-2.5 1.7 1 1.6 2.5 1.8 2.5.7 2.5 1.8-1.1 1.7-2.5 1.7-2.5-.6-2.5-1.6" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (id === "polar" || id === "polar-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#0062ff", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        P
+      </span>
+    );
+  }
+
+  if (id === "dodo-payments" || id === "dodo-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#111111", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        D
+      </span>
+    );
+  }
+
+  if (id === "shopify" || id === "shopify-chart") {
+    return (
+      <span className="wglyph" style={{ background: "#95bf47", color: "#fff", fontWeight: 800, fontSize: 13 }} aria-hidden="true">
+        S
+      </span>
+    );
+  }
+
   if (id === "stripe" || id === "stripe-chart") return <StripeLogo />;
   if (id === "gemini-usage") return <GeminiGlyph />;
 
