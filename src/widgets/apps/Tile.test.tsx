@@ -6,7 +6,7 @@ import { useSettings } from "../../core/settings";
 import apps from "./index";
 import { canGroup, dragOutcome, dropAim, heldOver, isPulledOff, keptInside } from "./drag";
 import { markReordered, stableOrder, type AppEntry } from "./entry";
-import { AppsTile, LAUNCH_BOUNCE_MS } from "./Tile";
+import { AppsTile, LAUNCH_BOUNCE_MS, magnification } from "./Tile";
 
 vi.mock("../../core/tauri", () => ({ invoke: vi.fn(async () => null), listen: vi.fn(async () => () => {}) }));
 
@@ -73,6 +73,37 @@ it("an app that never shows a window stops bouncing, and an open one never start
   act(() => vi.advanceTimersByTime(LAUNCH_BOUNCE_MS));
   expect(screen.getByRole("button", { name: "tray-only" }).className).not.toContain("app--launching");
   vi.useRealTimers();
+});
+
+it("a launching app shows its dot at once, as on a Mac", () => {
+  const { container } = render(<AppsTile data={[app("code")]} status="ready" />);
+  expect(container.querySelector(".app__dot")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "code" }));
+  expect(screen.getByRole("button", { name: "code" }).querySelector(".app__dot")).not.toBeNull();
+});
+
+it("an app asking for attention bounces and keeps an orange dot until it is brought forward", () => {
+  const { rerender } = render(<AppsTile data={[app("chat", true), app("focused", true, true)]} status="ready" />);
+  const heard = vi.mocked(listen).mock.calls.find(([event]) => event === "app-attention")?.[1] as (hwnd: number) => void;
+  act(() => heard(1));
+  expect(screen.getByRole("button", { name: "chat" }).className).toContain("app--attention");
+  expect(screen.getByRole("button", { name: "focused" }).className).not.toContain("app--attention");
+  rerender(<AppsTile data={[app("chat", true, true), app("focused", true)]} status="ready" />);
+  expect(screen.getByRole("button", { name: "chat" }).className).not.toContain("app--attention");
+});
+
+it("apps closed lately come after a divider and can't be dragged among the pinned ones", () => {
+  const { container } = render(<AppsTile data={[app("pinned"), { ...app("old"), pinned: false, recent: true }]} status="ready" />);
+  const divider = container.querySelector(".apps__divider");
+  expect(divider).not.toBeNull();
+  expect(divider?.nextElementSibling?.getAttribute("aria-label")).toBe("old");
+});
+
+it("magnifies most under the pointer and not at all past its reach", () => {
+  expect(magnification(0, 100)).toBeCloseTo(1.3);
+  expect(magnification(50, 100)).toBeCloseTo(1.15);
+  expect(magnification(100, 100)).toBe(1);
+  expect(magnification(400, 100)).toBe(1);
 });
 
 it("opens Start from the first tile", () => {

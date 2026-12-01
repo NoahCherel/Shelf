@@ -16,6 +16,11 @@ Run Shelf from `src-tauri\target\release\shelf.exe`.
 
 - [ ] Left-click an app: it focuses. Click again: it minimizes. Click a closed pinned app: it launches.
 - [ ] **Feel of a click:** pressing an icon sinks and darkens it at once, and letting go springs it back. A closed app bounces until its window shows, then stops; one that never shows a window stops after 6 seconds. The plate behind the app in focus fades from one app to the next instead of jumping.
+- [ ] **Asking for attention:** a message arriving in Discord or Teams while another app is in front (the kind that made the taskbar button flash): its icon bounces a few times, then keeps an orange dot until you bring it forward.
+- [ ] **Dot at launch:** a closed app shows its dot from the click, not only once its window is up.
+- [ ] **Magnify (Settings › Dock › Magnify apps):** moving along the apps swells the one under the pointer and its neighbours a little, smoothly; nothing swells while dragging an app.
+- [ ] **Recent apps:** open an app that isn't pinned, close it: it stays after a divider, and a click opens it again. At most three; turning Recent apps off in Settings hides them.
+- [ ] **Puff:** dragging a pinned app off the dock and letting go shows a puff of smoke where it was.
 - [ ] Click Start: the Start menu opens, with the taskbar hidden. Click Start again: it closes, and your app keeps focus.
 - [ ] Right-click an app: Windows' menu appears, and clicking away closes it. Try **Gestionnaire des tâches** and **Fermer la fenêtre**.
 - [ ] Right-click Start: Windows' quick menu appears.

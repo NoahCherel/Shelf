@@ -119,7 +119,46 @@ pub fn watch_foreground(app: &AppHandle) {
             0,
             WINEVENT_OUTOFCONTEXT,
         );
+        watch_attention();
     }
+}
+
+/// Windows tells the taskbar when a window asks for attention (FlashWindowEx). With the taskbar
+/// hidden that would be lost, so Shelf listens as a taskbar does, through a hidden window of the
+/// main thread, and the dock bounces the app.
+static SHELL_MESSAGE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// HSHELL_REDRAW with the high bit: a window flashing.
+const HSHELL_FLASH: usize = 0x8006;
+
+unsafe fn watch_attention() {
+    use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, RegisterClassW, RegisterShellHookWindow, RegisterWindowMessageW, WNDCLASSW, WS_EX_TOOLWINDOW, WS_POPUP,
+    };
+    let Ok(module) = GetModuleHandleW(None) else { return };
+    let class = w!("ShelfShellHook");
+    let wc = WNDCLASSW { lpfnWndProc: Some(on_shell_message), hInstance: module.into(), lpszClassName: class, ..Default::default() };
+    RegisterClassW(&wc);
+    let Ok(hwnd) = CreateWindowExW(WS_EX_TOOLWINDOW, class, w!(""), WS_POPUP, 0, 0, 0, 0, None, None, Some(module.into()), None) else {
+        crate::diag::note("the window that hears attention requests could not be made");
+        return;
+    };
+    SHELL_MESSAGE.store(RegisterWindowMessageW(w!("SHELLHOOK")), Ordering::Relaxed);
+    if !RegisterShellHookWindow(hwnd).as_bool() {
+        crate::diag::note("attention requests could not be heard");
+    }
+}
+
+unsafe extern "system" fn on_shell_message(h: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> windows::Win32::Foundation::LRESULT {
+    if msg != 0 && msg == SHELL_MESSAGE.load(Ordering::Relaxed) {
+        if wparam.0 == HSHELL_FLASH {
+            if let Some(app) = HANDLE.get() {
+                let _ = app.emit_to("dock", "app-attention", lparam.0 as i64);
+            }
+        }
+        return windows::Win32::Foundation::LRESULT(0);
+    }
+    windows::Win32::UI::WindowsAndMessaging::DefWindowProcW(h, msg, wparam, lparam)
 }
 
 unsafe extern "system" fn collect(h: HWND, lparam: LPARAM) -> BOOL {

@@ -1,3 +1,4 @@
+import { useSettings } from "../../core/settings";
 import { invoke } from "../../core/tauri";
 import { defineWidget } from "../../core/widget";
 import { stableOrder, takeReordered, type AppEntry } from "./entry";
@@ -24,7 +25,8 @@ export default defineWidget<AppEntry[]>({
     intervalMs: 1500,
     cache: false,
     fetch: async (previous) => {
-      const next = await invoke<AppEntry[]>("apps_list");
+      const listed = await invoke<AppEntry[]>("apps_list");
+      const next = useSettings.getState().recentApps ? listed : listed.filter((e) => !e.recent);
       return takeReordered() ? next : stableOrder(previous ?? [], next);
     },
   },

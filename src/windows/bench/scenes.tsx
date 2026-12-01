@@ -120,6 +120,22 @@ export const scenes: Scene[] = [
       },
     ],
   },
+  // Magnification as on a Mac: the app under the pointer swells most, its neighbours less.
+  {
+    id: "dock-magnify",
+    size: WIDE,
+    wallpaper: "glow",
+    theme: "dark",
+    dock: ["apps"],
+    settings: { magnify: true },
+    steps: [{ hover: '.app[aria-label="App 2"]' }],
+    measure: [
+      {
+        name: "the app under the pointer is the largest",
+        expect: `(() => { const w = [...document.querySelectorAll(".app .app__icon")].map((i) => i.getBoundingClientRect().width); return w.indexOf(Math.max(...w)) === 4 && Math.max(...w) > Math.min(...w) * 1.2; })()`,
+      },
+    ],
+  },
   {
     id: "dock-apps-many",
     size: [1200, 200],

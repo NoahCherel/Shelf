@@ -21,15 +21,19 @@
   filter: brightness(1.12);
 }
 
-/* Springs back with a slight overshoot after being pressed. */
+/* Springs back with a slight overshoot after being pressed. --mag is the Mac-style magnification,
+   set by the tile under the pointer; it grows from the bottom, so the icon rises out of its row. */
 .app__icon {
   display: block;
   width: var(--icon);
   height: var(--icon);
   object-fit: contain;
+  scale: var(--mag, none);
+  transform-origin: 50% 100%;
   transition:
     filter 150ms ease-out,
-    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 110ms ease-out;
 }
 
 /* Pressed: it sinks a little and darkens at once, as on a Mac. */
@@ -50,6 +54,56 @@
 /* Asked to start: it bounces until the app's first window shows. */
 .app--launching .app__icon {
   animation: app-bounce 720ms infinite;
+}
+
+/* Asked for attention, as Windows flashes a taskbar button for: a few bounces, then an orange dot
+   until the app is brought forward. */
+.app--attention .app__icon {
+  animation: app-bounce 720ms 6;
+}
+
+.app--attention .app__dot {
+  background: var(--warn);
+}
+
+/* Before the apps closed lately, as on a Mac. */
+.apps__divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: calc(var(--T) * 0.5);
+  margin: 0 calc(var(--T) * 0.08);
+  background: color-mix(in srgb, var(--fg) 28%, transparent);
+}
+
+/* An app pulled off the dock goes up in smoke. */
+.apps__puff {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--T) * 0.56);
+  height: calc(var(--T) * 0.56);
+  margin: calc(var(--T) * -0.28) 0 0 calc(var(--T) * -0.28);
+  pointer-events: none;
+  --smoke: color-mix(in srgb, var(--fg) 60%, transparent);
+  background:
+    radial-gradient(circle at 32% 38%, var(--smoke) 0 17%, transparent 18%),
+    radial-gradient(circle at 66% 34%, var(--smoke) 0 21%, transparent 22%),
+    radial-gradient(circle at 50% 66%, var(--smoke) 0 22%, transparent 23%),
+    radial-gradient(circle at 22% 70%, var(--smoke) 0 13%, transparent 14%),
+    radial-gradient(circle at 78% 68%, var(--smoke) 0 14%, transparent 15%);
+  animation: app-puff 450ms ease-out forwards;
+}
+
+@keyframes app-puff {
+  from {
+    transform: scale(0.45);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+    filter: blur(2px);
+  }
 }
 
 @keyframes app-bounce {
@@ -159,8 +213,13 @@
 @media (prefers-reduced-motion: reduce) {
   .app--new,
   .app--new .app__icon,
-  .app--launching .app__icon {
+  .app--launching .app__icon,
+  .app--attention .app__icon {
     animation: none;
+  }
+
+  .apps__puff {
+    display: none;
   }
 
   .app::before,

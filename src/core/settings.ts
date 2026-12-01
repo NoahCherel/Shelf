@@ -29,6 +29,10 @@ export interface SettingsData {
   seconds: boolean;
   taskbarMode: "hidden" | "autohide";
   lockDock: boolean;
+  /** Apps swell under the pointer, as on a Mac. */
+  magnify: boolean;
+  /** A few apps closed lately stay after a divider, as on a Mac. */
+  recentApps: boolean;
   /** Over other windows, reserving nothing. Otherwise maximized windows stop above the dock. */
   floatOverWindows: boolean;
   /** Logical px between the dock and its edge of the screen. */
@@ -111,6 +115,8 @@ export function defaults(): SettingsData {
     seconds: true,
     taskbarMode: "hidden",
     lockDock: false,
+    magnify: false,
+    recentApps: true,
     floatOverWindows: true,
     edgeGap: 6,
     edge: "bottom",
@@ -206,6 +212,8 @@ export function sanitize(raw: unknown): SettingsData {
     seconds: bool(raw.seconds, d.seconds),
     taskbarMode: oneOf(raw.taskbarMode, ["hidden", "autohide"] as const, d.taskbarMode),
     lockDock: bool(raw.lockDock, d.lockDock),
+    magnify: bool(raw.magnify, d.magnify),
+    recentApps: bool(raw.recentApps, d.recentApps),
     floatOverWindows: bool(raw.floatOverWindows, d.floatOverWindows),
     edgeGap: typeof raw.edgeGap === "number" && Number.isFinite(raw.edgeGap) ? Math.min(GAP_MAX, Math.max(0, raw.edgeGap)) : d.edgeGap,
     edge: oneOf(raw.edge, ["bottom", "top"] as const, d.edge),

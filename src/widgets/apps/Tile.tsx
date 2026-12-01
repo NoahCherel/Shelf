@@ -45,6 +45,13 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
   const canDrag = !preview && !pickerOpen && !lockDock;
   const [pulledOff, setPulledOff] = useState<string | null>(null);
   const launching = useLaunching(data);
+  const attention = useAttention(data, preview);
+  const magnify = useSettings((s) => s.magnify);
+  useMagnify(box, magnify && !preview);
+  // Where an app pulled off the dock goes up in a puff of smoke, as on a Mac.
+  const [puff, setPuff] = useState<number | null>(null);
+  /** The dragged icon's middle when the drag began, read off the page: dnd-kit's own rect is off. */
+  const dragFrom = useRef<number | null>(null);
   const dragged = useRef(false);
   const keepInside = ({ transform, activeNodeRect }: { transform: { x: number; y: number; scaleX: number; scaleY: number }; activeNodeRect: { left: number; width: number } | null }) => {
     const bounds = box.current?.getBoundingClientRect();
@@ -111,6 +118,11 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
         })
         .catch(() => setOrder(null));
     } else if (result?.kind === "unpin") {
+      // Where the app was: its slot. The drag's delta carries the clamp that kept the folded icon in the row.
+      if (dragFrom.current !== null) {
+        setPuff(dragFrom.current);
+        setTimeout(() => setPuff(null), PUFF_MS);
+      }
       invoke("apps_unpin", { key: result.key })
         .then(() => refresh?.())
         .catch(() => {});
@@ -159,7 +171,11 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
       >
         <SearchGlyph />
       </button>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[keepInside]} onDragStart={() => invoke("preview_hide").catch(() => {})} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={() => {
+      <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[keepInside]} onDragStart={(e) => {
+        invoke("preview_hide").catch(() => {});
+        const r = box.current?.querySelector(`[data-key="${CSS.escape(String(e.active.id))}"]`)?.getBoundingClientRect();
+        dragFrom.current = r ? r.left + r.width / 2 : null;
+      }} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={() => {
         setPulledOff(null);
         showRemoving(false);
         stopHolding();
@@ -167,13 +183,14 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
       <SortableContext items={rows.filter((e) => present.has(e.key)).map((e) => e.key)} strategy={onto || pulledOff ? stayPut : horizontalListSortingStrategy}>
       {rows.map((entry) => (
         <Fragment key={entry.key}>
+        {entry.recent && !rows[rows.indexOf(entry) - 1]?.recent && <span className="apps__divider" aria-hidden="true" />}
         {osDrag.gap === placeOf.get(entry.key) && gapTile}
         {!present.has(entry.key) && !preview ? (
           <span key={entry.key} className="app app--leaving" data-key={entry.key} aria-hidden="true">
             {entry.kind === "group" ? <GroupIcon entry={entry} /> : <AppIcon entry={entry} />}
           </span>
         ) : (
-        <Sortable key={entry.key} id={entry.key} disabled={!canDrag}>
+        <Sortable key={entry.key} id={entry.key} disabled={!canDrag || entry.recent === true}>
         {(sortable) => (
         <button
           type="button"
@@ -181,7 +198,7 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
           data-key={entry.key}
           data-dragging={sortable.isDragging}
           style={{ transform: sortable.transform ? `translate3d(${sortable.transform.x}px, 0, 0)` : undefined, transition: sortable.transition }}
-          className={`app${entry.active ? " app--active" : ""}${entry.windows.length > 1 && entry.kind !== "group" ? " app--many" : ""}${arrived.has(entry.key) ? " app--new" : ""}${pulledOff === entry.key ? " app--off" : ""}${onto === entry.key ? " app--onto" : ""}${keyNav.focused === entry.key ? " app--keyfocus" : ""}${launching.keys.has(entry.key) ? " app--launching" : ""}`}
+          className={`app${entry.active ? " app--active" : ""}${entry.windows.length > 1 && entry.kind !== "group" ? " app--many" : ""}${arrived.has(entry.key) ? " app--new" : ""}${pulledOff === entry.key ? " app--off" : ""}${onto === entry.key ? " app--onto" : ""}${keyNav.focused === entry.key ? " app--keyfocus" : ""}${launching.keys.has(entry.key) ? " app--launching" : ""}${attention.has(entry.key) ? " app--attention" : ""}`}
           aria-label={entry.name}
           onMouseEnter={(e) => previews.enter(e, entry)}
           onMouseLeave={previews.leave}
@@ -217,7 +234,7 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
           }}
         >
           {entry.kind === "group" ? <GroupIcon entry={entry} preview={preview} /> : <AppIcon entry={entry} preview={preview} />}
-          {entry.windows.length > 0 && <span className="app__dot" />}
+          {(entry.windows.length > 0 || launching.keys.has(entry.key)) && <span className="app__dot" />}
         </button>
         )}
         </Sortable>
@@ -227,6 +244,9 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
       {osDrag.gap !== null && osDrag.gap >= placeOf.size && gapTile}
       </SortableContext>
       </DndContext>
+      {puff !== null && <span className="apps__puff" ref={(el) => {
+            if (el) centreOn(el, puff);
+          }} aria-hidden="true" />}
     </div>
   );
 }
@@ -250,4 +270,87 @@ function useLaunching(data: AppEntry[] | null) {
     return () => clearTimeout(timer);
   }, [keys]);
   return { keys, start: (key: string) => setKeys((now) => new Set(now).add(key)) };
+}
+
+/** How long the puff of smoke lasts. */
+const PUFF_MS = 450;
+
+/**
+ * Puts an absolutely placed element's middle on a point of the screen, whatever box it's placed
+ * in: the row isn't positioned (that would change how the dock's text is drawn), and what holds
+ * the puff may be moved by a transform.
+ */
+function centreOn(el: HTMLElement, x: number) {
+  el.style.left = "0px";
+  const r = el.getBoundingClientRect();
+  el.style.left = `${x - (r.left + r.width / 2)}px`;
+}
+
+/**
+ * The apps whose window asked for attention, as Windows flashes their taskbar button for: they
+ * bounce a few times, then keep an orange dot until the app is brought forward.
+ */
+function useAttention(data: AppEntry[] | null, preview?: boolean) {
+  const [keys, setKeys] = useState<Set<string>>(() => new Set());
+  const latest = useRef(data);
+  latest.current = data;
+  useEffect(() => {
+    if (preview) return;
+    const off = listen<number>("app-attention", (hwnd) => {
+      const entry = (latest.current ?? []).find((e) => !e.active && e.windows.some((w) => w.hwnd === hwnd));
+      if (entry) setKeys((now) => new Set(now).add(entry.key));
+    });
+    return () => void off.then((f) => f());
+  }, [preview]);
+  useEffect(() => {
+    const active = new Set((data ?? []).filter((e) => e.active || e.windows.length === 0).map((e) => e.key));
+    setKeys((now) => ([...now].some((k) => active.has(k)) ? new Set([...now].filter((k) => !active.has(k))) : now));
+  }, [data]);
+  return keys;
+}
+
+/** How much an icon swells under the pointer, falling to none `reach` pixels away. */
+export function magnification(distance: number, reach: number, most = 1.3): number {
+  if (distance >= reach) return 1;
+  return 1 + (most - 1) * Math.cos((distance / reach) * (Math.PI / 2)) ** 2;
+}
+
+/**
+ * Swells the icons near the pointer, as the Mac dock's magnification does. Straight on the
+ * elements, once a frame, so moving across the dock never re-renders it. Not while dragging.
+ */
+function useMagnify(box: { current: HTMLDivElement | null }, on: boolean) {
+  useEffect(() => {
+    const el = box.current;
+    if (!on || !el) return;
+    let frame = 0;
+    let x = 0;
+    const apps = () => el.querySelectorAll<HTMLElement>(".app");
+    const apply = () => {
+      frame = 0;
+      apps().forEach((a) => {
+        const r = a.getBoundingClientRect();
+        a.style.setProperty("--mag", magnification(Math.abs(r.left + r.width / 2 - x), r.width * 1.8).toFixed(3));
+      });
+    };
+    const move = (e: globalThis.MouseEvent) => {
+      if (e.buttons) return;
+      x = e.clientX;
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const leave = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      apps().forEach((a) => a.style.removeProperty("--mag"));
+    };
+    el.addEventListener("mousemove", move);
+    el.addEventListener("mouseleave", leave);
+    el.addEventListener("pointerdown", leave);
+    return () => {
+      leave();
+      el.removeEventListener("mousemove", move);
+      el.removeEventListener("mouseleave", leave);
+      el.removeEventListener("pointerdown", leave);
+    };
+  }, [box, on]);
 }

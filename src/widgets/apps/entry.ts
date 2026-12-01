@@ -8,6 +8,8 @@ export interface AppEntry {
   kind?: "app" | "file" | "folder" | "group";
   /** A group's apps. */
   members?: AppEntry[];
+  /** Closed lately and not pinned: kept after a divider, to open again in a click. */
+  recent?: boolean;
 }
 
 /** Keeps icons where they are as focus changes; new apps go last, closed ones drop out. */

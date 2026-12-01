@@ -211,6 +211,8 @@ export const SCHEMA: PageDef[] = [
       ]),
       section("Arranging", [
         toggle("lockDock", { label: "Lock dock", tip: "Widgets can then only be moved while the widget picker is open." }),
+        toggle("magnify", { label: "Magnify apps", tip: "Apps swell under the pointer, and their neighbours a little, as on a Mac.", isNew: true }),
+        toggle("recentApps", { label: "Recent apps", tip: "Up to three apps closed lately stay on the dock after a divider, to open again in a click.", isNew: true }),
       ]),
     ],
   },

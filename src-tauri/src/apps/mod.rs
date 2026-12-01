@@ -11,6 +11,7 @@ pub mod merge;
 mod pins;
 pub mod pin_widget;
 pub mod previews;
+mod recent;
 pub mod stack;
 mod windows;
 
@@ -26,7 +27,7 @@ pub use windows::{exe_of_pid, start_is_open, store_string, take_foreground_raw, 
 
 pub(crate) fn current() -> Result<Vec<AppEntry>, String> {
     let pins = pins::with_overlay(on_com_thread(pins::list)?);
-    let entries = pins::arrange(pins::composed(merge(&pins, windows::list(), windows::foreground())), &pins::order());
+    let entries = recent::with_recent(pins::arrange(pins::composed(merge(&pins, windows::list(), windows::foreground())), &pins::order()));
     let sources = every_one(&entries).filter_map(|e| Some((e.key.clone(), e.icon_source.clone()?))).collect();
     *lock(&SOURCES) = Some(sources);
     Ok(entries)

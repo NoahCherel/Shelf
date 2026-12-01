@@ -58,6 +58,9 @@ pub struct AppEntry {
     /// This app is inside a group.
     #[serde(skip)]
     pub grouped: bool,
+    /// Closed lately and not pinned: shown after a divider, to open again in a click.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub recent: bool,
 }
 
 #[derive(PartialEq, Debug)]
