@@ -44,6 +44,7 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
   const lockDock = useSettings((s) => s.lockDock);
   const canDrag = !preview && !pickerOpen && !lockDock;
   const [pulledOff, setPulledOff] = useState<string | null>(null);
+  const launching = useLaunching(data);
   const dragged = useRef(false);
   const keepInside = ({ transform, activeNodeRect }: { transform: { x: number; y: number; scaleX: number; scaleY: number }; activeNodeRect: { left: number; width: number } | null }) => {
     const bounds = box.current?.getBoundingClientRect();
@@ -180,7 +181,7 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
           data-key={entry.key}
           data-dragging={sortable.isDragging}
           style={{ transform: sortable.transform ? `translate3d(${sortable.transform.x}px, 0, 0)` : undefined, transition: sortable.transition }}
-          className={`app${entry.active ? " app--active" : ""}${entry.windows.length > 1 && entry.kind !== "group" ? " app--many" : ""}${arrived.has(entry.key) ? " app--new" : ""}${pulledOff === entry.key ? " app--off" : ""}${onto === entry.key ? " app--onto" : ""}${keyNav.focused === entry.key ? " app--keyfocus" : ""}`}
+          className={`app${entry.active ? " app--active" : ""}${entry.windows.length > 1 && entry.kind !== "group" ? " app--many" : ""}${arrived.has(entry.key) ? " app--new" : ""}${pulledOff === entry.key ? " app--off" : ""}${onto === entry.key ? " app--onto" : ""}${keyNav.focused === entry.key ? " app--keyfocus" : ""}${launching.keys.has(entry.key) ? " app--launching" : ""}`}
           aria-label={entry.name}
           onMouseEnter={(e) => previews.enter(e, entry)}
           onMouseLeave={previews.leave}
@@ -201,7 +202,10 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
               const prefix = entry.kind === "group" ? CARD.group : CARD.stack;
               invoke("open_card", { widgetId: `${prefix}${entry.key}`, tileX: r.left, tileWidth: r.width, width: APP_MENU_WIDTH, height: APP_MENU_HEIGHT }).catch(() => {});
             } else if (entry.windows.length > 1) previews.toggle(e, entry);
-            else invoke("apps_activate", { key: entry.key }).catch(() => {});
+            else {
+              if (entry.windows.length === 0) launching.start(entry.key);
+              invoke("apps_activate", { key: entry.key }).catch(() => {});
+            }
           }}
           onContextMenu={(e) => {
             if (preview) return;
@@ -225,4 +229,25 @@ export function AppsTile({ data: fetched, preview, refresh }: TileProps<AppEntry
       </DndContext>
     </div>
   );
+}
+
+/** How long an app may take to show its first window before its icon stops bouncing. */
+export const LAUNCH_BOUNCE_MS = 6000;
+
+/**
+ * The apps asked to start, whose icons bounce until a first window shows, as on a Mac. An app
+ * that never opens one, such as one living in the tray, stops bouncing after a while.
+ */
+function useLaunching(data: AppEntry[] | null) {
+  const [keys, setKeys] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const open = new Set((data ?? []).filter((e) => e.windows.length > 0).map((e) => e.key));
+    setKeys((now) => ([...now].some((k) => open.has(k)) ? new Set([...now].filter((k) => !open.has(k))) : now));
+  }, [data]);
+  useEffect(() => {
+    if (keys.size === 0) return;
+    const timer = setTimeout(() => setKeys(new Set()), LAUNCH_BOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [keys]);
+  return { keys, start: (key: string) => setKeys((now) => new Set(now).add(key)) };
 }

@@ -6,7 +6,7 @@ import { useSettings } from "../../core/settings";
 import apps from "./index";
 import { canGroup, dragOutcome, dropAim, heldOver, isPulledOff, keptInside } from "./drag";
 import { markReordered, stableOrder, type AppEntry } from "./entry";
-import { AppsTile } from "./Tile";
+import { AppsTile, LAUNCH_BOUNCE_MS } from "./Tile";
 
 vi.mock("../../core/tauri", () => ({ invoke: vi.fn(async () => null), listen: vi.fn(async () => () => {}) }));
 
@@ -53,6 +53,26 @@ it("activates on click", () => {
   render(<AppsTile data={[app("code", true)]} status="ready" />);
   fireEvent.click(screen.getByRole("button", { name: "code" }));
   expect(mockInvoke).toHaveBeenCalledWith("apps_activate", { key: "code" });
+});
+
+it("a closed app bounces from the click until its first window shows, as on a Mac", () => {
+  const { rerender } = render(<AppsTile data={[app("code")]} status="ready" />);
+  fireEvent.click(screen.getByRole("button", { name: "code" }));
+  expect(screen.getByRole("button", { name: "code" }).className).toContain("app--launching");
+  rerender(<AppsTile data={[app("code", true)]} status="ready" />);
+  expect(screen.getByRole("button", { name: "code" }).className).not.toContain("app--launching");
+});
+
+it("an app that never shows a window stops bouncing, and an open one never starts", () => {
+  vi.useFakeTimers();
+  render(<AppsTile data={[app("tray-only"), app("open", true)]} status="ready" />);
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+  expect(screen.getByRole("button", { name: "open" }).className).not.toContain("app--launching");
+  fireEvent.click(screen.getByRole("button", { name: "tray-only" }));
+  expect(screen.getByRole("button", { name: "tray-only" }).className).toContain("app--launching");
+  act(() => vi.advanceTimersByTime(LAUNCH_BOUNCE_MS));
+  expect(screen.getByRole("button", { name: "tray-only" }).className).not.toContain("app--launching");
+  vi.useRealTimers();
 });
 
 it("opens Start from the first tile", () => {

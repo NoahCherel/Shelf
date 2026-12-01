@@ -15,6 +15,7 @@ Run Shelf from `src-tauri\target\release\shelf.exe`.
 ## Real clicks
 
 - [ ] Left-click an app: it focuses. Click again: it minimizes. Click a closed pinned app: it launches.
+- [ ] **Feel of a click:** pressing an icon sinks and darkens it at once, and letting go springs it back. A closed app bounces until its window shows, then stops; one that never shows a window stops after 6 seconds. The plate behind the app in focus fades from one app to the next instead of jumping.
 - [ ] Click Start: the Start menu opens, with the taskbar hidden. Click Start again: it closes, and your app keeps focus.
 - [ ] Right-click an app: Windows' menu appears, and clicking away closes it. Try **Gestionnaire des tâches** and **Fermer la fenêtre**.
 - [ ] Right-click Start: Windows' quick menu appears.
@@ -238,7 +239,7 @@ Only in your own build: the preview doesn't watch the keyboard, so it can run be
 - [ ] **Walk the apps:** Win+T rings the app in front on the dock. Left and right, or Win+T again, move along the open apps; Shift+Win+T goes back.
 - [ ] **Start stays shut:** letting go of Win after Win+T doesn't open Start. Win alone, pressed and let go during the walk, opens Start and ends the walk.
 - [ ] **Windows:** Tab shows the app's windows above it, with the chosen one outlined; Shift+Tab goes back; Enter brings that window forward. With one window, Enter brings it forward.
-- [ ] **Leaving it:** Escape ends it. So does a click anywhere: then arrows in an editor move its cursor as usual. Typing a letter ends it too, and the letter reaches the app.
+- [ ] **Leaving it:** Escape ends it. So does a click anywhere, the mouse hook being put on only for Win+T now: then arrows in an editor move its cursor as usual. Typing a letter ends it too, and the letter reaches the app.
 - [ ] **Not during a game:** with a game in fullscreen, on any screen, Win+T does whatever Windows does, and nothing happens on the dock.
 - [ ] **After locking:** Win+L, unlock, then type "test" in Notepad: all four letters arrive.
 - [ ] **Left alone:** Win+T, then touch nothing: after 8 seconds the arrows go back to the app in front.
@@ -301,3 +302,4 @@ Things the bench and the tests can't show.
 - [ ] Does the Claude tile stay right while Claude Code runs?
 - [ ] **Smooth with less memory:** Shelf now runs WebView2 in Chromium's low-memory mode. Dragging widgets, scrolling the dock, opening cards and the picker, and Liquid Glass all stay as smooth as before.
 - [ ] Is anything slow or noisy after several hours?
+- [ ] **Wi-Fi in the Status tile:** after switching networks in Windows' own panel, the tile shows the new name within 15 seconds; turning Wi-Fi off shows at once.
