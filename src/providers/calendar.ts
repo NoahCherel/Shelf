@@ -309,23 +309,23 @@ export async function syncCalendar(): Promise<void> {
   });
 }
 
+/** A meeting starting `from` minutes after whenever it's read, so the sample always reads "in 23 min". */
+const sampleEvent = (uid: string, title: string, from: number, to: number, source: CalendarEvent["source"]): CalendarEvent => ({
+  uid,
+  title,
+  get startMs() {
+    return Date.now() + from * 60_000;
+  },
+  get endMs() {
+    return Date.now() + to * 60_000;
+  },
+  allDay: false,
+  source,
+});
+
 export const SAMPLE_EVENTS: CalendarEvent[] = [
-  {
-    uid: "sample-1",
-    title: "Design Review",
-    startMs: Date.now() + 23 * 60_000,
-    endMs: Date.now() + 83 * 60_000,
-    allDay: false,
-    source: "google",
-  },
-  {
-    uid: "sample-2",
-    title: "Product Sync",
-    startMs: Date.now() + 140 * 60_000,
-    endMs: Date.now() + 180 * 60_000,
-    allDay: false,
-    source: "outlook",
-  },
+  sampleEvent("sample-1", "Design Review", 23, 83, "google"),
+  sampleEvent("sample-2", "Product Sync", 140, 180, "outlook"),
 ];
 
 export const calendarProvider: Provider<CalendarEvent[]> = {
