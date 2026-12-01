@@ -299,4 +299,5 @@ Things the bench and the tests can't show.
 ## A day of use
 
 - [ ] Does the Claude tile stay right while Claude Code runs?
+- [ ] **Smooth with less memory:** Shelf now runs WebView2 in Chromium's low-memory mode. Dragging widgets, scrolling the dock, opening cards and the picker, and Liquid Glass all stay as smooth as before.
 - [ ] Is anything slow or noisy after several hours?
