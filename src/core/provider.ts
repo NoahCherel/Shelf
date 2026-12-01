@@ -55,10 +55,19 @@ function publish<D>(entry: Entry<D>, state: Snapshot<D>) {
   entry.listeners.forEach((listener) => listener());
 }
 
+/**
+ * A wait of a second or more ends on the next whole second, so the clock and the widgets that
+ * refresh beside it change in the same frame: one redraw a second instead of one per widget.
+ */
+export function alignedDelay(delay: number, now = Date.now()): number {
+  if (delay < 1000) return delay;
+  return delay + ((1000 - ((now + delay) % 1000)) % 1000);
+}
+
 function schedule<D>(entry: Entry<D>, delay: number) {
   clearTimeout(entry.timer);
   if (paused || entry.listeners.size === 0) return;
-  entry.timer = setTimeout(() => run(entry), delay);
+  entry.timer = setTimeout(() => run(entry), alignedDelay(delay));
 }
 
 function asError(e: unknown): ProviderError {

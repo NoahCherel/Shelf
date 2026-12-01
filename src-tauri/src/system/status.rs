@@ -14,7 +14,7 @@ use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, 
 
 use super::{battery, notifications, Battery};
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Wifi {
     ssid: String,
     signal: u32,
@@ -97,17 +97,51 @@ unsafe fn current_volume() -> Option<Volume> {
     })
 }
 
+/// The Wi-Fi network as last read, when, and whether the PC was online then.
+static WIFI: std::sync::Mutex<Option<(std::time::Instant, bool, Option<Wifi>)>> = std::sync::Mutex::new(None);
+
+/// Reading the Wi-Fi costs about 25 ms and Status asks every 3 s, while a network's name and signal
+/// change slowly. So it's read again after 15 s, or at once when the PC goes on or offline.
+pub fn wifi_is_fresh(read_ago: std::time::Duration, was_online: bool, online: bool) -> bool {
+    was_online == online && read_ago < std::time::Duration::from_secs(15)
+}
+
+/// After the Wi-Fi card connects or disconnects, the next Status reads the network again.
+pub fn forget_wifi() {
+    *crate::util::lock(&WIFI) = None;
+}
+
 #[tauri::command(async)]
 pub fn system_status() -> Status {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        Status { wifi: current_wifi(), online: is_online(), volume: current_volume(), battery: battery(), notifications: notifications::count() }
+        let online = is_online();
+        let mut last = crate::util::lock(&WIFI);
+        let wifi = match last.as_ref() {
+            Some((at, was_online, wifi)) if wifi_is_fresh(at.elapsed(), *was_online, online) => wifi.clone(),
+            _ => {
+                let wifi = current_wifi();
+                *last = Some((std::time::Instant::now(), online, wifi.clone()));
+                wifi
+            }
+        };
+        drop(last);
+        Status { wifi, online, volume: current_volume(), battery: battery(), notifications: notifications::count() }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wifi_is_read_again_after_15_s_or_when_going_on_or_offline() {
+        use std::time::Duration;
+        assert!(wifi_is_fresh(Duration::from_secs(3), true, true));
+        assert!(!wifi_is_fresh(Duration::from_secs(16), true, true));
+        assert!(!wifi_is_fresh(Duration::from_secs(1), true, false), "going offline shows at once");
+        assert!(!wifi_is_fresh(Duration::from_secs(1), false, true), "and so does coming back");
+    }
 
     #[test]
     fn network_names_are_read_to_their_length() {

@@ -31,7 +31,8 @@ let list = LIST;
 const flush = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // On a whole second: provider timers end on whole seconds (alignedDelay).
+  vi.useFakeTimers({ now: 1_000_000 });
   list = LIST;
   mockInvoke.mockReset();
   mockInvoke.mockImplementation(async (cmd) => (cmd === "wifi_networks" ? list : null));

@@ -26,7 +26,8 @@ function counter(overrides: Partial<Provider<number>> = {}): Provider<number> & 
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // On a whole second: provider timers end on whole seconds (alignedDelay).
+  vi.useFakeTimers({ now: 1_000_000 });
   invoke.mockReset();
   invoke.mockResolvedValue(null);
 });
@@ -348,4 +349,11 @@ describe("coming back after the network", () => {
     await flush();
     expect(p.fetch).toHaveBeenCalledTimes(1);
   });
+});
+
+it("ends waits of a second or more on a whole second, so updates share a frame with the clock", async () => {
+  const { alignedDelay } = await import("./provider");
+  expect(alignedDelay(2000, 1_000_250)).toBe(2750);
+  expect(alignedDelay(3000, 1_000_000)).toBe(3000);
+  expect(alignedDelay(500, 1_000_250)).toBe(500);
 });

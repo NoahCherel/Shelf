@@ -457,6 +457,7 @@ pub fn wifi_connect(id: String, password: Option<String>) -> Result<(), String> 
             Some(wlan) => connect_network(&wlan, &id, password),
             None => Err("This PC has no Wi-Fi adapter.".to_string()),
         };
+        crate::system::status::forget_wifi();
         ATTEMPTS.finish(result, now());
     });
     Ok(())
@@ -467,6 +468,7 @@ pub fn wifi_disconnect() -> Result<(), String> {
     crate::preview::guard()?;
     ATTEMPTS.clear();
     let wlan = WinWlan::open().ok_or("no Wi-Fi adapter")?;
+    crate::system::status::forget_wifi();
     match unsafe { WlanDisconnect(wlan.client, &wlan.interface, None) } {
         0 => Ok(()),
         code => Err(format!("disconnect refused: {code}")),

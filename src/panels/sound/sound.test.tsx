@@ -27,7 +27,8 @@ let state = STATE;
 const flush = () => act(() => vi.advanceTimersByTimeAsync(0));
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // On a whole second: provider timers end on whole seconds (alignedDelay).
+  vi.useFakeTimers({ now: 1_000_000 });
   state = STATE;
   mockInvoke.mockReset();
   mockInvoke.mockImplementation(async (cmd) => (cmd === "audio_state" ? state : null));

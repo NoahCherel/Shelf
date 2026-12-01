@@ -16,7 +16,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, GetMessageW, SetWindowsHookExW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_KEYDOWN, WM_SYSKEYDOWN,
+    CallNextHookEx, GetMessageW, SetWindowsHookExW, UnhookWindowsHookEx, HC_ACTION, HHOOK, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_KEYDOWN, WM_SYSKEYDOWN,
 };
 
 use super::events;
@@ -251,6 +251,7 @@ unsafe extern "system" fn on_key(code: i32, wparam: WPARAM, lparam: LPARAM) -> L
                 NAVIGATING.store(nav.navigating(), Ordering::Relaxed);
                 verdict
             };
+            mouse_hook(NAVIGATING.load(Ordering::Relaxed));
             if let (Some(event), Some(tx)) = (verdict.event, EVENTS.get()) {
                 LAST_NAV.store(now_ms(), Ordering::Relaxed);
                 let _ = tx.send(event);
@@ -271,7 +272,28 @@ unsafe extern "system" fn on_mouse(code: i32, wparam: WPARAM, lparam: LPARAM) ->
     if code == HC_ACTION as i32 && NAVIGATING.load(Ordering::Relaxed) && ends_navigation(wparam.0 as u32) {
         cancel();
     }
+    // Win+T may also have ended elsewhere, by Escape on the dock or by waiting.
+    mouse_hook(NAVIGATING.load(Ordering::Relaxed));
     CallNextHookEx(None, code, wparam, lparam)
+}
+
+/// The mouse hook, there only while Win+T is on. Held for good, every pointer move in Windows went
+/// through Shelf, and a hook Windows dropped once for answering late stayed dropped.
+static MOUSE_HOOK: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Puts the mouse hook on or takes it off. Only from the hook thread: its loop is what calls it.
+unsafe fn mouse_hook(on: bool) {
+    let held = MOUSE_HOOK.load(Ordering::Relaxed);
+    if on && held == 0 {
+        let module = GetModuleHandleW(None).ok();
+        match SetWindowsHookExW(WH_MOUSE_LL, Some(on_mouse), module.map(Into::into), 0) {
+            Ok(hook) => MOUSE_HOOK.store(hook.0 as usize, Ordering::Relaxed),
+            Err(_) => crate::diag::note("the mouse hook that ends Win+T could not be installed"),
+        }
+    } else if !on && held != 0 {
+        let _ = UnhookWindowsHookEx(HHOOK(held as *mut _));
+        MOUSE_HOOK.store(0, Ordering::Relaxed);
+    }
 }
 
 /// Starts watching for Win+T, except in the preview build.
@@ -298,10 +320,6 @@ pub fn start(app: &AppHandle) {
         if SetWindowsHookExW(WH_KEYBOARD_LL, Some(on_key), module.map(Into::into), 0).is_err() {
             crate::diag::note("the keyboard hook for Win+T could not be installed");
             return;
-        }
-        // It only looks at an atomic until Win+T is on, so the pointer isn't slowed.
-        if SetWindowsHookExW(WH_MOUSE_LL, Some(on_mouse), module.map(Into::into), 0).is_err() {
-            crate::diag::note("the mouse hook that ends Win+T could not be installed");
         }
         // A low-level hook is called through this thread's message loop.
         let mut msg = MSG::default();
