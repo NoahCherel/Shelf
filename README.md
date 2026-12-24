@@ -54,12 +54,34 @@ Windows dock can be.
 
 ## Installation
 
-There is no ready-made installer to download yet: you build Shelf from source, with a few commands.
+**[Download the latest installer](https://github.com/NoahCherel/Shelf/releases/latest)** (the
+`-setup.exe` file) and run it. It needs 64-bit Windows 10 or 11, and installs for your account only.
 
-**You need** Windows 10 or 11 (64-bit), [Node.js](https://nodejs.org) 22 or newer,
-[Rust](https://rustup.rs) stable with the MSVC toolchain, and the
-[Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for Windows. Windows 11 already has
-the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/); Windows 10 may need it.
+> [!NOTE]
+> The installer isn't code-signed, so SmartScreen may show "Windows protected your PC". Choose
+> **More info**, then **Run anyway**. Each release lists its installer's SHA-256 if you want to check it.
+
+Shelf doesn't update itself: **Settings → About → Check for updates** tells you when a new version is out.
+
+**First steps on the dock**
+
+1. **Right-click the dock → Widgets…** and click a tile to add or remove it.
+2. **Drag** widgets along the dock to reorder them, or hold one over another to make a folder.
+3. **Click a tile** to open its card. Widgets that need an account ask for it there, and show sample
+   data until then.
+4. **Right-click the dock → Settings** for the style, the size, the screen and launch at startup.
+
+> [!TIP]
+> If the Windows taskbar is ever stuck, press `Win+R` and run
+> `"%LOCALAPPDATA%\Shelf\shelf.exe" --restore-taskbar` to bring it back. With `--quit` instead, it
+> closes a running dock cleanly.
+
+### Build from source
+
+**You need** [Node.js](https://nodejs.org) 22 or newer, [Rust](https://rustup.rs) stable with the MSVC
+toolchain, and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for Windows.
+Windows 11 already has the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/);
+Windows 10 may need it.
 
 ```sh
 git clone https://github.com/NoahCherel/Shelf.git
@@ -71,18 +93,6 @@ src-tauri\target\release\shelf.exe
 
 To get an installer instead, run `npm run tauri build`. It lands in
 `src-tauri\target\release\bundle\nsis\`.
-
-**First steps on the dock**
-
-1. **Right-click the dock → Widgets…** and click a tile to add or remove it.
-2. **Drag** widgets along the dock to reorder them, or hold one over another to make a folder.
-3. **Click a tile** to open its card. Widgets that need an account ask for it there, and show sample
-   data until then.
-4. **Right-click the dock → Settings** for the style, the size, the screen and launch at startup.
-
-> [!TIP]
-> If the Windows taskbar is ever stuck, `shelf.exe --restore-taskbar` brings it back.
-> `shelf.exe --quit` closes a running dock cleanly.
 
 ## Features
 
