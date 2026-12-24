@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Shelf",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "dev.personal.shelf",
   "build": {
     "devUrl": "http://localhost:5173",
@@ -74,6 +74,7 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "Noah Cherel",
     "targets": [
       "nsis"
     ],

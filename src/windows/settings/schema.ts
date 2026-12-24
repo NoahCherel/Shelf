@@ -318,7 +318,7 @@ export const SCHEMA: PageDef[] = [
     title: "About",
     groups: [
       section(undefined, [
-        { kind: "version", key: "version", label: "Version", tip: "A private build, rebuilt from source." },
+        { kind: "version", key: "version", label: "Version", tip: "The version of Shelf on this PC." },
         { kind: "update", key: "update", label: "Updates", tip: "Checks GitHub Releases for a newer version of Shelf." },
       ]),
       section("Feedback", [
